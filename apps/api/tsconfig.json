@@ -1,0 +1,29 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "files": [],
+  "include": [],
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "paths": {
+      "@middlewares/*": ["apps/api/src/app/middlewares/*"],
+      "@config/*": ["apps/api/src/app/config/*"],
+      "@utils/*": ["apps/api/src/app/utils/*"],
+      "@modules/*": ["apps/api/src/app/modules/*"],
+      "@request": ["apps/api/src/app/request/index.ts"],
+
+      //libs
+      "@libs/auth": ["libs/auth/src/index.ts"],
+      "@libs/graphql": ["libs/graphql/src/index.ts"],
+      "@libs/db/*": ["libs/db/src/data/*", "libs/db/src/utils/*"],
+      "@libs/requests/*": ["libs/requests/src/*", "libs/requests/src/lib/*"]
+    }
+  },
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

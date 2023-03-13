@@ -1,0 +1,6 @@
+{
+  "watch": ["apps/api/src"],
+  "ignore": ["*.test.ts"],
+  "ext": "ts,js,tsx,json",
+  "exec": "node --inspect node_modules/ts-node/dist/bin --project apps/api/tsconfig.app.json -r tsconfig-paths/register apps/api/src/main.ts"
+}

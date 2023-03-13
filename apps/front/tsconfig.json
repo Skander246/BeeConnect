@@ -1,0 +1,41 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "jsxImportSource": "@emotion/react",
+    "paths": {
+      "@config/*": ["apps/front/src/app/config/*"],
+      "@pages/*": ["apps/front/src/app/pages/*"],
+      "@providers/*": ["apps/front/src/app/providers/*"],
+      "@utils/*": ["apps/front/src/app/utils/*"],
+      "@components/*": ["apps/front/src/app/components/*"],
+      "@hooks/*": ["apps/front/src/app/hooks/*"],
+
+      //libs
+      "@libs/auth": ["libs/auth/src/index.ts"],
+      "@libs/crud": ["libs/crud/src/index.ts"],
+      "@libs/db/*": ["libs/db/src/data/*", "libs/db/src/utils/*"],
+      "@libs/graphql": ["libs/graphql/src/index.ts"],
+      "@libs/requests/*": ["libs/requests/src/*", "libs/requests/src/lib/*"]
+    }
+  },
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}

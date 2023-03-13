@@ -1,0 +1,42 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @unique @default(autoincrement())
+  email     String   @unique @db.VarChar(255)
+  username  String?  @unique @db.VarChar(255)
+  password  String   @db.VarChar
+  role      ROLE     @default(USER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt()
+}
+
+model Token {
+  id      Int        @id @default(autoincrement())
+  token   String
+  user    Int
+  expires DateTime
+  type    TOKEN_TYPE
+}
+
+enum ROLE {
+  ADMIN
+  USER
+}
+
+enum TOKEN_TYPE {
+  REFRESH
+  INITIALIZE
+  FORGET
+  CONFIRM
+}

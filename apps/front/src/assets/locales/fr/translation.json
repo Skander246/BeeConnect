@@ -1,0 +1,37 @@
+{
+  "SIDEBAR": {
+    "CLIENT": {
+      "RECIPIENT": "Mes client",
+      "REPORT": "Réclamations",
+      "ADDRESS": "Adresses",
+      "PICKUP": "PickUp",
+      "PACKAGE": "Colis"
+    }
+  },
+  "LOGIN": {
+    "TITLE": "Système de gestion des livraisons",
+    "CONNECTION": " Se connecter",
+    "REMEMBER_ME": "Souviens-toi de moi",
+    "BTN_LOGIN": "Connexion",
+    "NEED_HELP": "Besoin d'aide",
+    "INPUT_PASSWORD_LABEL": "Mot de passe",
+    "INPUT_USERNAME_LABEL": "Nom utilisateur"
+  },
+  "CLIENT": {
+    "PACKAGE": {
+      "LIST": {
+        "CODE": "Code",
+        "PRODUCT": "Produit",
+        "REFERENCE": "Référence",
+        "DATE": "Date",
+        "NB_PIECE": "Nb pièce",
+        "AMOUNT": "Montante ",
+        "DELIVERY_TYPE": "type de livraison",
+        "RECIPIENT_USERNAME": "Client",
+        "RECIPIENT_PHONE": "Tell",
+        "RECIPIENT_ADDRESS": "Adresse du client",
+        "PAYMENT_TYPE": "Type de paiement"
+      }
+    }
+  }
+}

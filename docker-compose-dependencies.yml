@@ -1,0 +1,17 @@
+version: '2'
+services:
+  database:
+    image: postgres:13
+    restart: always
+    container_name: prisma-db-beeclik
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: prisma
+      POSTGRES_PASSWORD: prisma
+      POSTGRES_DB: tests
+    volumes:
+      - ../beeclik-db:/var/lib/postgresql/data
+networks:
+  beeclik-net:
+    external: true
