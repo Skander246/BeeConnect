@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import Submit from '@components/inputs/Submit';
 import { zodResolver } from '@hookform/resolvers/zod';
-import useAuth, { AuthPaths } from '@hooks/useAuth';
+import useAuth, { AUTH_PATHS } from '@hooks/useAuth';
 import useUser from '@hooks/useUser';
 import { mutation } from '@libs/graphql';
 import { LOGIN_MUTATION } from '@libs/requests/lib/auth/documents';
@@ -17,7 +17,7 @@ import TextField from '@mui/material/TextField';
 
 import Snackbar from '../../../components/feedback/Snackbar';
 
-const useLogin = mutation(LOGIN_MUTATION, AuthPaths);
+const useLogin = mutation(LOGIN_MUTATION, AUTH_PATHS);
 
 const schema = z
   .object({

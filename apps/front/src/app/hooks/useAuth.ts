@@ -13,7 +13,7 @@ import {
 import { Auth, AUTH_FRAGMENT } from '@libs/requests/auth/types';
 import { AuthContext } from '@providers/AuthProvider';
 
-export const AuthPaths = [
+export const AUTH_PATHS = [
   'user.id',
   'user.email',
   'user.isActive',
@@ -30,8 +30,8 @@ function useAuth<T extends Document<typeof AUTH_FRAGMENT, any, 'mutation'>>({
   options = {},
   stayConnected = true,
 }: {
-  useMutation: LocalMutation<T, (typeof AuthPaths)[number]>;
-  options?: MutationOptions<T, (typeof AuthPaths)[number]>;
+  useMutation: LocalMutation<T, (typeof AUTH_PATHS)[number]>;
+  options?: MutationOptions<T, (typeof AUTH_PATHS)[number]>;
   stayConnected?: boolean;
 }) {
   const { setUser } = useContext(AuthContext);
@@ -53,6 +53,9 @@ function useAuth<T extends Document<typeof AUTH_FRAGMENT, any, 'mutation'>>({
       setToken(result.token);
       persistUser(result);
       setUser(result.user);
+      if (options.onCompleted) {
+        options.onCompleted(data);
+      }
     },
   });
 

@@ -9,8 +9,8 @@ export type QueryOptions<
 
 export type QueryReturnType<
   T extends Document<any, any, 'query'>,
-  P extends T['_paths'][],
-> = QueryResult<DocumentResult<T, P[number]>, T['_variables']>;
+  P extends T['_paths'],
+> = QueryResult<DocumentResult<T, P>, T['_variables']>;
 
 export type LocalQuery<
   T extends Document<any, any, 'query'>,
@@ -21,11 +21,20 @@ export function query<
   T extends Document<any, any, 'query'>,
   U extends string,
   P extends [T['_paths'] & U, ...(T['_paths'] & U)[]] = never,
-  C extends T['_paths'] = never,
->(doc: T, p?: P | C[]) {
+>(doc: T, p?: P): LocalQuery<T, P[number]>;
+
+export function query<
+  T extends Document<any, any, 'query'>,
+  C extends T['_paths'],
+>(doc: T, p?: C[]): LocalQuery<T, C>;
+
+export function query<
+  T extends Document<any, any, 'query'>,
+  C extends T['_paths'],
+>(doc: T, p?: C) {
   const query = doc.gql(p);
 
   return function useQueryCall(options) {
     return useQuery(query, options);
-  } as LocalQuery<T, P[number] | C>;
+  } as LocalQuery<T, C>;
 }

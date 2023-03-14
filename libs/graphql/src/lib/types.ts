@@ -13,6 +13,30 @@ export type AddStart<T, F> = [T] extends [never]
     : F
   : F;
 
+export type OmitType<T, F = never> = [F] extends [never]
+  ? T
+  : T extends (infer R)[]
+  ? OmitType<R, F>[]
+  : T extends AnyObject
+  ? {
+      [K in keyof T]: K extends F ? undefined : OmitType<T[K], NextPaths<F, K>>;
+    }
+  : T;
+
+export type Flatten<T> = T extends (infer R)[] ? Flatten<R> : T;
+
+export type PickValues<T, F = never> = [F] extends [never]
+  ? Flatten<T>
+  : T extends (infer R)[]
+  ? PickValues<R, F>
+  : T extends AnyObject
+  ? {
+      [K in keyof T]: K extends FirstLetter<F>
+        ? PickValues<T[K], NextPaths<F, K>>
+        : never;
+    }[keyof T]
+  : T;
+
 export type SelectType<T, F = never> = T extends (infer R)[]
   ? SelectType<R, F>[]
   : T extends AnyObject

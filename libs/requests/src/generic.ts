@@ -1,15 +1,15 @@
 import zod, { ZodNumber } from 'zod';
 
-import { SchemaConfig } from '@libs/graphql';
+import { Fragment } from '@libs/graphql';
 
-export type ListSchemaConfig<T> = {
+export type ListSchemaConfig<T extends Fragment<any>> = {
   offset: ZodNumber;
   limit: ZodNumber;
   count: ZodNumber;
   data: [T];
 };
 
-export const createListSchema = <T extends SchemaConfig>(
+export const createListSchema = <T extends Fragment<any>>(
   type: T,
 ): ListSchemaConfig<T> => ({
   data: [type],

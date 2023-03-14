@@ -16,47 +16,49 @@ import { Fragment, Paths, SchemaConfig, SchemaConfigToTs } from './Fragment';
 import {
   AddStart,
   AnyObject,
+  PickValues,
   First,
+  Join,
   OmitNullable,
-  Prev,
+  OmitType,
   Rest,
   SelectType,
   TuplifyUnion,
+  Prev,
 } from './types';
 import getGQL from './utils/getGQL';
 
-export type SchemaFragment<T, D extends number = 5> = [D] extends [never]
-  ? never
-  : T extends Fragment<any>
-  ? T
-  : T extends [infer R]
-  ? R extends SchemaConfig
-    ? SchemaFragment<R, Prev[D]>
-    : never
-  : T extends ZodType
-  ? never
-  : T extends Record<string, SchemaConfig>
-  ? { [K in keyof T]-?: SchemaFragment<T[K], Prev[D]> }[keyof T]
-  : never;
-
-export type SchemaFragmentTuple<T extends SchemaConfig> = TuplifyUnion<
-  SchemaFragment<T>
->;
-
-export type DocumentFragments<T extends Document<any, any, any>> =
-  SchemaFragmentTuple<DocumentSchema<T>>;
-
-export type FragmentTuplePaths<T extends any[], D extends number = 3> = [
+export type FragmentKeys<T, Parent = never, D extends number = 5> = [
   D,
 ] extends [never]
   ? never
-  :
+  : T extends Fragment<any>
+  ? Parent
+  : T extends (infer R)[]
+  ? FragmentKeys<R, Parent, Prev[D]>
+  : T extends AnyObject
+  ? NonNullable<
+      { [K in keyof T]?: FragmentKeys<T[K], Join<Parent, K>, Prev[D]> }[keyof T]
+    >
+  : never;
+
+export type SchemaFragmentTuple<T extends SchemaConfig, K> = TuplifyUnion<
+  PickValues<T, K>
+>;
+
+export type DocumentFragments<T extends Document<any, any, any>> = TuplifyUnion<
+  PickValues<DocumentSchema<T>, T['_fk']>
+>;
+
+export type FragmentTuplePaths<T> = T extends any[]
+  ?
       | (First<T> extends Fragment<any> ? First<T>['_paths'] : never)
       | (Rest<T> extends []
           ? never
           : Rest<T> extends Fragment<any>[]
-          ? FragmentTuplePaths<Rest<T>, Prev[D]>
-          : never);
+          ? FragmentTuplePaths<Rest<T>>
+          : never)
+  : never;
 
 export type DocumentStart<S, P = never> = S extends [infer R]
   ? DocumentStart<R, P>
@@ -122,11 +124,12 @@ export class Document<
   V extends Record<string, VariablesConfig>,
   T extends 'query' | 'mutation' = any,
   N extends string = string,
-  Paths = FragmentTuplePaths<SchemaFragmentTuple<S>>,
+  Fk = FragmentKeys<S>,
+  Paths = FragmentTuplePaths<SchemaFragmentTuple<S, Fk>>,
   Output = SchemaConfigToTs<S>,
   Variables = VariablesConfigToTs<V>,
   Start = DocumentStart<S>,
-  StaticOutput = SchemaConfigToTs<S, Fragment<any>>,
+  StaticOutput = OmitNullable<OmitType<Output, Fk>>,
 > {
   schema: S;
   operationType: T;
@@ -137,6 +140,7 @@ export class Document<
   readonly _variables: Variables;
   readonly _start: Start;
   readonly _staticOutput: StaticOutput;
+  readonly _fk: Fk;
 
   constructor(doc: {
     schema: S;
@@ -153,6 +157,7 @@ export class Document<
     this._variables = null as any;
     this._start = null as any;
     this._staticOutput = null as any;
+    this._fk = null as any;
   }
 
   getVariableGraphqlType({ name, type }: VariablesConfig): string {

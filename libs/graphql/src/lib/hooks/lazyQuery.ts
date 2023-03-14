@@ -18,10 +18,19 @@ export function lazyQuery<
   T extends Document<any, any, 'query'>,
   U extends string,
   P extends [T['_paths'] & U, ...(T['_paths'] & U)[]] = never,
-  C extends T['_paths'] = never,
->(doc: T, paths?: P | C[]) {
+>(doc: T, paths?: P): LocalLazyQuery<T, P[number]>;
+
+export function lazyQuery<
+  T extends Document<any, any, 'query'>,
+  C extends T['_paths'],
+>(doc: T, paths?: C[]): LocalLazyQuery<T, C>;
+
+export function lazyQuery<
+  T extends Document<any, any, 'query'>,
+  C extends T['_paths'],
+>(doc: T, paths?: C[]) {
   const query = doc.gql(paths);
   return function useLazyQueryCall(options) {
     return useLazyQuery(query, options);
-  } as LocalLazyQuery<T, P[number] | C>;
+  } as LocalLazyQuery<T, C>;
 }

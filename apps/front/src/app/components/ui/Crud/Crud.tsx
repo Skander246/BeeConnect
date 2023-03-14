@@ -66,7 +66,7 @@ type CrudFragment<T> = T extends Document<infer R, any>
 type CrudItem<
   T extends Document<ListSchemaConfig<any>, any>,
   LP extends T['_paths'][],
-> = OmitNullable<SelectType<T['_output']['data'][number], LP[number]>>;
+> = OmitNullable<SelectType<T['_output']['data'][number], LP[number] | 'id'>>;
 
 export const Modal = ({
   path,
@@ -340,7 +340,7 @@ export default function makeCrud<
           <Create
             onClose={() => navigate('.')}
             onDone={(item) => {
-              onDone(graphQLResult(item), true);
+              onDone(graphQLResult(item as any), true);
             }}
             api={useCreate}
             Form={CreateForm}
@@ -357,9 +357,9 @@ export default function makeCrud<
             get={useLazyGet}
             api={useUpdate}
             onDone={(item) => {
-              onDone(graphQLResult(item), false);
+              onDone(graphQLResult(item as any), false);
             }}
-            Form={UpdateForm as any}
+            Form={UpdateForm}
             mutationOptions={mutationOptions}
           />
         ),

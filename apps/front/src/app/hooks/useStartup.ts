@@ -8,17 +8,9 @@ import { Auth } from '@libs/requests/lib/auth/types';
 import { REFRESH_MUTATION } from '@libs/requests/token/documents';
 import { User } from '@libs/requests/user/types';
 
-const useRefresh = mutation(REFRESH_MUTATION, [
-  'user.id',
-  'user.email',
-  'user.isActive',
-  'user.role',
-  'user.username',
-  'token.accessToken',
-  'token.expiresIn',
-  'token.tokenType',
-  'token.refreshToken',
-]);
+import { AUTH_PATHS } from './useAuth';
+
+const useRefresh = mutation(REFRESH_MUTATION, AUTH_PATHS);
 
 export default function useStartup(onDone: (user: User) => void) {
   const [done, setDone] = useState(false);
