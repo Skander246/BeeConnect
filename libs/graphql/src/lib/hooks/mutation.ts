@@ -22,17 +22,17 @@ export function mutation<
   T extends Document<any, any, 'mutation'>,
   U extends string,
   P extends [T['_paths'] & U, ...(T['_paths'] & U)[]] = never,
->(doc: T, paths?: P): LocalMutation<T, P[number]>;
+>(doc: T, paths: P): LocalMutation<T, P[number]>;
 
 export function mutation<
   T extends Document<any, any, 'mutation'>,
   C extends T['_paths'] = never,
->(doc: T, paths?: C[]): LocalMutation<T, C>;
+>(doc: T, paths: C[]): LocalMutation<T, C>;
 
 export function mutation<
   T extends Document<any, any, 'mutation'>,
   C extends T['_paths'] = never,
->(doc: T, paths?: C[]) {
+>(doc: T, paths: C[]) {
   const mutation = doc.gql(paths);
 
   return function useMutationCall(options) {

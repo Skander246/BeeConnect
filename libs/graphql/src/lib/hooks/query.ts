@@ -21,17 +21,17 @@ export function query<
   T extends Document<any, any, 'query'>,
   U extends string,
   P extends [T['_paths'] & U, ...(T['_paths'] & U)[]] = never,
->(doc: T, p?: P): LocalQuery<T, P[number]>;
+>(doc: T, p: P): LocalQuery<T, P[number]>;
 
 export function query<
   T extends Document<any, any, 'query'>,
   C extends T['_paths'],
->(doc: T, p?: C[]): LocalQuery<T, C>;
+>(doc: T, p: C[]): LocalQuery<T, C>;
 
 export function query<
   T extends Document<any, any, 'query'>,
   C extends T['_paths'],
->(doc: T, p?: C) {
+>(doc: T, p: C) {
   const query = doc.gql(p);
 
   return function useQueryCall(options) {
