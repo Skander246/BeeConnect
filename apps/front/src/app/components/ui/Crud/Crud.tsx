@@ -178,7 +178,7 @@ export default function makeCrud<
   const useLazyGet = GetQuery && lazyQuery(GetQuery, updatePaths as any);
   const useCreate = CreateMutation && mutation(CreateMutation, paths);
   const useUpdate = UpdateMutation && mutation(UpdateMutation, paths);
-  const useDelete = DeleteMutation && mutation(DeleteMutation);
+  const useDelete = DeleteMutation && mutation(DeleteMutation, []);
 
   interface CrudProps {
     handleFilters?: (search: Record<string, string | null>) => L['_variables'];
