@@ -27,8 +27,8 @@ const listArgs = {
 
 export class GraphQLListRequest<
   T extends PrismaModels,
-  A extends ZodRawShape,
   C extends ZodInfer<ZodObject<typeof listArgs>> & FindQuery<T>,
+  A extends ZodRawShape = typeof listArgs,
 > extends GraphQLRequest<ListReturnType<T>, typeof listArgs & A, C> {
   model: T;
 
