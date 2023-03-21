@@ -23,6 +23,7 @@ function getFile(table: ApiInfo[]) {
     table.push({
       path: path
         .relative(path.join(__dirname, './app/config'), file)
+        .replaceAll('\\', '/')
         .replace('../', '@')
         .replace('.ts', ''),
       module: upperFormat(moduleName),
