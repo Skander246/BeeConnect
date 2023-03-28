@@ -1,5 +1,5 @@
 import { print } from 'graphql';
-import zod from 'zod';
+import { z } from 'zod';
 
 import { Document } from '../Document';
 import { Fragment } from '../Fragment';
@@ -9,7 +9,7 @@ describe('Document', () => {
     test('Query', () => {
       const document = new Document({
         operationType: 'query',
-        schema: zod.string(),
+        schema: z.string(),
         operationName: 'q',
       });
       expect(print(document.gql())).toMatchInlineSnapshot(`
@@ -22,7 +22,7 @@ describe('Document', () => {
     test('Mutation', () => {
       const document = new Document({
         operationType: 'mutation',
-        schema: zod.string(),
+        schema: z.string(),
         operationName: 'm',
       });
 
@@ -37,29 +37,29 @@ describe('Document', () => {
   describe('Variables', () => {
     test('Scalars', () => {
       const fragment = new Fragment('F', {
-        a1: zod.string(),
-        a2: { a3: zod.number() },
+        a1: z.string(),
+        a2: { a3: z.number() },
       });
       const document = new Document({
         operationType: 'query',
         operationName: 'q',
         schema: { a1: fragment },
         variables: {
-          v1: { type: zod.string() },
-          v2: { type: zod.boolean() },
-          v3: { type: zod.number() },
+          v1: { type: z.string() },
+          v2: { type: z.boolean() },
+          v3: { type: z.number() },
         },
       });
       expect(print(document.gql())).toMatchInlineSnapshot(`
         "query Q($v1: String!, $v2: Boolean!, $v3: Int!) {
           q(v1: $v1, v2: $v2, v3: $v3) {
             a1 {
-              ...F
+              ...F_0
             }
           }
         }
 
-        fragment F on F {
+        fragment F_0 on F {
           a1
           a2 {
             a3
@@ -72,11 +72,11 @@ describe('Document', () => {
       const document = new Document({
         operationType: 'query',
         operationName: 'q',
-        schema: zod.string(),
+        schema: z.string(),
         variables: {
-          v1: { type: zod.string() },
-          v2: { type: zod.boolean().optional() },
-          v3: { type: zod.number() },
+          v1: { type: z.string() },
+          v2: { type: z.boolean().optional() },
+          v3: { type: z.number() },
         },
       });
       expect(print(document.gql())).toMatchInlineSnapshot(`
@@ -90,9 +90,9 @@ describe('Document', () => {
       const document = new Document({
         operationType: 'query',
         operationName: 'q',
-        schema: zod.string(),
+        schema: z.string(),
         variables: {
-          id: { type: zod.string(), name: 'ID' },
+          id: { type: z.string(), name: 'ID' },
         },
       });
       expect(print(document.gql())).toMatchInlineSnapshot(`
@@ -106,10 +106,10 @@ describe('Document', () => {
       const document = new Document({
         operationType: 'query',
         operationName: 'q',
-        schema: zod.string(),
+        schema: z.string(),
         variables: {
           v2: {
-            type: zod.object({ v1: zod.string(), v2: zod.number() }),
+            type: z.object({ v1: z.string(), v2: z.number() }),
             name: 'MyObjectInput',
           },
         },
@@ -125,15 +125,15 @@ describe('Document', () => {
       const document = new Document({
         operationType: 'query',
         operationName: 'q',
-        schema: zod.string(),
+        schema: z.string(),
         variables: {
-          v1: { type: zod.array(zod.string()) },
+          v1: { type: z.array(z.string()) },
           v2: {
-            type: zod.array(zod.object({ v1: zod.string(), v2: zod.number() })),
+            type: z.array(z.object({ v1: z.string(), v2: z.number() })),
             name: 'MyObjectInput',
           },
-          v3: { type: zod.array(zod.array(zod.string())) },
-          v4: { type: zod.array(zod.string()).optional() },
+          v3: { type: z.array(z.array(z.string())) },
+          v4: { type: z.array(z.string()).optional() },
         },
       });
       expect(print(document.gql())).toMatchInlineSnapshot(`
@@ -150,9 +150,9 @@ describe('Document', () => {
         operationType: 'mutation',
         operationName: 'm',
         schema: {
-          a1: zod.string(),
-          a2: zod.number(),
-          a3: zod.boolean(),
+          a1: z.string(),
+          a2: z.number(),
+          a3: z.boolean(),
         },
       });
 
@@ -172,9 +172,9 @@ describe('Document', () => {
         operationType: 'mutation',
         operationName: 'm',
         schema: {
-          a1: [zod.string()],
-          a2: [[zod.number()]],
-          a3: zod.boolean(),
+          a1: [z.string()],
+          a2: [[z.number()]],
+          a3: z.boolean(),
         },
       });
 
@@ -191,15 +191,15 @@ describe('Document', () => {
 
     test('Fragments', () => {
       const f1 = new Fragment('F1', {
-        a1: zod.string(),
-        a2: zod.number(),
-        a3: zod.boolean(),
+        a1: z.string(),
+        a2: z.number(),
+        a3: z.boolean(),
       });
 
       const f2 = new Fragment('F2', {
-        a1: zod.string(),
-        a2: zod.number(),
-        a3: zod.boolean(),
+        a1: z.string(),
+        a2: z.number(),
+        a3: z.boolean(),
         a4: f1,
       });
 
@@ -212,37 +212,37 @@ describe('Document', () => {
           f3: f1,
         },
         variables: {
-          email: { type: zod.string() },
-          password: { type: zod.string() },
+          email: { type: z.string() },
+          password: { type: z.string() },
         },
       });
       expect(print(document.gql())).toMatchInlineSnapshot(`
         "mutation M($email: String!, $password: String!) {
           m(email: $email, password: $password) {
             f1 {
-              ...F1
+              ...F1_0
             }
             f2 {
-              ...F2
+              ...F2_0
             }
             f3 {
-              ...F1
+              ...F1_0
             }
           }
         }
 
-        fragment F1 on F1 {
+        fragment F1_0 on F1 {
           a1
           a2
           a3
         }
 
-        fragment F2 on F2 {
+        fragment F2_0 on F2 {
           a1
           a2
           a3
           a4 {
-            ...F1
+            ...F1_0
           }
         }"
       `);
@@ -250,15 +250,15 @@ describe('Document', () => {
 
     test('Nested', () => {
       const f1 = new Fragment('F1', {
-        a1: zod.string(),
-        a2: zod.number(),
-        a3: zod.boolean(),
+        a1: z.string(),
+        a2: z.number(),
+        a3: z.boolean(),
       });
 
       const f2 = new Fragment('F2', {
-        a1: zod.string(),
-        a2: zod.number(),
-        a3: zod.boolean(),
+        a1: z.string(),
+        a2: z.number(),
+        a3: z.boolean(),
       });
 
       const fragment = new Document({
@@ -277,35 +277,58 @@ describe('Document', () => {
             f1 {
               lvl1 {
                 data {
-                  ...F1
+                  ...F1_0
                 }
               }
             }
             f2 {
-              ...F1
+              ...F1_0
             }
             f3 {
               lvl1 {
                 lvl2 {
-                  ...F2
+                  ...F2_0
                 }
               }
             }
           }
         }
 
-        fragment F1 on F1 {
+        fragment F1_0 on F1 {
           a1
           a2
           a3
         }
 
-        fragment F2 on F2 {
+        fragment F2_0 on F2 {
           a1
           a2
           a3
         }"
       `);
     });
+  });
+
+  test('Fragment with paths', () => {
+    const doc = new Document({
+      schema: { a1: new Fragment('b', { b1: z.string() }), a2: z.string() },
+      operationType: 'query',
+      operationName: 'myQuery',
+    });
+
+    expect(print(doc.gql(['b1']))).toMatchInlineSnapshot(`
+      "{
+        myQuery {
+          a1 {
+            ...B_0
+          }
+          a2
+        }
+      }
+
+      fragment B_0 on b {
+        b1
+      }"
+    `);
   });
 });

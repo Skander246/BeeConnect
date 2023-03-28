@@ -114,3 +114,5 @@ export type Rest<T extends any[]> = T extends [any, ...infer R] ? R : never;
 export type Unpacked<T> = T extends (infer R)[] ? R : T;
 
 export type Values<T> = T[keyof T];
+
+export type PickDeep<T, K> = OmitNullable<SelectType<T, K>>;

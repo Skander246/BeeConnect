@@ -66,7 +66,11 @@ function getNextPaths(paths: string[], ...keys: string[]) {
 
 export default function getGQL(
   schema: SchemaConfig,
-  onFragment: (fragment: Fragment<any>, paths: string[]) => void,
+  onFragment: (f: {
+    doc: string;
+    fragment: Fragment<any>;
+    paths: string[];
+  }) => void,
   initialPaths: string[] = [],
 ) {
   function handleShape(
@@ -95,8 +99,9 @@ export default function getGQL(
     parent = '',
   ): string {
     if (schema instanceof Fragment) {
-      onFragment(schema, paths);
-      return `${parent} {...${schema.name}}`;
+      const { name, gql: doc } = schema.doc(paths);
+      onFragment({ fragment: schema, doc, paths });
+      return `${parent} {...${name}}`;
     }
 
     if (
@@ -135,7 +140,9 @@ export default function getGQL(
 
   const doc = buildSchema(schema, paths);
 
-  if (paths.length && !doc.trim()) throw new Error(`Document cannot be empty`);
+  if (paths.length && !doc.trim()) {
+    throw new Error(`Document cannot be empty`);
+  }
 
   return doc;
 }

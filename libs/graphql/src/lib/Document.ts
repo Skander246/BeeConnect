@@ -22,9 +22,9 @@ import {
   OmitNullable,
   OmitType,
   Rest,
-  SelectType,
   TuplifyUnion,
   Prev,
+  PickDeep,
 } from './types';
 import getGQL from './utils/getGQL';
 
@@ -110,7 +110,7 @@ export type DocumentPaths<T extends Document<any, any, any, any>> =
 export type DocumentOutput<
   T extends Document<any, any, any>,
   P extends T['_paths'] = never,
-> = OmitNullable<SelectType<T['_output'], AddStart<T['_start'], P>>>;
+> = PickDeep<T['_output'], AddStart<T['_start'], P>>;
 
 export type DocumentResult<
   T extends Document<any, any, any>,
@@ -141,6 +141,8 @@ export class Document<
   readonly _start: Start;
   readonly _staticOutput: StaticOutput;
   readonly _fk: Fk;
+  private paths = [] as string[];
+  private FRAGMENT_PATH = '____fragment___';
 
   constructor(doc: {
     schema: S;
@@ -158,7 +160,19 @@ export class Document<
     this._start = null as any;
     this._staticOutput = null as any;
     this._fk = null as any;
+
+    this.paths = this.schemaToPaths(this.schema);
   }
+
+  private schemaToPaths = (s: SchemaConfig): string[] => {
+    if (s instanceof ZodType) return [];
+    if (s instanceof Fragment) return [this.FRAGMENT_PATH];
+    if (Array.isArray(s)) return this.schemaToPaths(s[0]);
+
+    return Object.entries(s).map(([k, v]) => {
+      return [k, ...this.schemaToPaths(v)].join('.');
+    });
+  };
 
   getVariableGraphqlType({ name, type }: VariablesConfig): string {
     if (type instanceof ZodArray) {
@@ -216,18 +230,26 @@ export class Document<
   }
 
   doc(fields?: Paths[]) {
-    const fragments = [] as Fragment<any>[];
+    const fragments = [] as string[];
     const content = getGQL(
       this.schema,
-      (fragment) => {
-        fragments.push(fragment);
+      ({ doc }) => {
+        fragments.push(doc);
       },
-      fields as string[],
+      this.paths
+        .map((p) => {
+          if (p.includes(this.FRAGMENT_PATH)) {
+            if (!fields || fields.length === 0) return [];
+            return fields.map((f) =>
+              p.replace(this.FRAGMENT_PATH, f as string),
+            );
+          }
+          return p;
+        })
+        .flat(),
     );
 
-    return `${this.getOperation(content)}${fragments.map((f) =>
-      f.doc(fields as string[]),
-    )}`;
+    return `${this.getOperation(content)}${fragments.join('\n')}`;
   }
 
   gql(fields?: Paths[]) {

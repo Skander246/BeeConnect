@@ -19,7 +19,7 @@ describe('Fragment', () => {
       });
 
       expect(print(fragment.gql())).toMatchInlineSnapshot(`
-        "fragment F1 on F1 {
+        "fragment F1_0 on F1 {
           a1
           a2
           a3
@@ -42,7 +42,7 @@ describe('Fragment', () => {
       });
 
       expect(print(fragment.gql())).toMatchInlineSnapshot(`
-        "fragment F1 on F1 {
+        "fragment F1_0 on F1 {
           a1
           a2
           a3
@@ -69,22 +69,22 @@ describe('Fragment', () => {
         f2,
       });
       expect(print(fragment.gql())).toMatchInlineSnapshot(`
-        "fragment F3 on F3 {
+        "fragment F3_0 on F3 {
           f1 {
-            ...F1
+            ...F1_0
           }
           f2 {
-            ...F2
+            ...F2_0
           }
         }
 
-        fragment F1 on F1 {
+        fragment F1_0 on F1 {
           a1
           a2
           a3
         }
 
-        fragment F2 on F2 {
+        fragment F2_0 on F2 {
           a1
           a2
           a3
@@ -107,43 +107,43 @@ describe('Fragment', () => {
       const f3 = new Fragment('F3', { f1, f2 });
 
       expect(print(f2.gql())).toMatchInlineSnapshot(`
-        "fragment F2 on F2 {
+        "fragment F2_0 on F2 {
           f1 {
-            ...F1
+            ...F1_0
           }
           f2 {
-            ...F1
+            ...F1_0
           }
         }
 
-        fragment F1 on F1 {
+        fragment F1_0 on F1 {
           a1
           a2
           a3
         }"
       `);
       expect(print(f3.gql())).toMatchInlineSnapshot(`
-        "fragment F3 on F3 {
+        "fragment F3_0 on F3 {
           f1 {
-            ...F1
+            ...F1_0
           }
           f2 {
-            ...F2
+            ...F2_1
           }
         }
 
-        fragment F1 on F1 {
+        fragment F1_0 on F1 {
           a1
           a2
           a3
         }
 
-        fragment F2 on F2 {
+        fragment F2_1 on F2 {
           f1 {
-            ...F1
+            ...F1_0
           }
           f2 {
-            ...F1
+            ...F1_0
           }
         }"
       `);
@@ -175,25 +175,25 @@ describe('Fragment', () => {
       });
 
       expect(print(fragment.gql())).toMatchInlineSnapshot(`
-        "fragment F3 on F3 {
+        "fragment F3_0 on F3 {
           a1 {
             a2 {
               a3 {
-                ...F1
+                ...F1_0
               }
             }
           }
           a4 {
-            ...F1
+            ...F1_0
           }
           a5 {
             a6 {
-              ...F2
+              ...F2_0
             }
           }
         }
 
-        fragment F1 on F1 {
+        fragment F1_0 on F1 {
           a1
           a2
           a3
@@ -205,7 +205,7 @@ describe('Fragment', () => {
           }
         }
 
-        fragment F2 on F2 {
+        fragment F2_0 on F2 {
           a1
           a2
           a3
@@ -236,7 +236,7 @@ describe('Fragment', () => {
 
       expect(print(fragment.gql(['a1', 'a3', 'a4.a5', 'a8.a10.a11'])))
         .toMatchInlineSnapshot(`
-        "fragment F1 on F1 {
+        "fragment F1_0 on F1 {
           a1
           a3
           a4 {
@@ -293,21 +293,21 @@ describe('Fragment', () => {
           ]),
         ),
       ).toMatchInlineSnapshot(`
-        "fragment F3 on F3 {
+        "fragment F3_0 on F3 {
           f1 {
-            ...F1
+            ...F1_0
           }
           f2 {
-            ...F2
+            ...F2_0
           }
         }
 
-        fragment F1 on F1 {
+        fragment F1_0 on F1 {
           a2
           a3
         }
 
-        fragment F2 on F2 {
+        fragment F2_0 on F2 {
           b1
           b3
           b4 {
@@ -331,7 +331,7 @@ describe('Fragment', () => {
     });
   });
 
-  describe('Should return all fields', () => {
+  it('Should return all fields', () => {
     const f1 = new Fragment('F1', {
       a1: { a2: zod.string() },
     });
@@ -340,13 +340,51 @@ describe('Fragment', () => {
     });
 
     expect(print(fragment.gql())).toMatchInlineSnapshot(`
-      "fragment F on F {
+      "fragment F_0 on F {
         f1 {
-          ...F1
+          ...F1_0
         }
       }
 
-      fragment F1 on F1 {
+      fragment F1_0 on F1 {
+        a1 {
+          a2
+        }
+      }"
+    `);
+  });
+
+  it('Should create a new fragment name', () => {
+    const f1 = new Fragment('F1', {
+      a1: { a2: zod.string() },
+      a3: zod.string(),
+    });
+    const fragment = new Fragment('F', {
+      f1,
+    });
+
+    expect(print(fragment.gql())).toMatchInlineSnapshot(`
+      "fragment F_0 on F {
+        f1 {
+          ...F1_0
+        }
+      }
+
+      fragment F1_0 on F1 {
+        a1 {
+          a2
+        }
+        a3
+      }"
+    `);
+    expect(print(fragment.gql(['f1.a1.a2']))).toMatchInlineSnapshot(`
+      "fragment F_1 on F {
+        f1 {
+          ...F1_1
+        }
+      }
+
+      fragment F1_1 on F1 {
         a1 {
           a2
         }

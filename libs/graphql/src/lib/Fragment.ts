@@ -59,6 +59,8 @@ export class Fragment<
   _output: Output;
   _paths: FragmentPaths;
 
+  private cache = [] as { name: string; paths: FragmentPaths[]; doc: string }[];
+
   constructor(type: string, config: T) {
     this.config = config;
     this.type = type;
@@ -68,24 +70,41 @@ export class Fragment<
   }
 
   doc(paths: FragmentPaths[] = []) {
-    const fragments = [] as { name: string; gql: string }[];
+    const cacheItem = this.cache.find(
+      (c) =>
+        c.paths.length === paths.length &&
+        paths.every((path) => c.paths.includes(path)),
+    );
+
+    if (cacheItem) {
+      return { name: cacheItem.name, gql: cacheItem.doc };
+    }
+
+    const fragments = [] as string[];
+
+    const name = `${this.name}_${this.cache.length}`;
 
     const doc = getGQL(
       this.config,
-      (fragment, paths) => {
-        if (!fragments.some((f) => f.name === fragment.name)) {
-          fragments.push({ gql: fragment.doc(paths), name: fragment.name });
-        }
+      (f) => {
+        fragments.push(f.doc);
       },
       paths as string[],
     );
 
-    return `fragment ${this.name} on ${this.type} ${doc} ${fragments
-      .map((f) => f.gql)
-      .join('\n')}`;
+    const gql = `fragment ${name} on ${this.type} ${doc} ${fragments.join(
+      '\n',
+    )}`;
+
+    this.cache.push({ name, doc: gql, paths });
+
+    return {
+      gql: gql,
+      name,
+    };
   }
 
   gql(fields?: FragmentPaths[]) {
-    return gql(this.doc(fields));
+    return gql(this.doc(fields).gql);
   }
 }
