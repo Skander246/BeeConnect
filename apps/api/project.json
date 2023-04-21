@@ -52,7 +52,7 @@
       "outputs": ["{workspaceRoot}/coverage/apps/api"],
       "options": {
         "jestConfig": "apps/api/jest.config.ts",
-        "watchAll": true,
+        "watch": true,
         "verbose": true
       }
     },
@@ -61,7 +61,7 @@
       "options": {
         "commands": [
           {
-            "command": "node node_modules/ts-node/dist/bin --project apps/api/tsconfig.app.json -r tsconfig-paths/register apps/api/src/fixtures.ts"
+            "command": "node node_modules/ts-node/dist/bin --project apps/api/tsconfig.app.json -r tsconfig-paths/register apps/api/src/scripts/fixtures.ts"
           }
         ]
       }
@@ -71,7 +71,7 @@
       "options": {
         "commands": [
           {
-            "command": "node node_modules/ts-node/dist/bin --project apps/api/tsconfig.app.json -r tsconfig-paths/register apps/api/src/requests.ts"
+            "command": "node node_modules/ts-node/dist/bin --project apps/api/tsconfig.app.json -r tsconfig-paths/register apps/api/src/scripts/requests.ts"
           }
         ]
       }
@@ -81,7 +81,7 @@
       "options": {
         "commands": [
           {
-            "command": "node node_modules/ts-node/dist/bin --project apps/api/tsconfig.app.json -r tsconfig-paths/register apps/api/src/schema.ts"
+            "command": "node node_modules/ts-node/dist/bin --project apps/api/tsconfig.app.json -r tsconfig-paths/register apps/api/src/scripts/schema.ts"
           }
         ]
       }

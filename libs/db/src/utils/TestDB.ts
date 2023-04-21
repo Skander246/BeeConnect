@@ -1,4 +1,8 @@
-import fixtures, { clear, getOrderedModules } from './fixtures';
+import fixtures, {
+  clear,
+  clearWithoutCheck,
+  getOrderedModules,
+} from './fixtures';
 import generateDocs from './generateDocs';
 import prisma from './prisma';
 import { PrismaModels } from './types';
@@ -10,7 +14,7 @@ export default class TestDB {
 
   // replace existing data with fixtures data
   public initialize = async (...modules: PrismaModels[]) => {
-    await fixtures({ isDev: true, clg: false, modules });
+    await fixtures({ clg: false, modules });
   };
 
   public reset = async (...m: PrismaModels[]) => {
@@ -18,17 +22,14 @@ export default class TestDB {
       m.some((b) => a === b),
     ) as PrismaModels[];
 
-    for (let i = modules.length - 1; i > -1; i -= 1) {
-      await (prisma as any)[modules[i]].deleteMany();
-    }
+    await clearWithoutCheck(...m);
 
     for (let i = 0; i < modules.length; i += 1) {
-      await generateDocs(modules[i], true, false);
+      await generateDocs(modules[i], false);
     }
   };
 
   public close = async (): Promise<void> => {
-    await clear();
     await prisma.$disconnect();
   };
 

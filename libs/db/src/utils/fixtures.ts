@@ -1,4 +1,4 @@
-import { lowerFirst, uniq } from 'lodash';
+import { lowerFirst, uniq, upperFirst } from 'lodash';
 
 import { Prisma } from '@prisma/client';
 
@@ -49,31 +49,33 @@ export function getOrderedModules(...models: PrismaModels[]) {
   return uniq(data);
 }
 
-export async function clear(...data: PrismaModels[]) {
-  const modules = getOrderedModules(...data);
-
-  for (let i = modules.length - 1; i > -1; i -= 1) {
-    try {
-      await (prisma as any)[modules[i]].deleteMany();
-    } catch (e: any) {
-      console.log({ message: e.message, model: modules[i], modules, data });
-    }
-  }
+export async function clearWithoutCheck(...data: string[]) {
+  await prisma.$queryRawUnsafe(
+    `TRUNCATE TABLE ${data
+      .reverse()
+      .map((m) => `"public"."${upperFirst(m)}"`)
+      .join(', ')} CASCADE;`,
+  );
 }
 
-export default async function (options: {
-  isDev?: boolean;
-  clg?: boolean;
-  modules?: PrismaModels[];
-}) {
-  const isDev = options.isDev ?? true;
+export async function clear(...data: PrismaModels[]) {
+  const modules = getOrderedModules(...data);
+  await clearWithoutCheck(...modules);
+}
+
+export default async function (
+  options: {
+    clg?: boolean;
+    modules?: PrismaModels[];
+  } = {},
+) {
   const modulesOption = options.modules ?? [];
 
   const modules = getOrderedModules(...modulesOption) as PrismaModels[];
 
-  await clear(...modulesOption);
+  await clear(...modules);
 
   for (let i = 0; i < modules.length; i += 1) {
-    await generateDocs(modules[i], isDev, options.clg);
+    await generateDocs(modules[i], options.clg);
   }
 }

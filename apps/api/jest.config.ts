@@ -5,6 +5,12 @@ export default {
   globals: {},
   testEnvironment: 'node',
   transform: {
+    'global-(setup|teardown).ts': [
+      'ts-jest',
+      {
+        tsconfig: '<rootDir>/tsconfig.spec.json',
+      },
+    ],
     '^.+\\.[tj]s$': [
       'ts-jest',
       {
@@ -15,5 +21,7 @@ export default {
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../../coverage/apps/api',
   resolver: '@nrwl/jest/plugins/resolver',
-  maxWorkers: 1,
+  maxWorkers: 5,
+  globalSetup: '<rootDir>/src/support/global-setup.ts',
+  globalTeardown: '<rootDir>/src/support/global-Teardown.ts',
 };

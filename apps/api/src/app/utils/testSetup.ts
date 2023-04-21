@@ -19,27 +19,6 @@ import { PrismaModels } from '@libs/db/types';
 import users from '@libs/db/user.dev';
 import { Document } from '@libs/graphql';
 
-export class ApolloTestServer {
-  private static server: Server | null;
-
-  static async getServer() {
-    if (!this.server) this.server = await getServer();
-    return this.server;
-  }
-
-  static async close() {
-    await new Promise<void>((resolve) => {
-      if (this.server) {
-        this.server.close(() => {
-          this.server = null;
-          resolve();
-        });
-      }
-      resolve();
-    });
-  }
-}
-
 export function createToken(id: string | number) {
   return jwt.sign({ sub: id }, accessSecret);
 }
@@ -63,8 +42,7 @@ export const createRequest = async (data: {
   token?: string;
   fields?: string[];
 }) => {
-  const server = await ApolloTestServer.getServer();
-  const request = supertest(server)
+  const request = supertest((global as any).__SERVER__)
     .post('/graphql')
     .send({
       query: data.node.doc(data.fields),
@@ -160,8 +138,11 @@ export function testApi(
 ) {
   describe(description, () => {
     const database = new TestDB();
+    let server: Server | undefined;
 
     beforeAll(async () => {
+      server = await getServer();
+      (global as any).__SERVER__ = server;
       await database.connect();
       if (initialize.length) {
         await database.initialize(...initialize);
@@ -175,7 +156,7 @@ export function testApi(
     });
 
     afterAll(async () => {
-      await ApolloTestServer.close();
+      server?.closeAllConnections();
       await database.close();
     });
 

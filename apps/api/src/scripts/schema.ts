@@ -6,7 +6,7 @@ import prettier from 'prettier';
 import { handleFiles } from '@utils/readCodeFiles';
 import upperFormat from '@utils/upperFormat';
 
-import eslintConfig from '../../../.eslintrc.json';
+import eslintConfig from '../../.eslintrc.json';
 
 interface ApiInfo {
   path: string;
@@ -22,7 +22,7 @@ function getFile(table: ApiInfo[]) {
     const moduleName = parent[parent.indexOf('modules') + 1];
     table.push({
       path: path
-        .relative(path.join(__dirname, './app/config'), file)
+        .relative(path.join(__dirname, '../app/config'), file)
         .replaceAll('\\', '/')
         .replace('../', '@')
         .replace('.ts', ''),
@@ -32,13 +32,13 @@ function getFile(table: ApiInfo[]) {
   };
 }
 
-handleFiles(path.join(__dirname, './app/modules'), getFile(query), (file) => {
+handleFiles(path.join(__dirname, '../app/modules'), getFile(query), (file) => {
   if (file === 'query') return true;
   return !!file.match(/query.(json|ts|js)/);
 });
 
 handleFiles(
-  path.join(__dirname, './app/modules'),
+  path.join(__dirname, '../app/modules'),
   getFile(mutation),
   (file) => {
     if (file === 'mutation') return true;
@@ -98,20 +98,22 @@ async function formatFile(): Promise<void> {
   });
 
   const results = await eslint.lintFiles([
-    path.join(__dirname, './app/config/graphql.ts'),
+    path.join(__dirname, '../app/config/graphql.ts'),
   ]);
   await ESLint.outputFixes(results);
 
-  const error = results.find((r) => r.errorCount > 0);
+  const error = results.find((r) => {
+    return r.output;
+  });
 
-  if (error?.fixableWarningCount || error?.fixableErrorCount) {
+  if (error) {
     return formatFile();
   }
 }
 
 async function getSchema() {
   writeFileSync(
-    path.join(__dirname, './app/config/graphql.ts'),
+    path.join(__dirname, '../app/config/graphql.ts'),
     prettier.format(file, {
       parser: 'typescript',
       singleQuote: true,

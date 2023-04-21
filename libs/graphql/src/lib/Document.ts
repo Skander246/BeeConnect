@@ -236,18 +236,19 @@ export class Document<
       ({ doc }) => {
         fragments.push(doc);
       },
-      fields &&
-        this.paths
-          .map((p) => {
-            if (p.includes(this.FRAGMENT_PATH)) {
-              if (!fields || fields.length === 0) return [];
-              return fields.map((f) =>
-                p.replace(this.FRAGMENT_PATH, f as string),
-              );
-            }
-            return p;
-          })
-          .flat(),
+      fields
+        ? this.paths
+            .map((p) => {
+              if (p.includes(this.FRAGMENT_PATH)) {
+                if (!fields || fields.length === 0) return [];
+                return fields.map((f) =>
+                  p.replace(this.FRAGMENT_PATH, f as string),
+                );
+              }
+              return p;
+            })
+            .flat()
+        : [],
     );
 
     return `${this.getOperation(content)}${fragments.join('\n')}`;

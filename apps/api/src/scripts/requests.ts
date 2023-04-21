@@ -32,7 +32,7 @@ function getVariableName(type: GraphQLInputType): string {
 }
 
 function createFile(module: string, p: string, content: string) {
-  const libPath = path.join(__dirname, '../../../libs/requests/src/lib');
+  const libPath = path.join(__dirname, '../../../../libs/requests/src/lib');
 
   const exist = fs.existsSync(path.join(libPath, module));
 
@@ -155,13 +155,13 @@ function pushImport(module: string, type: string, imports: string[][]) {
   }
 }
 
-const modules = fs.readdirSync(path.join(__dirname, './app/modules'));
+const modules = fs.readdirSync(path.join(__dirname, '../app/modules'));
 
 const config = schema().toConfig();
 
 const typeMap = modules.map((module) => ({
   module,
-  types: readCodeFiles(path.join(__dirname, './app/modules', module), 'type'),
+  types: readCodeFiles(path.join(__dirname, '../app/modules', module), 'type'),
 }));
 
 function createTypeFile(module: string) {
@@ -174,18 +174,13 @@ function createTypeFile(module: string) {
     const fragments = types.map(([_key, type]) => {
       const fragmentName = typeNameFormat(type.name);
 
-      return `
-          export const ${fragmentName}_FRAGMENT = new Fragment(
-              '${type.name}',${graphqlToZod(type)}); 
-
-          export type ${
-            type.name
-          } = FragmentType<typeof ${fragmentName}_FRAGMENT>;`;
+      return `export const ${fragmentName}_FRAGMENT = new Fragment(
+              '${type.name}',${graphqlToZod(type)});`;
     });
 
     const file = `
         import {z} from 'zod';
-        import { Fragment, FragmentType } from '@libs/graphql';
+        import { Fragment } from '@libs/graphql';
 
         ${fragments.join('\n\n')}
 `;
@@ -204,12 +199,12 @@ function createDocumentsFile(module: string) {
   const imports = [] as string[][];
 
   const queries = readCodeFiles(
-    path.join(__dirname, './app/modules', module),
+    path.join(__dirname, '../app/modules', module),
     'query',
   );
 
   const mutations = readCodeFiles(
-    path.join(__dirname, './app/modules', module),
+    path.join(__dirname, '../app/modules', module),
     'mutation',
   );
 
