@@ -6,8 +6,6 @@
     "start": "nx serve",
     "build": "nx build",
     "test": "nx test",
-    "api:test": "docker compose -f apps/api/docker-compose.yml up -d && dotenv -e apps/api/.env.test -- prisma db push --schema ./apps/api/prisma/schema.prisma && nx run api:test",
-    "graphql:test": "nx run graphql:test --watch",
     "migration": "dotenv -e apps/api/.env -- prisma migrate dev --schema ./apps/api/prisma/schema.prisma",
     "migration:deploy": "dotenv -e apps/api/.env -- prisma migrate deploy --schema ./apps/api/prisma/schema.prisma",
     "generate": "dotenv -e apps/api/.env -- prisma generate --schema ./apps/api/prisma/schema.prisma",
