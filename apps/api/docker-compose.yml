@@ -3,7 +3,7 @@ services:
   db:
     image: postgres:13
     restart: always
-    container_name: integration-tests-prisma
+    container_name: tests-db
     ports:
       - '5434:5432'
     environment:

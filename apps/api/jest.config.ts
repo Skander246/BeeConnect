@@ -23,5 +23,4 @@ export default {
   resolver: '@nrwl/jest/plugins/resolver',
   maxWorkers: 5,
   globalSetup: '<rootDir>/src/support/global-setup.ts',
-  globalTeardown: '<rootDir>/src/support/global-Teardown.ts',
 };
