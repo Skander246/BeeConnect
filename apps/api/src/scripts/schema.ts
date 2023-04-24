@@ -84,15 +84,15 @@ export default () => {
 `;
 
 async function formatFile(): Promise<void> {
-  const {
-    overrides,
-    ignorePatterns: _ignorePatterns,
-    ...config
-  } = eslintConfig;
+  const { overrides, extends: extendPaths, ...config } = eslintConfig;
   const [_a, _b, { files: _files, ...override }] = overrides;
-
   const eslint = new ESLint({
-    baseConfig: config,
+    baseConfig: {
+      ...config,
+      extends: extendPaths.map((p) =>
+        path.join(__dirname, '../../../.eslintrc.json', p),
+      ),
+    },
     fix: true,
     overrideConfig: override as any,
   });
