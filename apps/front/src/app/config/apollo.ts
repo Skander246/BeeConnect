@@ -8,7 +8,8 @@ import {
   createHttpLink,
 } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
-import { Token } from '@libs/requests/token/types';
+
+import { Token } from './auth';
 
 let token: Token = {
   accessToken: '',
