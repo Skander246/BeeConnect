@@ -1,29 +1,16 @@
 import localforage from 'localforage';
 import { useContext } from 'react';
 
-import { MutationTuple } from '@apollo/client';
 import { setToken } from '@config/apollo';
+import { Auth, AUTH_PATHS } from '@config/auth';
 import {
   Document,
   LocalMutation,
   graphQLResult,
   MutationOptions,
-  DocumentResult,
 } from '@libs/graphql';
-import { Auth, AUTH_FRAGMENT } from '@libs/requests/auth/types';
+import { AUTH_FRAGMENT } from '@libs/requests/auth/types';
 import { AuthContext } from '@providers/AuthProvider';
-
-export const AUTH_PATHS = [
-  'user.id',
-  'user.email',
-  'user.isActive',
-  'user.role',
-  'user.username',
-  'token.accessToken',
-  'token.expiresIn',
-  'token.tokenType',
-  'token.refreshToken',
-] satisfies (typeof AUTH_FRAGMENT._paths)[];
 
 function useAuth<T extends Document<typeof AUTH_FRAGMENT, any, 'mutation'>>({
   useMutation,
@@ -59,7 +46,9 @@ function useAuth<T extends Document<typeof AUTH_FRAGMENT, any, 'mutation'>>({
     },
   });
 
-  return [call, state] as MutationTuple<DocumentResult<T>, T['_variables']>;
+  return [call, state] as ReturnType<
+    LocalMutation<T, (typeof AUTH_PATHS)[number]>
+  >;
 }
 
 export default useAuth;

@@ -3,12 +3,13 @@ import localforage from 'localforage';
 import { useEffect, useRef, useState } from 'react';
 
 import { setToken } from '@config/apollo';
+import { AUTH_PATHS } from '@config/auth';
 import { mutation } from '@libs/graphql';
 import { Auth } from '@libs/requests/lib/auth/types';
 import { REFRESH_MUTATION } from '@libs/requests/token/documents';
 import { User } from '@libs/requests/user/types';
 
-import { AUTH_PATHS } from './useAuth';
+
 
 const useRefresh = mutation(REFRESH_MUTATION, AUTH_PATHS);
 
