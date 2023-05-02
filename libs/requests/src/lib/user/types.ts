@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { Fragment, FragmentType } from '@libs/graphql';
+import { Fragment } from '@libs/graphql';
 
 export const USER_FRAGMENT = new Fragment('User', {
   username: z.string(),
@@ -9,5 +9,3 @@ export const USER_FRAGMENT = new Fragment('User', {
   role: z.enum(['ADMIN', 'USER']),
   isActive: z.boolean(),
 });
-
-export type User = FragmentType<typeof USER_FRAGMENT>;

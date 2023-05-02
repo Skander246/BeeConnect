@@ -2,9 +2,9 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
+import { User } from '@config/auth';
 import useUser from '@hooks/useUser';
 import { isUserAuthenticated, ROLE } from '@libs/auth';
-import { User } from '@libs/requests/lib/user/types';
 
 interface ProtectedProps {
   children?: React.ReactNode | ((user: User) => React.ReactNode);

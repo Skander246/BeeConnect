@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import { Document } from '@libs/graphql';
 
-import { USER_FRAGMENT } from '../user/types';
 import { AUTH_FRAGMENT } from './types';
 
 export const IS_VALID_TOKEN_QUERY = new Document({
@@ -23,29 +22,6 @@ export const LOGIN_MUTATION = new Document({
   variables: {
     username: { type: z.string() },
     password: { type: z.string() },
-  },
-});
-
-export const RESET_PASSWORD_MUTATION = new Document({
-  operationName: 'resetPassword',
-  schema: z.string(),
-  operationType: 'mutation',
-  variables: {
-    id: { type: z.string(), name: 'ID' },
-    password: { type: z.string() },
-    token: { type: z.string() },
-  },
-});
-
-export const REGISTER_MUTATION = new Document({
-  operationName: 'register',
-  schema: USER_FRAGMENT,
-  operationType: 'mutation',
-  variables: {
-    id: { type: z.string(), name: 'ID' },
-    password: { type: z.string() },
-    username: { type: z.string() },
-    token: { type: z.string() },
   },
 });
 

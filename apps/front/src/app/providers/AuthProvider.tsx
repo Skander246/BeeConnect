@@ -1,7 +1,7 @@
 import { createContext, useMemo } from 'react';
 import { memo, ReactNode, useState } from 'react';
 
-import { User } from '@libs/requests/user/types';
+import { User } from '@config/auth';
 
 import useStartup from '../hooks/useStartup';
 

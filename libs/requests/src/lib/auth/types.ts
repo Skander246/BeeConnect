@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { Fragment, FragmentType } from '@libs/graphql';
+import { Fragment } from '@libs/graphql';
 
 export const AUTH_FRAGMENT = new Fragment('Auth', {
   user: {
@@ -17,5 +17,3 @@ export const AUTH_FRAGMENT = new Fragment('Auth', {
     expiresIn: z.string(),
   },
 });
-
-export type Auth = FragmentType<typeof AUTH_FRAGMENT>;
