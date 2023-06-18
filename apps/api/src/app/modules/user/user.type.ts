@@ -13,6 +13,8 @@ export const GraphQlRoleEnum = new GraphQLEnumType({
   values: {
     [ROLE.ADMIN]: { value: ROLE.ADMIN },
     [ROLE.USER]: { value: ROLE.USER },
+    [ROLE.COMPANY]: { value: ROLE.COMPANY },
+    [ROLE.COURIER]: { value: ROLE.COURIER },
   },
 });
 

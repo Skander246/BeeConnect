@@ -1,4 +1,13 @@
 {
+  "LandingGreetings": "Pourquoi nous choisir?",
+  "PlatformDescription": "Nous sommes la meilleure plate-forme pour la livraison de colis parce que :",
+  "PlatformSpecifications": {
+    "FIRST": "Nous mettons en relation les entreprises et les coursiers indépendants",
+    "SECOND": "We offer competitive pricing",
+    "THIRD": "We provide a seamless user experience ",
+    "FOURTH": "Nous assurons une livraison rapide et sécurisée"
+  },
+  "LEARNMORE": "En savoir plus",
   "SIDEBAR": {
     "CLIENT": {
       "RECIPIENT": "Mes client",

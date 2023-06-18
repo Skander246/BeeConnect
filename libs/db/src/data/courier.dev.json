@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "userId": 5,
+    "firstName": "John",
+    "lastName": "Doe",
+    "phoneNumber": "12345678"
+  },
+  {
+    "id": 2,
+    "userId": 4,
+    "firstName": "Jane",
+    "lastName": "kahouli",
+    "phoneNumber": "87654321"
+  }
+]

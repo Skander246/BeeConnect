@@ -56,7 +56,7 @@ export default function Login() {
   };
 
   if (user) {
-    return <Navigate to={params.get('from') || '/'} replace />;
+    return <Navigate to={params.get('from') || '/companyHome'} replace />;
   }
 
   return (

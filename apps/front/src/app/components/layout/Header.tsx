@@ -1,11 +1,22 @@
+import localforage from 'localforage';
+import { useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import { getToken, setToken } from '@config/apollo';
+import { ROLE } from '@libs/auth';
+import { mutation } from '@libs/graphql';
+import { LOGOUT_MUTATION } from '@libs/requests/lib/auth/documents';
 import MenuIcon from '@mui/icons-material/Menu';
-import Notifications from '@mui/icons-material/Notifications';
-import IconButton from '@mui/material/IconButton';
+import Menu, { MenuProps } from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import { useTheme } from '@mui/material/styles';
+import { AuthContext } from '@providers/AuthProvider';
 
 import { MAIN_PADDING } from './Page';
 
 export const HEADER_HEIGHT = '4rem';
+
+const useLogout = mutation(LOGOUT_MUTATION);
 
 interface HeaderProps {
   className?: string;
@@ -14,7 +25,23 @@ interface HeaderProps {
 
 export default function Header({ className, onMenuToggle }: HeaderProps) {
   const { palette } = useTheme();
+  const [avatarAnchorEl, setAvatarAnchorEl] = useState<null | HTMLElement>(
+    null,
+  );
+  const { setUser, user } = useContext(AuthContext);
 
+  const [logout] = useLogout({
+    onCompleted: () => {
+      setToken({
+        accessToken: '',
+        expiresIn: '',
+        refreshToken: '',
+        tokenType: '',
+      });
+      localforage.removeItem('auth');
+      setUser(null);
+    },
+  });
   return (
     <div
       className={className}
@@ -46,7 +73,14 @@ export default function Header({ className, onMenuToggle }: HeaderProps) {
               color: '#5f6368',
             }}
             fontSize="inherit"
-            onClick={onMenuToggle}
+            onClick={() => {
+              if (user) {
+                const token = getToken();
+                logout({
+                  variables: { refreshToken: token.refreshToken },
+                });
+              }
+            }}
           />
         </div>
         <span
@@ -62,11 +96,6 @@ export default function Header({ className, onMenuToggle }: HeaderProps) {
         >
           BEECLICK
         </span>
-      </div>
-      <div css={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-        <IconButton>
-          <Notifications />
-        </IconButton>
       </div>
     </div>
   );

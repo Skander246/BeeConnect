@@ -18,6 +18,7 @@ export function Auth() {
       info: GraphQLResolveInfo,
     ) {
       const authorizationRoles = this.options.authorizationRoles;
+      console.log(req.user?.role);
 
       if (!isUserAuthenticated(req.user, authorizationRoles)) {
         throw new ForbiddenError('Accès non autorisé', { user: false });

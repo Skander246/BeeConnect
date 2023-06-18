@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "brand": "Chevrolet"
+  },
+  {
+    "id": 2,
+    "brand": "Ford"
+  },
+  {
+    "id": 3,
+    "brand": "GMC"
+  },
+  {
+    "id": 4,
+    "brand": "Mercedes-Benz"
+  },
+  {
+    "id": 5,
+    "brand": "Nissan"
+  },
+  {
+    "id": 6,
+    "brand": "Ram"
+  },
+  {
+    "id": 7,
+    "brand": "Citroen"
+  },
+  {
+    "id": 8,
+    "brand": "Renault"
+  },
+  {
+    "id": 9,
+    "brand": "Peugeot"
+  }
+]

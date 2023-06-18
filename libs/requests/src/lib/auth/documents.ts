@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Document } from '@libs/graphql';
 
 import { AUTH_FRAGMENT } from './types';
+import { USER_FRAGMENT } from '../user/types';
 
 export const IS_VALID_TOKEN_QUERY = new Document({
   operationName: 'isValidToken',
@@ -22,6 +23,32 @@ export const LOGIN_MUTATION = new Document({
   variables: {
     username: { type: z.string() },
     password: { type: z.string() },
+  },
+});
+
+export const REGISTER_MUTATION = new Document({
+  operationName: 'register',
+  schema: USER_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    id: { type: z.string(), name: 'ID' },
+    password: { type: z.string() },
+    username: { type: z.string() },
+    token: { type: z.string() },
+  },
+});
+
+export const REGISTER_COMPANY_MUTATION = new Document({
+  operationName: 'registerCompany',
+  schema: AUTH_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    password: { type: z.string() },
+    email: { type: z.string() },
+    username: { type: z.string() },
+    phoneNumber: { type: z.string() },
+    name: { type: z.string() },
+    commercialName: { type: z.string().optional() },
   },
 });
 

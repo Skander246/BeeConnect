@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "name": "NordEst"
+  },
+  {
+    "id": 2,
+    "name": "NordOuest"
+  },
+  {
+    "id": 3,
+    "name": "CentreEst"
+  },
+  {
+    "id": 4,
+    "name": "CentreOuest"
+  },
+  {
+    "id": 5,
+    "name": "SudEst"
+  },
+  {
+    "id": 6,
+    "name": "SudOuest"
+  }
+]

@@ -5,8 +5,8 @@ services:
     restart: always
     container_name: tests-db
     ports:
-      - '5434:5432'
+      - '5435:5432'
     environment:
       POSTGRES_USER: prisma
       POSTGRES_PASSWORD: prisma
-      POSTGRES_DB: tests
+      POSTGRES_DB: pfe

@@ -1,12 +1,28 @@
-import { GraphQLObjectType } from "graphql";
+import { GraphQLObjectType } from 'graphql';
 
-import { PrismaModels } from "@libs/db/types";
-import { TokenType } from "@modules/token/token.type";
-import { UserType } from "@modules/user/user.type";
+import { PrismaModels } from '@libs/db/types';
+import { CompanyType } from '@modules/company/company.type';
+import { CourierType } from '@modules/courier/courier.type';
+import { EmployementType } from '@modules/employement/employement.type';
+import { TokenType } from '@modules/token/token.type';
+import { UserType } from '@modules/user/user.type';
+import { TaskType } from '@modules/task/task.type';
+import { GovernorateType } from '@modules/governorate/governorate.type';
+import { CityType } from '@modules/city/city.type';
+import { LocalityType } from '@modules/locality/locality.type';
+import { ZoneType } from '@modules/zone/zone.type';
 
 const typeMap = {
   user: [UserType],
   token: [TokenType],
+  company: [CompanyType],
+  courier: [CourierType],
+  task: [TaskType],
+  governorate: [GovernorateType],
+  city: [CityType],
+  locality: [LocalityType],
+  zone: [ZoneType],
+  employement: [EmployementType],
 } as Partial<Record<PrismaModels, GraphQLObjectType[]>>;
 
 export default typeMap as Record<string, GraphQLObjectType[]>;

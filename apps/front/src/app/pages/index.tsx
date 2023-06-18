@@ -3,8 +3,12 @@ import { Route, Routes } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import AuthProvider from '@providers/AuthProvider';
 
+import Admin from './admin';
+import HomeCompany from './company/Home/Home';
 import Home from './public/Home/Home';
 import Login from './public/Login';
+import RegisterCompany from './public/RegisterCompany';
+import RegisterCourier from './public/RegisterCourier';
 import Users from './Users';
 
 const theme = createTheme({
@@ -33,6 +37,11 @@ const Pages = () => {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/registerCourier" element={<RegisterCourier />} />
+          <Route path="/registerCompany" element={<RegisterCompany />} />
+          <Route path="/companyHome" element={<HomeCompany />} />
+
           <Route path="/crud-example" element={<Users />} />
           <Route element={<div>404 not found</div>} />
         </Routes>

@@ -13,7 +13,7 @@ export function App() {
         <BrowserRouter>
           <Pages />
         </BrowserRouter>
-      </SnackBarProvider>
+      </SnackBarProvider>{' '}
     </ApolloProvider>
   );
 }

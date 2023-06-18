@@ -19,6 +19,152 @@ model User {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt()
+  Company   Company?
+  Courier   Courier?
+}
+
+model Company {
+  id             Int          @id @default(autoincrement())
+  userId         Int          @unique
+  name           String       @db.VarChar(255)
+  commercialName String?      @db.VarChar(255)
+  user           User         @relation(fields: [userId], references: [id])
+  phoneNumber    String       @db.VarChar
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @default(now())
+  Employment     Employment[]
+}
+
+model Courier {
+  id            Int     @id @default(autoincrement())
+  userId        Int     @unique
+  firstName     String  @db.VarChar(255)
+  lastName      String  @db.VarChar(255)
+  disponibility Boolean @default(true)
+
+  user        User     @relation(fields: [userId], references: [id])
+  phoneNumber String   @db.VarChar
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  Vehicle    Vehicle[]
+  Employment Employment[]
+  Zone       Zone?        @relation(fields: [zoneId], references: [id])
+  zoneId     Int?
+}
+
+model Brand {
+  id      Int          @id @default(autoincrement())
+  brand   String
+  Vehicle Vehicle[]
+  models  ModelBrand[]
+}
+
+model Model {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  Vehicle Vehicle[]
+  brand   ModelBrand[]
+}
+
+model ModelBrand {
+  id        Int      @id @default(autoincrement())
+  brand     Brand    @relation(fields: [brandId], references: [id])
+  brandId   Int
+  model     Model    @relation(fields: [modelId], references: [id])
+  modelId   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@unique([brandId, modelId])
+}
+
+model Vehicle {
+  id                 Int      @id @default(autoincrement())
+  brand              Brand    @relation(fields: [brandId], references: [id])
+  brandId            Int
+  model              Model    @relation(fields: [modelId], references: [id])
+  modelId            Int
+  courierId          Int      @unique
+  capacity           Int      @default(0)
+  registrationNumber String   @unique @db.VarChar(255)
+  isActive           Boolean  @default(true)
+  courier            Courier  @relation(fields: [courierId], references: [id])
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt()
+}
+
+model Employment {
+  id        Int       @id @default(autoincrement())
+  startDate DateTime?
+  endDate   DateTime?
+  company   Company   @relation(fields: [companyId], references: [id])
+  companyId Int
+  courier   Courier   @relation(fields: [courierId], references: [id])
+  courierId Int
+  tasks     Task[]
+}
+
+model Task {
+  id           Int        @id @default(autoincrement())
+  description  String     @db.VarChar
+  employmentId Int
+  type         Task_Type
+  date         DateTime?
+  quantity     Int
+  address      String     @db.VarChar
+  employment   Employment @relation(fields: [employmentId], references: [id])
+}
+
+model Governorate {
+  id     Int    @id @default(autoincrement())
+  name   String @unique @db.VarChar(255)
+  cities City[]
+
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @default(now())
+  zones     GovernorateZone[]
+}
+
+model GovernorateZone {
+  id            Int         @id @default(autoincrement())
+  governorate   Governorate @relation(fields: [governorateId], references: [id])
+  governorateId Int
+  zone          Zone        @relation(fields: [zoneId], references: [id])
+  zoneId        Int
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @default(now())
+}
+
+model Zone {
+  id           Int               @id @default(autoincrement())
+  name         String            @unique @db.VarChar(255)
+  couriers     Courier[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @default(now())
+  governorates GovernorateZone[]
+}
+
+model City {
+  id            Int         @id @default(autoincrement())
+  name          String      @unique @db.VarChar(255)
+  code          String      @db.VarChar(10)
+  governorate   Governorate @relation(fields: [governorateId], references: [id])
+  governorateId Int
+  localities    Locality[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @default(now())
+}
+
+model Locality {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(255)
+  city      City     @relation(fields: [cityId], references: [id])
+  cityId    Int
+  code      String   @db.VarChar(10)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 }
 
 model Token {
@@ -32,6 +178,8 @@ model Token {
 enum ROLE {
   ADMIN
   USER
+  COMPANY
+  COURIER
 }
 
 enum TOKEN_TYPE {
@@ -39,4 +187,9 @@ enum TOKEN_TYPE {
   INITIALIZE
   FORGET
   CONFIRM
+}
+
+enum Task_Type {
+  PICKUP
+  DELIVERY
 }

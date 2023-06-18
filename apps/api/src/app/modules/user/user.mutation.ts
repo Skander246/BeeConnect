@@ -17,7 +17,7 @@ export default {
       isActive: true,
       ...args,
     }),
-    authorizationRoles: [ROLE.ADMIN],
+    authorizationRoles: [],
   }),
   updateUser: new GraphQLRequest({
     type: UserType,

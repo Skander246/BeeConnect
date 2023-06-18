@@ -2,6 +2,8 @@ export enum ROLE {
   ALL = '*',
   ADMIN = 'ADMIN',
   USER = 'USER',
+  COMPANY = 'COMPANY',
+  COURIER = 'COURIER',
 }
 
 const privileges: { [K in ROLE]?: ROLE[] } = {

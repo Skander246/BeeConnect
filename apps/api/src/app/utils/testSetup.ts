@@ -23,13 +23,17 @@ export function createToken(id: string | number) {
   return jwt.sign({ sub: id }, accessSecret);
 }
 
-export function getUser(role: 'admin' | 'user') {
+export function getUser(role: 'admin' | 'user' | 'courier' | 'company') {
   if (role === 'admin') return users.find((user) => user.role === ROLE.ADMIN);
+  if (role === 'courier')
+    return users.find((user) => user.role === ROLE.COURIER);
+  if (role === 'company')
+    return users.find((user) => user.role === ROLE.COMPANY);
 
   return users.find((user) => user.role === ROLE.USER);
 }
 
-const getToken = (role: 'admin' | 'user') => {
+const getToken = (role: 'admin' | 'user' | 'courier' | 'company') => {
   const user = getUser(role);
   if (!user) return '';
   return createToken(user.id);
@@ -38,7 +42,7 @@ const getToken = (role: 'admin' | 'user') => {
 export const createRequest = async (data: {
   node: Document<any, any>;
   variables?: any;
-  auth?: 'admin' | 'user';
+  auth?: 'admin' | 'user' | 'courier' | 'company';
   token?: string;
   fields?: string[];
 }) => {
@@ -91,13 +95,13 @@ export function testAuth(
     node: Document<any, any>;
     fields?: string[];
     variables?: any;
-    auth?: Partial<Record<'admin' | 'company' | 'client' | 'public', boolean>>;
+    auth?: Partial<Record<'admin' | 'company' | 'courier' | 'public', boolean>>;
   },
 ) {
   const authConfig = {
     admin: false,
     company: false,
-    client: false,
+    courier: false,
     public: false,
     ...auth,
   };
@@ -157,6 +161,7 @@ export function testApi(
 
     afterAll(async () => {
       server?.closeAllConnections();
+
       await database.close();
     });
 
