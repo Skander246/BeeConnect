@@ -86,6 +86,32 @@ export default {
     type: AuthType,
     authorizationRoles: [],
   }),
+  registerCourier: new GraphQLRequest({
+    resolve: async ({ email, password, username, ...courierData }) => {
+      const user = await registerService({
+        email,
+        password,
+        role: ROLE.COURIER,
+        username,
+        Courier: { create: courierData },
+      });
+
+      const token = await generateTokenResponse(user.id);
+
+      return { user, token };
+    },
+    args: {
+      password: z.string().min(6).max(30),
+      email: z.string().email(),
+      username: z.string().min(5),
+      phoneNumber: z.string().max(8).min(8),
+      firstName: z.string(),
+      lastName: z.string(),
+      disponibility: z.boolean().optional(),
+    },
+    type: AuthType,
+    authorizationRoles: [],
+  }),
   logout: new GraphQLRequest({
     type: GraphQLString,
     args: { refreshToken: z.string() },

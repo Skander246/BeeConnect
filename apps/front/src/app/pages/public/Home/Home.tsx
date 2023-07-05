@@ -3,11 +3,11 @@ import { useTranslation, I18nextProvider } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import i18n from '@config/i18n';
+import useUser from '@hooks/useUser';
 import {
   Avatar,
   Button,
   Card,
-  CardActionArea,
   Select,
   MenuItem,
   Modal,
@@ -28,6 +28,7 @@ const LandingPage = () => {
   const [open, setOpen] = useState(false);
   const [selectedCard, setSelectedCard] = useState('');
   const navigation = useNavigate();
+  const user = useUser();
 
   const handleOpen = () => {
     setOpen(true);
@@ -64,6 +65,7 @@ const LandingPage = () => {
       }
     }
   };
+
   return (
     <I18nextProvider i18n={i18n}>
       <Box

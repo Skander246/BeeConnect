@@ -10,12 +10,18 @@ import {
 import { onError } from '@apollo/client/link/error';
 
 import { Token } from './auth';
-
+import { Language } from './i18n';
+interface UserConfig {
+  language: Language;
+}
 let token: Token = {
   accessToken: '',
   expiresIn: '',
   refreshToken: '',
   tokenType: '',
+};
+let userConfig: UserConfig = {
+  language: Language.FR,
 };
 
 export function setToken(nextToken: Token) {
@@ -26,10 +32,14 @@ export function getToken() {
   return token;
 }
 
+export function setUserConfig(NewConfig: UserConfig) {
+  userConfig = NewConfig;
+}
 const request = async (operation: Operation) => {
   operation.setContext({
     headers: {
       Authorization: token ? `Bearer ${token.accessToken}` : '',
+      'accept-language': userConfig.language,
     },
   });
 };

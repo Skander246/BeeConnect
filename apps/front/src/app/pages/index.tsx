@@ -4,7 +4,9 @@ import { ThemeProvider, createTheme } from '@mui/material/styles';
 import AuthProvider from '@providers/AuthProvider';
 
 import Admin from './admin';
-import HomeCompany from './company/Home/Home';
+import Company from './company';
+import CompanyDashboard from './company/Home/Dashboard/Dashboard';
+import Courier from './courier';
 import Home from './public/Home/Home';
 import Login from './public/Login';
 import RegisterCompany from './public/RegisterCompany';
@@ -40,7 +42,8 @@ const Pages = () => {
           <Route path="/admin" element={<Admin />} />
           <Route path="/registerCourier" element={<RegisterCourier />} />
           <Route path="/registerCompany" element={<RegisterCompany />} />
-          <Route path="/companyHome" element={<HomeCompany />} />
+          <Route path="/company/*" element={<Company />} />
+          <Route path="/courier/*" element={<Courier />} />
 
           <Route path="/crud-example" element={<Users />} />
           <Route element={<div>404 not found</div>} />

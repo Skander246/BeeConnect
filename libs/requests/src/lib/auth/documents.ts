@@ -52,6 +52,21 @@ export const REGISTER_COMPANY_MUTATION = new Document({
   },
 });
 
+export const REGISTER_COURIER_MUTATION = new Document({
+  operationName: 'registerCourier',
+  schema: AUTH_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    password: { type: z.string() },
+    email: { type: z.string() },
+    username: { type: z.string() },
+    phoneNumber: { type: z.string() },
+    firstName: { type: z.string() },
+    lastName: { type: z.string() },
+    disponibility: { type: z.boolean().optional() },
+  },
+});
+
 export const LOGOUT_MUTATION = new Document({
   operationName: 'logout',
   schema: z.string(),

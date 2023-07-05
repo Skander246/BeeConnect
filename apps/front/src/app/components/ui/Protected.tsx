@@ -15,7 +15,8 @@ export const Protected = ({ children, roles }: ProtectedProps) => {
   const user = useUser();
   const location = useLocation();
 
-  if (!user || !isUserAuthenticated(user, roles))
+  if (!user || !isUserAuthenticated(user, roles)) {
+    console.log('slm');
     return (
       <Navigate
         replace
@@ -27,6 +28,7 @@ export const Protected = ({ children, roles }: ProtectedProps) => {
         }}
       />
     );
+  }
 
   return (
     <React.Fragment>

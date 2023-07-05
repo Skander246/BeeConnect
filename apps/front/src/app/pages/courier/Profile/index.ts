@@ -1,3 +1,3 @@
 import createLazyComponent from '@components/ui/createLazyComponent';
 
-export default createLazyComponent(() => import('./HomeCompany'));
+export default createLazyComponent(() => import('./Profile'));

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTheme } from '@mui/material/styles';
 
 import Header from './Header';
+import Navbar from './Navbar';
 
 export const MAIN_PADDING = '1.5rem';
 export const BORDER_RADIUS = '0.25rem';
@@ -26,7 +27,7 @@ export default function Page({ children }: PageProps) {
         backgroundColor: palette.grey[200],
       }}
     >
-      <Header onMenuToggle={() => setNavbarOpen(!navbarOpen)} />
+      <Header />
       <div
         css={{
           display: 'flex',
@@ -34,6 +35,10 @@ export default function Page({ children }: PageProps) {
           flex: '1 1 auto',
         }}
       >
+        <Navbar
+          open={navbarOpen}
+          onMenuToggle={() => setNavbarOpen(!navbarOpen)}
+        />
         <main
           css={{
             overflow: 'auto',
@@ -41,9 +46,11 @@ export default function Page({ children }: PageProps) {
             flex: '1 1 auto',
             display: 'flex',
             flexDirection: 'column',
+            marginTop: '80px',
             width: '100%',
             paddingBottom: '1.5rem',
             paddingRight: '1.5rem',
+            paddingLeft: '1rem',
           }}
         >
           {children}
