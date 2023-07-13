@@ -27,7 +27,6 @@ CREATE TABLE "Company" (
     "userId" INTEGER NOT NULL,
     "name" VARCHAR(255) NOT NULL,
     "commercialName" VARCHAR(255),
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
     "phoneNumber" VARCHAR NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -42,11 +41,9 @@ CREATE TABLE "Courier" (
     "firstName" VARCHAR(255) NOT NULL,
     "lastName" VARCHAR(255) NOT NULL,
     "disponibility" BOOLEAN NOT NULL DEFAULT true,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
     "phoneNumber" VARCHAR NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "zoneId" INTEGER,
 
     CONSTRAINT "Courier_pkey" PRIMARY KEY ("id")
 );
@@ -63,9 +60,19 @@ CREATE TABLE "Brand" (
 CREATE TABLE "Model" (
     "id" SERIAL NOT NULL,
     "name" TEXT NOT NULL,
-    "brandId" INTEGER NOT NULL,
 
     CONSTRAINT "Model_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ModelBrand" (
+    "id" SERIAL NOT NULL,
+    "brandId" INTEGER NOT NULL,
+    "modelId" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ModelBrand_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -86,7 +93,7 @@ CREATE TABLE "Vehicle" (
 -- CreateTable
 CREATE TABLE "Employment" (
     "id" SERIAL NOT NULL,
-    "startDate" TIMESTAMP(3) NOT NULL,
+    "startDate" TIMESTAMP(3),
     "endDate" TIMESTAMP(3),
     "companyId" INTEGER NOT NULL,
     "courierId" INTEGER NOT NULL,
@@ -97,9 +104,10 @@ CREATE TABLE "Employment" (
 -- CreateTable
 CREATE TABLE "Task" (
     "id" SERIAL NOT NULL,
+    "description" VARCHAR NOT NULL,
     "employmentId" INTEGER NOT NULL,
     "type" "Task_Type" NOT NULL,
-    "date" TIMESTAMP(3) NOT NULL,
+    "date" TIMESTAMP(3),
     "quantity" INTEGER NOT NULL,
     "address" VARCHAR NOT NULL,
 
@@ -117,13 +125,14 @@ CREATE TABLE "Governorate" (
 );
 
 -- CreateTable
-CREATE TABLE "Zone" (
+CREATE TABLE "GovernorateCourier" (
     "id" SERIAL NOT NULL,
-    "name" VARCHAR(255) NOT NULL,
+    "governorateId" INTEGER NOT NULL,
+    "courierId" INTEGER NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT "Zone_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "GovernorateCourier_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -177,10 +186,7 @@ CREATE UNIQUE INDEX "Company_userId_key" ON "Company"("userId");
 CREATE UNIQUE INDEX "Courier_userId_key" ON "Courier"("userId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Brand_brand_key" ON "Brand"("brand");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Model_name_key" ON "Model"("name");
+CREATE UNIQUE INDEX "ModelBrand_brandId_modelId_key" ON "ModelBrand"("brandId", "modelId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Vehicle_courierId_key" ON "Vehicle"("courierId");
@@ -192,9 +198,6 @@ CREATE UNIQUE INDEX "Vehicle_registrationNumber_key" ON "Vehicle"("registrationN
 CREATE UNIQUE INDEX "Governorate_name_key" ON "Governorate"("name");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Zone_name_key" ON "Zone"("name");
-
--- CreateIndex
 CREATE UNIQUE INDEX "City_name_key" ON "City"("name");
 
 -- AddForeignKey
@@ -204,10 +207,10 @@ ALTER TABLE "Company" ADD CONSTRAINT "Company_userId_fkey" FOREIGN KEY ("userId"
 ALTER TABLE "Courier" ADD CONSTRAINT "Courier_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Courier" ADD CONSTRAINT "Courier_zoneId_fkey" FOREIGN KEY ("zoneId") REFERENCES "Zone"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "ModelBrand" ADD CONSTRAINT "ModelBrand_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Model" ADD CONSTRAINT "Model_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "ModelBrand" ADD CONSTRAINT "ModelBrand_modelId_fkey" FOREIGN KEY ("modelId") REFERENCES "Model"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Vehicle" ADD CONSTRAINT "Vehicle_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -226,6 +229,12 @@ ALTER TABLE "Employment" ADD CONSTRAINT "Employment_courierId_fkey" FOREIGN KEY 
 
 -- AddForeignKey
 ALTER TABLE "Task" ADD CONSTRAINT "Task_employmentId_fkey" FOREIGN KEY ("employmentId") REFERENCES "Employment"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "GovernorateCourier" ADD CONSTRAINT "GovernorateCourier_governorateId_fkey" FOREIGN KEY ("governorateId") REFERENCES "Governorate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "GovernorateCourier" ADD CONSTRAINT "GovernorateCourier_courierId_fkey" FOREIGN KEY ("courierId") REFERENCES "Courier"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "City" ADD CONSTRAINT "City_governorateId_fkey" FOREIGN KEY ("governorateId") REFERENCES "Governorate"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

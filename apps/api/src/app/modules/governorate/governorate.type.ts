@@ -1,3 +1,4 @@
+import { CourierType } from '@modules/courier/courier.type';
 import {
   GraphQLID,
   GraphQLList,
@@ -10,5 +11,6 @@ export const GovernorateType: any = new GraphQLObjectType({
   fields: () => ({
     id: { type: GraphQLID },
     name: { type: GraphQLString },
+    couriers: { type: new GraphQLList(CourierType) },
   }),
 });

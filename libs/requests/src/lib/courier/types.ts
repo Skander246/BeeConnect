@@ -15,4 +15,6 @@ export const COURIER_FRAGMENT = new Fragment('courier', {
   phoneNumber: z.string(),
   firstName: z.string(),
   lastName: z.string(),
+  disponibility: z.boolean(),
+  governorates: [{ id: z.string(), name: z.string() }],
 });

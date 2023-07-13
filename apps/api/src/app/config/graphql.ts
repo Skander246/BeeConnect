@@ -9,7 +9,6 @@ import governorateQueries from '@modules/governorate/governorate.query';
 import localityQueries from '@modules/locality/locality.query';
 import taskQueries from '@modules/task/task.query';
 import userQueries from '@modules/user/user.query';
-import zoneQueries from '@modules/zone/zone.query';
 import authMutations from '@modules/auth/auth.mutation';
 import cityMutations from '@modules/city/city.mutation';
 import companyMutations from '@modules/company/company.mutation';
@@ -20,8 +19,6 @@ import localityMutations from '@modules/locality/locality.mutation';
 import taskMutations from '@modules/task/task.mutation';
 import tokenMutations from '@modules/token/token.mutation';
 import userMutations from '@modules/user/user.mutation';
-import zoneMutations from '@modules/zone/zone.mutation';
-
 function addModule(object: { [k: string]: any }, moduleName: string) {
   Object.entries(object).forEach(([_key, api]) => {
     api.module = moduleName;
@@ -44,7 +41,6 @@ export default () => {
         ...addModule(localityQueries, 'LOCALITY'),
         ...addModule(taskQueries, 'TASK'),
         ...addModule(userQueries, 'USER'),
-        ...addModule(zoneQueries, 'ZONE'),
       },
     }),
     mutation: new GraphQLObjectType({
@@ -60,7 +56,6 @@ export default () => {
         ...addModule(taskMutations, 'TASK'),
         ...addModule(tokenMutations, 'TOKEN'),
         ...addModule(userMutations, 'USER'),
-        ...addModule(zoneMutations, 'ZONE'),
       },
     }),
   });

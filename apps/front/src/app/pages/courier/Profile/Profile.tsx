@@ -1,7 +1,10 @@
 import * as React from 'react';
+import { useEffect } from 'react';
 
 import CourierInformation from '@components/courier/CourierInformation';
 import useUser from '@hooks/useUser';
+import { lazyQuery } from '@libs/graphql';
+import { COURIER_BY_USER_ID_QUERY } from '@libs/requests/lib/courier/documents';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import HomeIcon from '@mui/icons-material/PermIdentity';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
@@ -42,14 +45,28 @@ function a11yProps(index: number) {
     'aria-controls': `simple-tabpanel-${index}`,
   };
 }
+const useGetCourier = lazyQuery(COURIER_BY_USER_ID_QUERY);
 
 export default function CourierProfile() {
   const [value, setValue] = React.useState(0);
+  const [callGetCourier, { data: courierData }] = useGetCourier();
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
   };
   const user = useUser();
+  useEffect(() => {
+    console.log(user?.id, 'wa');
+
+    if (user?.id) {
+      callGetCourier({
+        variables: {
+          userId: user?.id,
+        },
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   return (
     <div>
@@ -65,7 +82,14 @@ export default function CourierProfile() {
           css={{ width: '14px', height: '14px' }}
           alt="homeicon"
         />
-        <span css={{ marginLeft: '5px', color: '#878A99', fontSize: '13px' }}>
+        <span
+          css={{
+            marginLeft: '5px',
+            color: '#878A99',
+            fontSize: '13px',
+            cursor: 'pointer',
+          }}
+        >
           {' '}
           &gt; &nbsp; Paramétres de compte
         </span>
@@ -185,7 +209,13 @@ export default function CourierProfile() {
             </Tabs>
           </Box>
           <CustomTabPanel value={value} index={0}>
-            <CourierInformation firstName={user?.username} lastName="zab" />
+            <CourierInformation
+              firstName={courierData?.courierByUserId.firstName}
+              lastName={courierData?.courierByUserId.lastName}
+              email={user?.email}
+              phoneNumber={courierData?.courierByUserId.phoneNumber}
+              disponibility={courierData?.courierByUserId.disponibility}
+            />
           </CustomTabPanel>
           <CustomTabPanel value={value} index={1}>
             wa222{' '}

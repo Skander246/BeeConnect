@@ -19,6 +19,8 @@ export const EMPLOYEMENT_FRAGMENT = new Fragment('employement', {
     phoneNumber: z.string(),
     firstName: z.string(),
     lastName: z.string(),
+    disponibility: z.boolean(),
+    governorates: [{ id: z.string(), name: z.string() }],
   },
   company: {
     id: z.string(),

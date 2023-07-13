@@ -10,7 +10,6 @@ import { TaskType } from '@modules/task/task.type';
 import { GovernorateType } from '@modules/governorate/governorate.type';
 import { CityType } from '@modules/city/city.type';
 import { LocalityType } from '@modules/locality/locality.type';
-import { ZoneType } from '@modules/zone/zone.type';
 
 const typeMap = {
   user: [UserType],
@@ -21,7 +20,6 @@ const typeMap = {
   governorate: [GovernorateType],
   city: [CityType],
   locality: [LocalityType],
-  zone: [ZoneType],
   employement: [EmployementType],
 } as Partial<Record<PrismaModels, GraphQLObjectType[]>>;
 
