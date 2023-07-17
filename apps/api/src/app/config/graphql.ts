@@ -19,6 +19,7 @@ import localityMutations from '@modules/locality/locality.mutation';
 import taskMutations from '@modules/task/task.mutation';
 import tokenMutations from '@modules/token/token.mutation';
 import userMutations from '@modules/user/user.mutation';
+
 function addModule(object: { [k: string]: any }, moduleName: string) {
   Object.entries(object).forEach(([_key, api]) => {
     api.module = moduleName;

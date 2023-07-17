@@ -1,13 +1,22 @@
 import React, { useEffect, useState, useRef, useContext } from 'react';
+import { useForm } from 'react-hook-form';
 
 import * as am4core from '@amcharts/amcharts4/core';
 import * as am4maps from '@amcharts/amcharts4/maps';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
-import { mutation } from '@libs/graphql';
+import useUser from '@hooks/useUser';
+import { lazyQuery, mutation, query } from '@libs/graphql';
 import { UPDATE_COURIER_MUTATION } from '@libs/requests/lib/courier/documents';
-import { Button, Modal } from '@mui/material';
-
+import { COURIER_BY_USER_ID_QUERY } from '@libs/requests/lib/courier/documents';
+import { GOVERNORATES_QUERY } from '@libs/requests/lib/governorate/documents';
+import CloseIcon from '@mui/icons-material/Close';
+import EmailIcon from '@mui/icons-material/Email';
+import PermIdentityIcon from '@mui/icons-material/PermIdentity';
+import PersonIcon from '@mui/icons-material/Person';
+import PhoneIcon from '@mui/icons-material/Phone';
+import { Button, InputAdornment, Modal, TextField } from '@mui/material';
+import IconButton from '@mui/material/IconButton';
 interface CourierInformationProps {
   firstName?: string;
   lastName?: string;
@@ -22,9 +31,35 @@ interface MapProps {
 }
 
 const useCourier = mutation(UPDATE_COURIER_MUTATION);
+const useGovernorates = query(GOVERNORATES_QUERY, ['name', 'id']);
+const useGetCourier = lazyQuery(COURIER_BY_USER_ID_QUERY);
 
 const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
+  const user = useUser();
+
   const mapRef = useRef(null);
+  const [callGetCourier, { data: courierData }] = useGetCourier();
+
+  useEffect(() => {
+    if (user?.id) {
+      callGetCourier({
+        variables: {
+          userId: user?.id,
+        },
+      });
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  useEffect(() => {
+    setSelectedStates(
+      courierData?.courierByUserId.governorates.map(
+        (governorate: any) => governorate.name,
+      ) || [],
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courierData]);
 
   useEffect(() => {
     // Load the necessary modules for amCharts
@@ -100,9 +135,15 @@ const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
 
 const CourierInformation = (props: CourierInformationProps) => {
   const [open, setOpen] = useState(false);
+  const [additionalModalOpen, setAdditionalModalOpen] = useState(false);
+  const [callGetCourier, { data: courierData }] = useGetCourier();
+  const user = useUser();
+
   const opensnack = useContext(SnackBarContext);
+  const { data: governorates } = useGovernorates();
 
   const [selectedStates, setSelectedStates] = useState<string[]>([]);
+
   const [callUpdateCourier] = useCourier({
     onCompleted: () => {
       opensnack({
@@ -120,21 +161,71 @@ const CourierInformation = (props: CourierInformationProps) => {
       console.error('Error updating courier', error);
     },
   });
+
+  const selectedGovernorateNames = selectedStates.map((state) => {
+    const governorate = governorates?.governorates.data.find(
+      (governorate: any) => governorate.name === state,
+    );
+    return governorate?.id || '';
+  });
+
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+  } = useForm();
+  useEffect(() => {
+    if (props.phoneNumber) {
+      register('phoneNumber', {
+        required: 'Le numéro de téléphone est requis',
+      });
+    }
+    if (props.firstName) {
+      register('firstName', {
+        required: 'Le prénom est requis',
+      });
+    }
+    if (props.lastName) {
+      register('lastName', {
+        required: 'Le nom est requis',
+      });
+    }
+  }, [props.firstName, props.lastName, props.phoneNumber, register]);
+  console.log('Selected Governorate Names:', selectedGovernorateNames);
+  useEffect(() => {
+    if (user?.id) {
+      callGetCourier({
+        variables: {
+          userId: user?.id,
+        },
+      });
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
   const handleOpen = () => {
     setOpen(true);
   };
+  console.log(governorates);
 
   const handleClose = () => {
     setOpen(false);
   };
-  const handleUpdateCourier = () => {
+  const handleAdditionalModalOpen = () => {
+    setAdditionalModalOpen(true);
+  };
+
+  const handleAdditionalModalClose = () => {
+    setAdditionalModalOpen(false);
+  };
+  const handleUpdateCourier = (data: any) => {
     callUpdateCourier({
       variables: {
-        id: '1',
-        phoneNumber: '12345678',
-        firstName: 'John',
-        lastName: 'skan',
-        governorates: ['1', '2'],
+        id: courierData?.courierByUserId.id as string,
+        phoneNumber: data.phoneNumber,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        governorates: selectedGovernorateNames,
       },
     });
   };
@@ -166,6 +257,7 @@ const CourierInformation = (props: CourierInformationProps) => {
             background: 'transparent',
           }}
           type="submit"
+          onClick={handleAdditionalModalOpen}
         >
           Modifier
         </Button>{' '}
@@ -347,6 +439,138 @@ const CourierInformation = (props: CourierInformationProps) => {
               </>
             )}
           </div>
+        </div>
+      </Modal>
+      <Modal
+        open={additionalModalOpen}
+        onClose={handleAdditionalModalClose}
+        css={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <div
+          css={{
+            backgroundColor: '#fff',
+            borderRadius: '10px',
+            width: '800px',
+            height: '600px',
+            paddingTop: '20px',
+            paddingLeft: '40px',
+            paddingRight: '50px',
+            paddingBottom: '20px',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <div
+            css={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              marginRight: '-20px',
+            }}
+          >
+            <IconButton
+              aria-label="close"
+              onClick={handleAdditionalModalClose}
+              size="small"
+            >
+              <CloseIcon />
+            </IconButton>
+          </div>
+          <div>
+            <h2>Authentification</h2>
+          </div>
+          <div>
+            <span css={{ color: '#707070', fontSize: '13px' }}>
+              Modifiez des informations de base, comme votre nom ou votre
+              adresse e-mail.
+            </span>{' '}
+          </div>
+          <div
+            css={{
+              display: 'flex',
+              flexDirection: 'column',
+              marginTop: '40px',
+            }}
+          >
+            <TextField
+              disabled
+              label="Courier"
+              sx={{ background: '#B7E2FF69', color: 'black !important' }}
+              size="small"
+              margin="normal"
+            />
+            <TextField
+              {...register('firstName')}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <PersonIcon />
+                  </InputAdornment>
+                ),
+              }}
+              label="Nom"
+              size="small"
+              margin="normal"
+            />
+            <TextField
+              {...register('lastName')}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <PermIdentityIcon />
+                  </InputAdornment>
+                ),
+              }}
+              label="Prenom"
+              size="small"
+              margin="normal"
+            />
+            <TextField
+              {...register('email')}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <EmailIcon />
+                  </InputAdornment>
+                ),
+              }}
+              label="email"
+              size="small"
+              margin="normal"
+            />
+            <TextField
+              {...register('phoneNumber')}
+              label="numéro de télephone"
+              size="small"
+              margin="normal"
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <PhoneIcon />
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </div>
+          <Button
+            variant="outlined"
+            sx={{
+              marginLeft: '40px',
+              width: '120px',
+              color: 'black',
+              textTransform: 'none',
+              border: '1px solid #151927',
+              background: 'transparent',
+              marginTop: '20px',
+            }}
+            type="submit"
+            onClick={handleSubmit(handleUpdateCourier)}
+          >
+            Modifier
+          </Button>
         </div>
       </Modal>
     </div>

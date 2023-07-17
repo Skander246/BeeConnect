@@ -1,7 +1,7 @@
 [
   { "id": 1, "name": "Tunis" },
   { "id": 2, "name": "Jendouba" },
-  { "id": 3, "name": "Kef" },
+  { "id": 3, "name": "Le Kef" },
   { "id": 4, "name": "Bizerte" },
   { "id": 5, "name": "Ariana" },
   { "id": 6, "name": "Manouba" },
@@ -14,7 +14,7 @@
   { "id": 13, "name": "Monastir" },
   { "id": 14, "name": "Mahdia" },
   { "id": 15, "name": "Kairouan" },
-  { "id": 16, "name": "Kasserine" },
+  { "id": 16, "name": "Kassérine" },
   { "id": 17, "name": "Sidi Bouzid" },
   { "id": 18, "name": "Sfax" },
   { "id": 19, "name": "Gabès" },

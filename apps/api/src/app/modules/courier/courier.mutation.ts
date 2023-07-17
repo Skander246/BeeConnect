@@ -1,49 +1,51 @@
 import { z } from 'zod';
-
 import { ROLE } from '@libs/auth';
-import { GraphQLRequest } from '@request';
+import { GraphQLRequest, GraphQLUpdateRequest } from '@request';
 import { objectIdArg } from '@utils/reg';
-
 import { CourierType } from './courier.type';
 import prisma from '@libs/db/prisma';
 import { UserInputError } from '@utils/errors';
-import updateManyToMany from '@utils/updateManyToMany';
 
 export default {
   updateCourier: new GraphQLRequest({
     model: 'courier',
     type: CourierType,
-    resolve: async (
-      { id, governorates: governoratesIds, ...args },
-      { user },
-    ) => {
-      const courier = await prisma.courier.findFirst({
-        where: { id: Number(id), userId: user.id },
-        include: { governorates: true },
+    resolve: async ({ id, governorates: governoratesIds, ...args }) => {
+      const courier = await prisma.courier.findUnique({
+        where: { id: Number(id) },
       });
 
       if (!courier) throw new UserInputError('Courier not found');
-      const localities = await prisma.locality.findMany({
-        where: {
-          OR: [{ id: { in: governoratesIds?.map(Number) } }],
-        },
-        select: { id: true },
-      });
 
-      const [_governorateCourier, updatedCourier] = await updateManyToMany({
-        model: 'courier',
-        relationModel: 'localityZone',
-        localField: 'courierId',
-        foreignField: 'governorateId',
-        relationKey: 'governorates',
-        id: courier.id,
-        relationIds: governorates.map((gov) => gov.id),
-        updateArgs: {
-          ...args,
-        },
+      const governorates = await prisma.governorate.findMany({
+        where: { id: { in: governoratesIds?.map(Number) } },
       });
+      await prisma.governorateCourier.deleteMany({
+        where: { courierId: Number(courier.id) },
+      });
+      try {
+        const updatedCourier = await prisma.courier.update({
+          where: { id: Number(id) },
+          data: {
+            ...args,
+            governorates: {
+              createMany: {
+                data: governorates.map((governorate) => ({
+                  governorateId: governorate.id,
+                })),
+              },
+            },
+          },
+          include: {
+            governorates: true,
+          },
+        });
 
-      return updatedCourier;
+        return updatedCourier;
+      } catch (error) {
+        console.error('Error updating courier', error);
+        throw new Error('Failed to update courier');
+      }
     },
     args: {
       id: objectIdArg,

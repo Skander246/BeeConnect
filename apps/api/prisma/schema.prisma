@@ -130,6 +130,8 @@ model GovernorateCourier {
   courierId     Int
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @default(now())
+
+  @@unique([governorateId, courierId])
 }
 
 model City {
