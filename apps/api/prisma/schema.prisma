@@ -30,6 +30,7 @@ model Company {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @default(now())
   Employment     Employment[]
+  Agency         Agency[]
 }
 
 model Courier {
@@ -57,9 +58,8 @@ model Brand {
 }
 
 model Model {
-  id   Int    @id @default(autoincrement())
-  name String
-
+  id      Int          @id @default(autoincrement())
+  name    String
   Vehicle Vehicle[]
   brand   ModelBrand[]
 }
@@ -74,6 +74,21 @@ model ModelBrand {
   updatedAt DateTime @default(now())
 
   @@unique([brandId, modelId])
+}
+
+model Agency {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(255)
+  code       String    @db.VarChar(10)
+  company    Company   @relation(fields: [companyId], references: [id])
+  companyId  Int
+  Locality   Locality? @relation(fields: [localityId], references: [id])
+  localityId Int?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now())
+
+  @@unique([code, companyId])
+  @@unique([id, companyId])
 }
 
 model Vehicle {
@@ -150,6 +165,7 @@ model Locality {
   name      String   @db.VarChar(255)
   city      City     @relation(fields: [cityId], references: [id])
   cityId    Int
+  agencies  Agency[]
   code      String   @db.VarChar(10)
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())

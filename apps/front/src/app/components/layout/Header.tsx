@@ -150,27 +150,21 @@ export default function Header({ className }: HeaderProps) {
             <div
               css={{
                 background: 'white',
-                borderRadius: '30px',
                 width: '300px',
+                borderRadius: '30px',
               }}
             >
               <Autocomplete
                 fullWidth
                 sx={{
                   background: 'white',
-                  borderRadius: '30px',
                 }}
+                size="small"
                 id="free-solo-demo"
                 freeSolo
                 options={top100sFilms.map((option) => option.title)}
                 renderInput={(params) => (
-                  <TextField
-                    sx={{
-                      borderRadius: '30px',
-                    }}
-                    {...params}
-                    label="Rechercher"
-                  />
+                  <TextField {...params} label="Rechercher" />
                 )}
               />
             </div>

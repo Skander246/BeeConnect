@@ -225,6 +225,7 @@ const CourierInformation = (props: CourierInformationProps) => {
         phoneNumber: data.phoneNumber,
         firstName: data.firstName,
         lastName: data.lastName,
+        user: { email: data.email },
         governorates: selectedGovernorateNames,
       },
     });

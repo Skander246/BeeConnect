@@ -10,7 +10,10 @@ export default {
   updateCourier: new GraphQLRequest({
     model: 'courier',
     type: CourierType,
-    resolve: async ({ id, governorates: governoratesIds, ...args }) => {
+    resolve: async (
+      { id, user, governorates: governoratesIds, ...args },
+      { user: { id: userId, role } },
+    ) => {
       const courier = await prisma.courier.findUnique({
         where: { id: Number(id) },
       });
@@ -20,14 +23,22 @@ export default {
       const governorates = await prisma.governorate.findMany({
         where: { id: { in: governoratesIds?.map(Number) } },
       });
-      await prisma.governorateCourier.deleteMany({
-        where: { courierId: Number(courier.id) },
-      });
+      if (governorates) {
+        await prisma.governorateCourier.deleteMany({
+          where: { courierId: Number(courier.id) },
+        });
+      }
+
       try {
         const updatedCourier = await prisma.courier.update({
           where: { id: Number(id) },
           data: {
             ...args,
+            user: {
+              update: {
+                ...user,
+              },
+            },
             governorates: {
               createMany: {
                 data: governorates.map((governorate) => ({
@@ -52,6 +63,11 @@ export default {
       phoneNumber: z.string().max(8).min(8).optional(),
       firstName: z.string().optional(),
       lastName: z.string().optional(),
+      user: z
+        .object({
+          email: z.string().email().optional(),
+        })
+        .optional(),
       governorates: z.array(objectIdArg).optional(),
     },
     authorizationRoles: [ROLE.ADMIN, ROLE.COURIER],

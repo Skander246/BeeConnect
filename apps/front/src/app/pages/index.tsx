@@ -5,7 +5,6 @@ import AuthProvider from '@providers/AuthProvider';
 
 import Admin from './admin';
 import Company from './company';
-import CompanyDashboard from './company/Home/Dashboard/Dashboard';
 import Courier from './courier';
 import Home from './public/Home/Home';
 import Login from './public/Login';

@@ -30,6 +30,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import PeopleIcon from '@mui/icons-material/People';
 import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
 import PersonOutline from '@mui/icons-material/PersonOutline';
+import PersonSearchIcon from '@mui/icons-material/PersonSearch';
 import Address from '@mui/icons-material/Place';
 import Redo from '@mui/icons-material/Redo';
 import Settings from '@mui/icons-material/Settings';
@@ -75,164 +76,29 @@ const menuPaths: Record<ROLE, Paths[]> = {
           Icon: Dashboard,
         },
         {
-          title: 'Enlevement',
-          path: '/package/pickup',
+          title: 'Mes agences',
+          path: '/agency',
           Icon: Telegram,
         },
+        {
+          title: 'Recherche de coursiers',
+          path: '/couriers',
+          Icon: PersonSearchIcon,
+        },
+        {
+          title: 'Reclamations ',
+          path: '/reclamation',
+          Icon: FlagIcon,
+        },
+        {
+          title: 'Gestion des employements ',
+          path: '/employements',
+          Icon: MapsHomeWorkIcon,
+        },
       ],
-      path: '/dashboard',
+      path: '/',
       Icon: Assessment,
       title: 'Tableau de bord',
-    },
-    {
-      paths: [
-        {
-          title: 'Liste des colis',
-          path: '/package/list',
-          Icon: ListAlt,
-        },
-        /*  {
-          title: 'Corbeille',
-          path: '/package/trash',
-          Icon: DeleteSweep,
-        }, */
-        {
-          title: 'Enlevement',
-          path: '/package/pickup',
-          Icon: Telegram,
-        },
-        {
-          title: 'Stock',
-          path: '/package/stock',
-          Icon: ShoppingCart,
-        },
-        {
-          title: 'Console',
-          path: '/package/console',
-          Icon: DoubleArrow,
-        },
-        {
-          title: 'Livraison',
-          path: '/package/livraison',
-          Icon: LocalShipping,
-        },
-        {
-          title: 'Advanced Tracking',
-          path: '/package/tracking',
-          Icon: LocalShipping,
-        },
-        /*  {
-          title: 'Retour',
-          path: '/package/return',
-          Icon: Redo,
-        },
-        {
-          title: 'Echange',
-          path: '/package/exchange',
-          Icon: KeyboardReturn,
-        },
-        {
-          title: 'Debrief',
-          path: '/package/debrief',
-          Icon: PersonOutline,
-        }, */
-      ],
-      Icon: Loop,
-      path: '/package',
-      title: 'Cycle et Colis',
-    },
-    {
-      paths: [
-        {
-          title: 'Agence',
-          path: '/address/agency',
-          Icon: Home,
-        },
-        {
-          title: 'Zone',
-          path: '/address/area',
-          Icon: LocationCity,
-        },
-        {
-          title: 'Route',
-          path: '/address/path',
-          Icon: SignpostIcon,
-        },
-        {
-          title: "Carnet d'adresse",
-          path: '/address/book',
-          Icon: BookmarkAdd,
-        },
-      ],
-      path: '/address',
-      Icon: Address,
-      title: 'Adresses',
-    },
-    {
-      paths: [
-        {
-          title: 'Collaborateur',
-          path: '/settings/collaborators',
-          Icon: ManageAccounts,
-        },
-        {
-          title: 'Type de colis',
-          path: '/settings/package',
-          Icon: SettingsSuggest,
-        },
-        {
-          title: 'Livreurs',
-          path: '/settings/transporters',
-          Icon: DeliveryDining,
-        },
-        {
-          title: "Raison d'annulation",
-          path: '/settings/cancelReason',
-          Icon: Cancel,
-        },
-        {
-          title: 'Default pricing',
-          path: '/settings/default-pricing',
-          Icon: AttachMoneyIcon,
-        },
-      ],
-      path: '/settings',
-      Icon: Settings,
-      title: 'Paramètres',
-    },
-    {
-      paths: [
-        {
-          title: 'Catégorie des réclamations',
-          path: '/report/category',
-          Icon: Class,
-        },
-        {
-          title: 'Type des réclamations',
-          path: '/report/type',
-          Icon: SettingsSuggest,
-        },
-        {
-          title: 'Liste des réclamations',
-          path: '/report/list',
-          Icon: Summarize,
-        },
-      ],
-      path: '/report',
-      Icon: Reclamation,
-      title: 'Reclamations',
-    },
-    {
-      paths: [
-        {
-          title: 'Client',
-          path: '/client/',
-          Icon: PeopleIcon,
-        },
-      ],
-      path: '/client',
-      Icon: PeopleIcon,
-      title: 'client',
     },
   ],
   [ROLE.ADMIN]: [],
