@@ -1,38 +1,38 @@
 [
   {
     "id": 1,
-    "brand": "Chevrolet"
+    "name": "Chevrolet"
   },
   {
     "id": 2,
-    "brand": "Ford"
+    "name": "Ford"
   },
   {
     "id": 3,
-    "brand": "GMC"
+    "name": "GMC"
   },
   {
     "id": 4,
-    "brand": "Mercedes-Benz"
+    "name": "Mercedes-Benz"
   },
   {
     "id": 5,
-    "brand": "Nissan"
+    "name": "Nissan"
   },
   {
     "id": 6,
-    "brand": "Ram"
+    "name": "Ram"
   },
   {
     "id": 7,
-    "brand": "Citroen"
+    "name": "Citroen"
   },
   {
     "id": 8,
-    "brand": "Renault"
+    "name": "Renault"
   },
   {
     "id": 9,
-    "brand": "Peugeot"
+    "name": "Peugeot"
   }
 ]

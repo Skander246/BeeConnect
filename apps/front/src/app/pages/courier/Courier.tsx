@@ -7,6 +7,7 @@ import { ROLE } from '@libs/auth';
 
 import CourierDashboard from './Dashboard/Dashboard';
 import CourierProfile from './Profile/Profile';
+import VehicleDetails from './Vehicle/Vehicle';
 
 const Courier = () => {
   return (
@@ -16,6 +17,7 @@ const Courier = () => {
           <Routes>
             <Route path="/dashboard" element={<CourierDashboard />} />
             <Route path="/profile" element={<CourierProfile />} />
+            <Route path="/vehicleDetails" element={<VehicleDetails />} />
           </Routes>
         </Page>
       </SnackBarProvider>

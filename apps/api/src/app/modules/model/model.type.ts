@@ -1,11 +1,17 @@
-import { GraphQLID, GraphQLObjectType, GraphQLString } from 'graphql';
+import {
+  GraphQLID,
+  GraphQLList,
+  GraphQLObjectType,
+  GraphQLString,
+} from 'graphql';
 
-import { Model } from '@prisma/client';
+import { BrandType } from '@modules/brand/brand.type';
 
-export const ModelType = new GraphQLObjectType<Model>({
+export const ModelType: any = new GraphQLObjectType({
   name: 'model',
-  fields: {
+  fields: () => ({
     id: { type: GraphQLID },
     name: { type: GraphQLString },
-  },
+    brands: { type: new GraphQLList(BrandType) },
+  }),
 });

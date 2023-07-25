@@ -1,46 +1,21 @@
-import { he } from 'date-fns/locale';
-import { ComponentType, useContext, useEffect, useState } from 'react';
+import { ComponentType, useContext, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 
 import { BORDER_RADIUS } from '@components/layout/Page';
 import { ROLE } from '@libs/auth';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import Assessment from '@mui/icons-material/Assessment';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import BookmarkAdd from '@mui/icons-material/BookmarkAdd';
-import Cancel from '@mui/icons-material/CancelOutlined';
-import Reclamation from '@mui/icons-material/ChatBubbleOutline';
-import Class from '@mui/icons-material/Class';
+import AssignmentIcon from '@mui/icons-material/Assignment';
 import Dashboard from '@mui/icons-material/Dashboard';
-import DeleteSweep from '@mui/icons-material/DeleteOutline';
-import DeliveryDining from '@mui/icons-material/DeliveryDining';
-import DoubleArrow from '@mui/icons-material/DoubleArrow';
+import DriveEtaIcon from '@mui/icons-material/DriveEta';
+import EventNoteIcon from '@mui/icons-material/EventNote';
 import FlagIcon from '@mui/icons-material/Flag';
-import Home from '@mui/icons-material/Home';
-import Inventory2Icon from '@mui/icons-material/Inventory2';
-import KeyboardReturn from '@mui/icons-material/KeyboardReturn';
-import ListAlt from '@mui/icons-material/ListAlt';
-import LocalShipping from '@mui/icons-material/LocalShipping';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import LocationCity from '@mui/icons-material/LocationCity';
-import Loop from '@mui/icons-material/Loop';
-import ManageAccounts from '@mui/icons-material/ManageAccounts';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import MapsHomeWorkIcon from '@mui/icons-material/MapsHomeWork';
-import MenuIcon from '@mui/icons-material/Menu';
-import PeopleIcon from '@mui/icons-material/People';
-import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
-import PersonOutline from '@mui/icons-material/PersonOutline';
+import NotificationsIcon from '@mui/icons-material/Notifications';
 import PersonSearchIcon from '@mui/icons-material/PersonSearch';
-import Address from '@mui/icons-material/Place';
-import Redo from '@mui/icons-material/Redo';
-import Settings from '@mui/icons-material/Settings';
-import SettingsSuggest from '@mui/icons-material/SettingsSuggest';
-import ShoppingCart from '@mui/icons-material/ShoppingCart';
-import SignpostIcon from '@mui/icons-material/Signpost';
-import Summarize from '@mui/icons-material/Summarize';
 import Telegram from '@mui/icons-material/Telegram';
-import Autocomplete from '@mui/material/Autocomplete';
-import Fab from '@mui/material/Fab';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
@@ -51,7 +26,6 @@ import Typography from '@mui/material/Typography';
 import { AuthContext } from '@providers/AuthProvider';
 import { LanguageContext, getPathname } from '@providers/LanguageProvider';
 
-import Logonav from '../../../assets/navLogo.png';
 export const NAVBAR_WIDTH = '20.25rem';
 export const NAVBAR_CLOSED_WIDTH = '4.25rem';
 export const LIST_ICON_PADDING = '2rem';
@@ -111,9 +85,35 @@ const menuPaths: Record<ROLE, Paths[]> = {
           Icon: Dashboard,
         },
         {
+          title: 'Tâches',
+          path: '/tasks',
+          Icon: AssignmentIcon,
+        },
+        {
+          title: 'Détails des véhicules',
+          path: '/vehicleDetails',
+          Icon: DriveEtaIcon,
+        },
+        {
           title: 'Profile',
           path: '/profile',
-          Icon: Telegram,
+          Icon: AccountCircleIcon,
+        },
+        {
+          title: 'Planning',
+          path: '/schedule',
+          Icon: EventNoteIcon,
+        },
+        {
+          title: 'Notifications',
+          path: '/notifications',
+          Icon: NotificationsIcon,
+        },
+
+        {
+          title: "Support / Centre d'aide",
+          path: '/support',
+          Icon: HelpOutlineIcon,
         },
       ],
       path: '/',
@@ -177,7 +177,7 @@ export default function Navbar({ open, className, onMenuToggle }: NavbarProps) {
       className={className}
       css={{
         backgroundColor: 'palette.grey[200]',
-        width: open ? '280px' : NAVBAR_CLOSED_WIDTH,
+        width: open ? '250px' : NAVBAR_CLOSED_WIDTH,
         flexShrink: 0,
         zIndex: 1100,
         height: '100%',

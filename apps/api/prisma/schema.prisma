@@ -45,23 +45,27 @@ model Courier {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now())
 
-  Vehicle      Vehicle[]
+  vehicles     Vehicle[]
   Employment   Employment[]
   governorates GovernorateCourier[]
 }
 
 model Brand {
-  id      Int          @id @default(autoincrement())
-  brand   String
-  Vehicle Vehicle[]
-  models  ModelBrand[]
+  id        Int          @id @default(autoincrement())
+  name      String
+  Vehicle   Vehicle[]
+  models    ModelBrand[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @default(now())
 }
 
 model Model {
-  id      Int          @id @default(autoincrement())
-  name    String
-  Vehicle Vehicle[]
-  brand   ModelBrand[]
+  id        Int          @id @default(autoincrement())
+  name      String
+  Vehicle   Vehicle[]
+  brands    ModelBrand[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @default(now())
 }
 
 model ModelBrand {
@@ -77,31 +81,32 @@ model ModelBrand {
 }
 
 model Agency {
-  id         Int       @id @default(autoincrement())
-  name       String    @db.VarChar(255)
-  code       String    @db.VarChar(10)
-  company    Company   @relation(fields: [companyId], references: [id])
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(255)
+  code       String   @unique @db.VarChar(10)
+  company    Company  @relation(fields: [companyId], references: [id])
   companyId  Int
-  Locality   Locality? @relation(fields: [localityId], references: [id])
-  localityId Int?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @default(now())
+  Locality   Locality @relation(fields: [localityId], references: [id])
+  localityId Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
 
-  @@unique([code, companyId])
   @@unique([id, companyId])
 }
 
 model Vehicle {
-  id                 Int      @id @default(autoincrement())
-  brand              Brand    @relation(fields: [brandId], references: [id])
-  brandId            Int
-  model              Model    @relation(fields: [modelId], references: [id])
-  modelId            Int
-  courierId          Int      @unique
+  id        Int     @id @default(autoincrement())
+  brand     Brand   @relation(fields: [brandId], references: [id])
+  brandId   Int
+  model     Model   @relation(fields: [modelId], references: [id])
+  modelId   Int
+  courierId Int
+  courier   Courier @relation(fields: [courierId], references: [id])
+  image     String?
+
   capacity           Int      @default(0)
   registrationNumber String   @unique @db.VarChar(255)
   isActive           Boolean  @default(true)
-  courier            Courier  @relation(fields: [courierId], references: [id])
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt()
 }

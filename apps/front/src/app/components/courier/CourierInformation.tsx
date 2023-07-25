@@ -203,6 +203,8 @@ const CourierInformation = (props: CourierInformationProps) => {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
+  console.log(courierData);
+
   const handleOpen = () => {
     setOpen(true);
   };
@@ -356,7 +358,11 @@ const CourierInformation = (props: CourierInformationProps) => {
             justifyContent: 'center',
           }}
         >
-          <p css={{ fontWeight: 'bold' }}>h</p>
+          <p css={{ fontWeight: 'bold' }}>
+            {courierData?.courierByUserId.governorates.map((e) => (
+              <span key={e.id}>{e.name}&nbsp;</span>
+            ))}
+          </p>
           <p css={{ fontSize: '15px' }}>
             {props.disponibility ? 'Disponible' : 'Non disponible'}
           </p>
@@ -389,23 +395,15 @@ const CourierInformation = (props: CourierInformationProps) => {
               setSelectedStates={setSelectedStates}
             />
           </div>
-          <div css={{ width: '45%' }}>
+          <div
+            css={{
+              width: '45%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
             <h2>États Sélectionnés</h2>
-            <Button
-              variant="outlined"
-              sx={{
-                marginLeft: '40px',
-                width: '120px',
-                color: 'black',
-                textTransform: 'none',
-                border: '1px solid #151927',
-                background: 'transparent',
-              }}
-              type="submit"
-              onClick={handleUpdateCourier}
-            >
-              Modifier
-            </Button>
             {selectedStates.length === 0 ? (
               <p css={{ color: '#707070', fontSize: '13px' }}>
                 Aucun gouvernorat sélectionné pour le moment.
@@ -415,9 +413,7 @@ const CourierInformation = (props: CourierInformationProps) => {
                 <p css={{ color: '#707070', fontSize: '13px' }}>
                   Les gouvernorats que vous avez sélectionnés :
                 </p>
-                <div
-                  css={{ display: 'flex', padding: '5px', flexWrap: 'wrap' }}
-                >
+                <div css={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
                   {selectedStates.map((state) => (
                     <span
                       css={{
@@ -438,7 +434,32 @@ const CourierInformation = (props: CourierInformationProps) => {
                   ))}
                 </div>
               </>
-            )}
+            )}{' '}
+            <div
+              css={{
+                marginTop: 'auto',
+                justifyContent: 'end',
+                alignSelf: 'flex-end',
+                padding: '20px',
+              }}
+            >
+              <Button
+                variant="outlined"
+                sx={{
+                  width: '120px',
+                  color: 'white',
+
+                  textTransform: 'none',
+                  border: '1px solid #151927',
+                  background: '#151927',
+                  '&:hover': { backgroundColor: '#151927' },
+                }}
+                type="submit"
+                onClick={handleUpdateCourier}
+              >
+                Modifier
+              </Button>
+            </div>
           </div>
         </div>
       </Modal>
@@ -513,6 +534,7 @@ const CourierInformation = (props: CourierInformationProps) => {
                 ),
               }}
               label="Nom"
+              placeholder={courierData?.courierByUserId.firstName}
               size="small"
               margin="normal"
             />
@@ -525,6 +547,7 @@ const CourierInformation = (props: CourierInformationProps) => {
                   </InputAdornment>
                 ),
               }}
+              placeholder={courierData?.courierByUserId.lastName}
               label="Prenom"
               size="small"
               margin="normal"
@@ -538,6 +561,7 @@ const CourierInformation = (props: CourierInformationProps) => {
                   </InputAdornment>
                 ),
               }}
+              placeholder={user?.email}
               label="email"
               size="small"
               margin="normal"
@@ -545,6 +569,7 @@ const CourierInformation = (props: CourierInformationProps) => {
             <TextField
               {...register('phoneNumber')}
               label="numéro de télephone"
+              placeholder={courierData?.courierByUserId.phoneNumber}
               size="small"
               margin="normal"
               InputProps={{
@@ -556,22 +581,25 @@ const CourierInformation = (props: CourierInformationProps) => {
               }}
             />
           </div>
-          <Button
-            variant="outlined"
-            sx={{
-              marginLeft: '40px',
-              width: '120px',
-              color: 'black',
-              textTransform: 'none',
-              border: '1px solid #151927',
-              background: 'transparent',
-              marginTop: '20px',
-            }}
-            type="submit"
-            onClick={handleSubmit(handleUpdateCourier)}
+          <div
+            css={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}
           >
-            Modifier
-          </Button>
+            <Button
+              variant="outlined"
+              sx={{
+                marginLeft: '40px',
+                width: '180px',
+                textTransform: 'none',
+                border: '1px solid #151927',
+                background: '#151927',
+                marginTop: '20px',
+              }}
+              type="submit"
+              onClick={handleSubmit(handleUpdateCourier)}
+            >
+              Modifier
+            </Button>
+          </div>
         </div>
       </Modal>
     </div>

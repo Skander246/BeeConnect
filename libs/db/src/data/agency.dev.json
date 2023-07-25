@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "First agence",
+    "code": "40",
+    "companyId": 1,
+    "localityId": 1
+  },
+  {
+    "id": 2,
+    "name": "2nd agence",
+    "code": "30",
+    "companyId": 1,
+    "localityId": 2
+  },
+  {
+    "id": 3,
+    "name": "agence 1",
+    "code": "50",
+    "companyId": 2,
+    "localityId": 3
+  },
+  {
+    "id": 4,
+    "name": "agence 2",
+    "code": "60",
+    "companyId": 2,
+    "localityId": 4
+  }
+]

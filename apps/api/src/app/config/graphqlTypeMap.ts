@@ -10,7 +10,10 @@ import { TaskType } from '@modules/task/task.type';
 import { GovernorateType } from '@modules/governorate/governorate.type';
 import { CityType } from '@modules/city/city.type';
 import { LocalityType } from '@modules/locality/locality.type';
-import { AgenceType } from '@modules/agency/agency.type';
+import { AgencyType } from '@modules/agency/agency.type';
+import { ModelType } from '@modules/model/model.type';
+import { BrandType } from '@modules/brand/brand.type';
+import { VehicleType } from '@modules/vehicle/vehicle.type';
 
 const typeMap = {
   user: [UserType],
@@ -19,8 +22,11 @@ const typeMap = {
   courier: [CourierType],
   task: [TaskType],
   governorate: [GovernorateType],
+  model: [ModelType],
+  brand: [BrandType],
   city: [CityType],
-  agency: [AgenceType],
+  vehicle: [VehicleType],
+  agency: [AgencyType],
   locality: [LocalityType],
   employement: [EmployementType],
 } as Partial<Record<PrismaModels, GraphQLObjectType[]>>;

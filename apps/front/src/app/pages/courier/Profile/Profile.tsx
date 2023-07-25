@@ -2,12 +2,12 @@ import * as React from 'react';
 import { useEffect } from 'react';
 
 import CourierInformation from '@components/courier/CourierInformation';
+import VehicleInformations from '@components/courier/VehicleInformation';
 import useUser from '@hooks/useUser';
 import { lazyQuery } from '@libs/graphql';
 import { COURIER_BY_USER_ID_QUERY } from '@libs/requests/lib/courier/documents';
-import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import LockIcon from '@mui/icons-material/Lock';
 import HomeIcon from '@mui/icons-material/PermIdentity';
-import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import { Button } from '@mui/material';
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -67,6 +67,10 @@ export default function CourierProfile() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
+  const brands = courierData?.courierByUserId.vehicles?.map(
+    (vehicle) => vehicle.brand.name,
+  );
+  console.log('brand', brands);
 
   return (
     <div>
@@ -176,35 +180,15 @@ export default function CourierProfile() {
                   fontSize: '16px',
                 }}
                 icon={
-                  <DirectionsCarIcon
+                  <LockIcon
                     css={{
                       marginTop: '4px',
                       marginRight: '5px',
                     }}
                   />
                 }
-                label="Détails du véhicule"
+                label="Paramètres de sécurité"
                 {...a11yProps(1)}
-              />
-              <Tab
-                css={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  textTransform: 'none',
-                  fontSize: '16px',
-                }}
-                icon={
-                  <WorkOutlineIcon
-                    css={{
-                      marginTop: '4px',
-                      marginRight: '5px',
-                    }}
-                  />
-                }
-                label="Mes emplois"
-                {...a11yProps(2)}
               />
             </Tabs>
           </Box>
@@ -216,12 +200,6 @@ export default function CourierProfile() {
               phoneNumber={courierData?.courierByUserId.phoneNumber}
               disponibility={courierData?.courierByUserId.disponibility}
             />
-          </CustomTabPanel>
-          <CustomTabPanel value={value} index={1}>
-            wa222{' '}
-          </CustomTabPanel>
-          <CustomTabPanel value={value} index={2}>
-            Item Three
           </CustomTabPanel>
         </Box>
         <div
@@ -267,7 +245,8 @@ export default function CourierProfile() {
               fontWeight: 'bold',
             }}
           >
-            Skander kahouli
+            {courierData?.courierByUserId.firstName}{' '}
+            {courierData?.courierByUserId.lastName}
           </div>
           <div
             css={{

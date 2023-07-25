@@ -1,3 +1,4 @@
+import { CompanyType } from '@modules/company/company.type';
 import { LocalityType } from '@modules/locality/locality.type';
 import {
   GraphQLID,
@@ -6,8 +7,8 @@ import {
   GraphQLString,
 } from 'graphql';
 
-export const AgenceType = new GraphQLObjectType({
-  name: 'Agence',
+export const AgencyType = new GraphQLObjectType({
+  name: 'Agency',
   fields: {
     id: { type: GraphQLID },
     name: { type: GraphQLString },
@@ -15,5 +16,6 @@ export const AgenceType = new GraphQLObjectType({
     localityId: { type: GraphQLID },
     locality: { type: LocalityType },
     companyId: { type: GraphQLID },
+    company: { type: CompanyType },
   },
 });

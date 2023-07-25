@@ -76,6 +76,19 @@ CREATE TABLE "ModelBrand" (
 );
 
 -- CreateTable
+CREATE TABLE "Agency" (
+    "id" SERIAL NOT NULL,
+    "name" VARCHAR(255) NOT NULL,
+    "code" VARCHAR(10) NOT NULL,
+    "companyId" INTEGER NOT NULL,
+    "localityId" INTEGER,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Agency_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Vehicle" (
     "id" SERIAL NOT NULL,
     "brandId" INTEGER NOT NULL,
@@ -189,6 +202,12 @@ CREATE UNIQUE INDEX "Courier_userId_key" ON "Courier"("userId");
 CREATE UNIQUE INDEX "ModelBrand_brandId_modelId_key" ON "ModelBrand"("brandId", "modelId");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "Agency_code_companyId_key" ON "Agency"("code", "companyId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Agency_id_companyId_key" ON "Agency"("id", "companyId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Vehicle_courierId_key" ON "Vehicle"("courierId");
 
 -- CreateIndex
@@ -196,6 +215,9 @@ CREATE UNIQUE INDEX "Vehicle_registrationNumber_key" ON "Vehicle"("registrationN
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Governorate_name_key" ON "Governorate"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "GovernorateCourier_governorateId_courierId_key" ON "GovernorateCourier"("governorateId", "courierId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "City_name_key" ON "City"("name");
@@ -211,6 +233,12 @@ ALTER TABLE "ModelBrand" ADD CONSTRAINT "ModelBrand_brandId_fkey" FOREIGN KEY ("
 
 -- AddForeignKey
 ALTER TABLE "ModelBrand" ADD CONSTRAINT "ModelBrand_modelId_fkey" FOREIGN KEY ("modelId") REFERENCES "Model"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Agency" ADD CONSTRAINT "Agency_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "Company"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Agency" ADD CONSTRAINT "Agency_localityId_fkey" FOREIGN KEY ("localityId") REFERENCES "Locality"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Vehicle" ADD CONSTRAINT "Vehicle_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
