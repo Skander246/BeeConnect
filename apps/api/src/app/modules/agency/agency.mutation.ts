@@ -52,23 +52,13 @@ export default {
       localityId: objectIdArg,
     },
     pre: async ({ companyId, localityId, ...args }) => {
-      const agency = await prisma.agency.findUnique({
-        where: { code: args.code },
-      });
-
-      if (agency) {
-        throw new UserInputError('Agency Already exist!', {
-          code: '1',
-        });
-      }
-
       return {
         ...args,
         companyId: Number(companyId),
         localityId: Number(localityId),
       };
     },
-    authorizationRoles: [ROLE.ADMIN],
+    authorizationRoles: [ROLE.ALL],
   }),
   deleteAgency: new GraphQLDeleteRequest({
     model: 'agency',

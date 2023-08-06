@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { Fragment } from '@libs/graphql';
+import { Fragment, FragmentType } from '@libs/graphql';
 
 export const AGENCY_FRAGMENT = new Fragment('Agency', {
   id: z.string(),
@@ -78,3 +78,4 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
     commercialName: z.string(),
   },
 });
+export type Agency = FragmentType<typeof AGENCY_FRAGMENT>;

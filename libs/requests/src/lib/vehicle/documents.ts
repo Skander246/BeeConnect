@@ -37,10 +37,10 @@ export const CREATE_VEHICLE_MUTATION = new Document({
   variables: {
     registrationNumber: { type: z.string() },
     capacity: { type: z.number(), name: 'Float' },
+    image: { type: z.string().optional() },
     brandId: { type: z.string(), name: 'ID' },
     modelId: { type: z.string(), name: 'ID' },
     courierId: { type: z.string(), name: 'ID' },
-    image: { type: z.string().optional() },
   },
 });
 

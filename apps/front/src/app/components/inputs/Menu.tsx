@@ -114,20 +114,33 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
           <div
             css={{
               display: 'flex',
-              flex: 1,
-              alignItems: 'flex-end',
+              alignItems: 'center',
             }}
           >
             <Autocomplete
               name={props.name as any}
-              label={props.label}
+              label="rechercher"
               disablePortal
-              variant="standard"
+              variant="outlined"
               control={control}
               formatOptions={props.formatOptions}
               fullWidth={true}
+              size="small"
+              freeSolo={true as any}
+              sx={{
+                '& .MuiOutlinedInput-notchedOutline': {
+                  border: 'none', // Remove the border
+                },
+                width: '600px',
+              }}
               api={props.useApi}
             />
+            <div
+              css={{
+                borderLeft: '1.5px solid #D9DCE7C7',
+                height: '40px',
+              }}
+            ></div>
           </div>
         );
 
@@ -136,13 +149,12 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
           <div
             css={{
               display: 'flex',
-              flex: 1,
-              alignItems: 'flex-end',
+              alignItems: 'center',
             }}
           >
             <Select
               label={props.label}
-              variant="standard"
+              variant="outlined"
               control={control}
               name={props.name as any}
               options={
@@ -151,6 +163,9 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
                   value: d.value,
                 })) || []
               }
+              sx={{
+                width: '170px',
+              }}
               size="small"
             />
           </div>
@@ -166,35 +181,30 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
   const id = open ? 'simple-popper' : undefined;
 
   return (
-    <div>
-      <IconButton id="basic-button" onClick={handleClick}>
+    <div
+      css={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      }}
+    >
+      {/* <IconButton id="basic-button" onClick={handleClick}>
         <Tune />
-      </IconButton>
+      </IconButton> */}
       {filters.length > 0 ? (
-        <Popover
-          id={id}
-          open={open}
-          onClose={handleClose}
-          anchorEl={anchorEL}
-          PaperProps={{
-            sx: {
-              maxHeight: '19.5rem',
-              marginTop: '2px',
-              paddingTop: '1rem',
-              paddingBottom: '0.6rem',
-              overflow: 'hidden',
-              display: 'flex',
-              width: '37rem',
-              flexDirection: 'column',
-              boxSizing: 'border-box',
-            },
-          }}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'left',
+        <div
+          css={{
+            background: 'white',
+            border: '1px solid #D9DCE7C7',
+            height: '60px',
+            display: 'flex',
+            borderRadius: '10px 10px 0% 0%',
+            alignItems: 'center',
+            width: '100%',
+            flexDirection: 'row',
           }}
         >
-          <div css={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
+          <div>
             {filters.map((filter, i) => {
               return (
                 <div
@@ -204,7 +214,6 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
                     color: '#5f6368',
                     fontSize: '15px',
                     gap: '2rem',
-                    padding: '10px 15px',
                   }}
                 >
                   {Array.isArray(filter) ? (
@@ -217,7 +226,7 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
             })}
           </div>
 
-          <Submit
+          {/* <Submit
             css={{
               minWidth: '8rem',
               minHeight: '2.2rem',
@@ -235,8 +244,8 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
             onClick={handleSubmit}
           >
             Rechercher
-          </Submit>
-        </Popover>
+          </Submit> */}
+        </div>
       ) : (
         <div></div>
       )}

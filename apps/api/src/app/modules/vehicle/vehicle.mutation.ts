@@ -1,4 +1,5 @@
 import z from 'zod';
+import path from 'path';
 
 import { ROLE } from '@libs/auth';
 import prisma from '@libs/db/prisma';
@@ -6,19 +7,14 @@ import {
   GraphQLCreateRequest,
   GraphQLUpdateRequest,
   GraphQLDeleteRequest,
+  GraphQLRequest,
 } from '@request';
-import { v2 as cloudinary } from 'cloudinary'; // Import the v2 instance
+import { promises as fs } from 'fs';
 
 import { UserInputError } from '@utils/errors';
 import { objectIdArg } from '@utils/reg';
 
 import { VehicleType } from './vehicle.type';
-
-cloudinary.config({
-  cloud_name: 'pfe',
-  api_key: '653935625721151',
-  api_secret: 'w5N319lPFVPWsNN4HO9ij2Suy0I',
-});
 
 export default {
   createVehicle: new GraphQLCreateRequest({
@@ -32,7 +28,7 @@ export default {
       modelId: objectIdArg,
       courierId: objectIdArg,
     },
-    pre: async ({ brandId, modelId, courierId, image, ...args }) => {
+    pre: async ({ brandId, modelId, courierId, ...args }) => {
       const vehicle = await prisma.vehicle.findUnique({
         where: { registrationNumber: args.registrationNumber },
       });
@@ -42,26 +38,21 @@ export default {
           registrationNumber: '1',
         });
       }
-      if (image) {
-        try {
-          const uploadedImage = await cloudinary.uploader.upload(image, {
-            folder: 'vehicle_images',
-          });
+      if (args.image) {
+        const imageData = Buffer.from(args.image, 'base64');
 
-          const updatedArgs = {
-            ...args,
-            image: uploadedImage.secure_url,
-          };
+        const timestamp = Date.now();
+        const fileExtension = args.image.split('/')[1].split(';')[0];
+        const imageFilename = `${timestamp}.${fileExtension}`;
+        const imageDir = path.join(__dirname, '../../uploads');
 
-          return {
-            ...updatedArgs,
-            brandId: Number(brandId),
-            modelId: Number(modelId),
-            courierId: Number(courierId),
-          };
-        } catch (error) {
-          console.error('Image upload error:', error);
-        }
+        await fs.mkdir(imageDir, { recursive: true });
+
+        const imagePath = path.join(imageDir, imageFilename);
+
+        await fs.writeFile(imagePath, imageData);
+
+        args.image = imageFilename;
       }
       return {
         ...args,

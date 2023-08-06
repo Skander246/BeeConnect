@@ -85,18 +85,20 @@ const Table = <T extends TableItem>({
       >
         <MuiTable stickyHeader>
           <TableHead
-            css={{
-              backgroundColor: palette.grey[50],
+            sx={{
+              backgroundColor: palette.background.paper,
             }}
           >
             <TableRow>
               {headers.map((header, i) => (
                 <TableCell
                   css={{
-                    fontSize: '0.875rem',
+                    fontSize: '0.775rem',
                     textAlign: 'center',
                     fontWeight: 'bold',
                     color: palette.info.main,
+                    backgroundColor: 'white', // Change background color
+
                     borderTop: '1px solid rgba(231, 231, 231, 1)',
                     ...getBorder(i, headers.length),
                   }}

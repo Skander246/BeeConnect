@@ -4,14 +4,18 @@ import Page from '@components/layout/Page';
 import { Protected } from '@components/ui/Protected';
 import { ROLE } from '@libs/auth';
 
+import AgencyPage from './Agency';
 import CompanyDashboard from './Dashboard/Dashboard';
+import SearchCouriers from './SearchCouriers';
 
 const Company = () => {
   return (
     <Protected roles={[ROLE.COMPANY]}>
       <Page>
         <Routes>
-          <Route path="/company/dashboard" element={<CompanyDashboard />} />
+          <Route path="/dashboard/*" element={<CompanyDashboard />} />
+          <Route path="/agency/*" element={<AgencyPage />} />
+          <Route path="/couriers/*" element={<SearchCouriers />} />
         </Routes>
       </Page>
     </Protected>

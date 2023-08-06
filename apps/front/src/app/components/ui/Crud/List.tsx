@@ -84,10 +84,6 @@ const List = <T extends TableItem>({
           marginBottom: '1.5rem',
         }}
       >
-        <SearchInput ref={inputRef}>
-          <MenuFilter anchorEL={inputRef.current} filters={[...filters]} />
-        </SearchInput>
-
         {canCreate && (
           <Link to="add">
             <Submit
@@ -108,14 +104,19 @@ const List = <T extends TableItem>({
           </Link>
         )}
       </div>
-
-      <Table css={{ flex: '1 1 0' }} data={data} headers={headers} />
+      <MenuFilter anchorEL={inputRef.current} filters={[...filters]} />
+      <Table
+        css={{ flex: '1 1 0', border: '#D9DCE7C7' }}
+        data={data}
+        headers={headers}
+      />
       <div
         css={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '1rem',
+          gap: '10px',
+          background: 'white',
           width: '100%',
           marginTop: '1rem',
         }}
@@ -130,7 +131,7 @@ const List = <T extends TableItem>({
             onPageChange={onPageChange}
           />
         ) : null}
-        <div css={{ gap: '1rem', display: 'flex', alignItems: 'center' }}>
+        <div css={{ gap: '10px', display: 'flex', alignItems: 'center' }}>
           <span
             css={{
               fontSize: '0.875rem',
