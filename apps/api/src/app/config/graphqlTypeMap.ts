@@ -14,6 +14,7 @@ import { AgencyType } from '@modules/agency/agency.type';
 import { ModelType } from '@modules/model/model.type';
 import { BrandType } from '@modules/brand/brand.type';
 import { VehicleType } from '@modules/vehicle/vehicle.type';
+import { RatingType } from '@modules/rating/rating.type';
 
 const typeMap = {
   user: [UserType],
@@ -25,6 +26,7 @@ const typeMap = {
   model: [ModelType],
   brand: [BrandType],
   city: [CityType],
+  rating: [RatingType],
   vehicle: [VehicleType],
   agency: [AgencyType],
   locality: [LocalityType],

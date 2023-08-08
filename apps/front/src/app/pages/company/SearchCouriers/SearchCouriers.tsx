@@ -3,7 +3,16 @@ import { useState } from 'react';
 import { query } from '@libs/graphql';
 import { COURIERS_QUERY } from '@libs/requests/courier/documents';
 import { GOVERNORATES_QUERY } from '@libs/requests/governorate/documents';
-import AllInclusiveIcon from '@mui/icons-material/AllInclusive';
+import CancelIcon from '@mui/icons-material/Cancel';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import LabelImportantIcon from '@mui/icons-material/LabelImportant';
+import PersonIcon from '@mui/icons-material/Person';
+import PhoneIcon from '@mui/icons-material/Phone';
+import { Button } from '@mui/material';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import Typography from '@mui/material/Typography';
 
 interface GovernorateType {
   id: number;
@@ -15,8 +24,17 @@ const useGovernorates = query(GOVERNORATES_QUERY, [
   'id',
   'couriers.id',
   'couriers.firstName',
+  'couriers.lastName',
+  'couriers.disponibility',
+  'couriers.phoneNumber',
 ]);
-const useCouriers = query(COURIERS_QUERY, ['firstName', 'id']);
+const useCouriers = query(COURIERS_QUERY, [
+  'firstName',
+  'id',
+  'lastName',
+  'disponibility',
+  'phoneNumber',
+]);
 const SearchCouriers = () => {
   const { data: govs } = useGovernorates({
     fetchPolicy: 'network-only',
@@ -101,7 +119,7 @@ const SearchCouriers = () => {
             height: 'auto',
             maxHeight: '500px',
             overflow: 'auto',
-            width: '25%',
+            width: '20%',
             borderRadius: '10px',
             border: '1px solid #D9DCE7CC',
           }}
@@ -203,18 +221,203 @@ const SearchCouriers = () => {
             marginLeft: '20px',
             height: '500px',
             borderRadius: '10px',
-
+            overflow: 'auto',
             width: '70%',
-            border: '1px solid grey',
+            border: '1px solid #1519271A',
           }}
         >
           <div>
             {clickedGovernorate ? (
               selectedGovernorate && (
                 <div>
-                  Couriers for {selectedGovernorate.name}:
+                  <div
+                    css={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '20px',
+                    }}
+                  >
+                    <LabelImportantIcon
+                      sx={{ color: '#FB6D10' }}
+                      fontSize="small"
+                    />
+                    Couriers for {selectedGovernorate.name}:{' '}
+                  </div>
                   {selectedGovernorate.couriers.map((courier) => (
-                    <div key={courier.id}>{courier.firstName}</div>
+                    <div
+                      css={{
+                        padding: '5px 10px 5px 10px',
+                      }}
+                    >
+                      <Accordion
+                        sx={{
+                          backgroundColor: 'transparent !important',
+                          boxShadow: 'none',
+                        }}
+                      >
+                        <AccordionSummary
+                          onClick={(event) => {
+                            // Prevent the Accordion from toggling when clicking on the header
+                            event.stopPropagation();
+                          }}
+                        >
+                          <div
+                            key={courier.id}
+                            css={{
+                              display: 'flex',
+                              padding: '10px',
+                              alignItems: 'center',
+                              flexDirection: 'row',
+                              justifyContent: 'space-between',
+                              width: '100%',
+                              height: '70px',
+                              border: '1px solid #1519271A',
+                              borderRadius: '10px',
+                              fontSize: '14px',
+                            }}
+                          >
+                            <div
+                              css={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                color: '#454959',
+                                width: '21.25%',
+                              }}
+                            >
+                              <PersonIcon
+                                sx={{
+                                  marginRight: '0.5rem',
+                                  fontSize: '20px',
+                                  color: '#FB6D10',
+                                }}
+                              />{' '}
+                              <span>
+                                {courier.firstName}&nbsp;
+                                {courier.lastName}{' '}
+                              </span>
+                            </div>
+                            <div
+                              css={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                color: '#454959',
+                                width: '21.25%',
+                              }}
+                            >
+                              {courier.disponibility ? (
+                                <span
+                                  css={{
+                                    background: '#5B56DC1A',
+                                    padding: '3px 15px 3px 15px',
+                                    borderRadius: '20% / 50%',
+                                    border: '1px solid #BED2D6',
+                                  }}
+                                >
+                                  Disponible
+                                </span>
+                              ) : (
+                                <span
+                                  css={{
+                                    background: '#FB6D101A',
+                                    padding: '3px 15px 3px 15px',
+                                    borderRadius: '20% / 50%',
+                                    border: '1px solid #EC6A125C',
+                                  }}
+                                >
+                                  Hors service
+                                </span>
+                              )}
+                            </div>
+                            <div
+                              css={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                color: '#454959',
+                                width: '21.25%',
+                              }}
+                            >
+                              <PhoneIcon
+                                sx={{
+                                  marginRight: '0.5rem',
+                                  fontSize: '20px',
+                                }}
+                              />
+                              +216 {courier.phoneNumber}
+                            </div>
+                            <div
+                              css={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                color: '#454959',
+                                width: '21.25%',
+                                justifyContent: 'center',
+                              }}
+                            >
+                              {courier.firstName}
+                            </div>
+                            <div
+                              css={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                color: '#454959',
+                                width: '15%',
+                              }}
+                            >
+                              {courier.disponibility ? (
+                                <Button
+                                  variant="contained"
+                                  css={{
+                                    width: '105px',
+                                    background: '#D9D9D966',
+                                    border: '1px solid #D9DCE7',
+                                    height: '38px',
+                                    borderRadius: '10px',
+                                    color: '#151927',
+                                    fontSize: '11px',
+                                  }}
+                                >
+                                  Affecter
+                                </Button>
+                              ) : (
+                                <Button
+                                  variant="contained"
+                                  css={{
+                                    width: '105px',
+                                    background: '#F2F3F8', // Change the background color
+                                    border: '1px solid #D9DCE7',
+                                    height: '38px',
+                                    borderRadius: '10px',
+                                    color: '#BED2D6', // Change the color for disabled state
+                                    fontSize: '11px',
+                                    cursor: 'not-allowed', // Change cursor for disabled state
+                                  }}
+                                  disabled
+                                >
+                                  Indisponible
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                          <div
+                            css={{
+                              background: '#151927',
+                              borderRadius: ' 0% 0% 10px 10px',
+                              height: '100px',
+                              marginTop: '-32px',
+                              color: 'white',
+                            }}
+                          >
+                            <div>hi</div>
+                          </div>
+                        </AccordionDetails>
+                      </Accordion>
+                    </div>
                   ))}
                 </div>
               )
@@ -228,7 +431,10 @@ const SearchCouriers = () => {
                     padding: '20px',
                   }}
                 >
-                  <AllInclusiveIcon fontSize="small" />
+                  <LabelImportantIcon
+                    sx={{ color: '#FB6D10' }}
+                    fontSize="small"
+                  />
                   All Couriers:
                 </div>
 
@@ -238,25 +444,173 @@ const SearchCouriers = () => {
                       padding: '5px 10px 5px 10px',
                     }}
                   >
-                    <div
-                      key={courier.id}
-                      css={{
-                        display: 'flex',
-                        padding: '10px',
-                        alignItems: 'center',
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                        height: '70px',
-                        border: '1px solid #1519271A',
-                        borderRadius: '10px',
+                    <Accordion
+                      sx={{
+                        backgroundColor: 'transparent !important',
+                        boxShadow: 'none',
                       }}
                     >
-                      <div>{courier.firstName}</div>
-                      <div>Disponibility</div>
-                      <div>Numéro de télephone</div>
-                      <div>{courier.firstName}</div>
-                    </div>
+                      <AccordionSummary>
+                        <div
+                          key={courier.id}
+                          css={{
+                            display: 'flex',
+                            padding: '10px',
+                            alignItems: 'center',
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            width: '100%',
+                            height: '70px',
+                            border: '1px solid #1519271A',
+                            borderRadius: '10px',
+                            fontSize: '14px',
+                          }}
+                        >
+                          <div
+                            css={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              color: '#454959',
+                              width: '21.25%',
+                            }}
+                          >
+                            <PersonIcon
+                              sx={{
+                                marginRight: '0.5rem',
+                                fontSize: '20px',
+                                color: '#FB6D10',
+                              }}
+                            />{' '}
+                            <span>
+                              {courier.firstName}&nbsp;
+                              {courier.lastName}{' '}
+                            </span>
+                          </div>
+                          <div
+                            css={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              color: '#454959',
+                              width: '21.25%',
+                            }}
+                          >
+                            {courier.disponibility ? (
+                              <span
+                                css={{
+                                  background: '#5B56DC1A',
+                                  padding: '3px 15px 3px 15px',
+                                  borderRadius: '20% / 50%',
+                                  border: '1px solid #BED2D6',
+                                }}
+                              >
+                                Disponible
+                              </span>
+                            ) : (
+                              <span
+                                css={{
+                                  background: '#FB6D101A',
+                                  padding: '3px 15px 3px 15px',
+                                  borderRadius: '20% / 50%',
+                                  border: '1px solid #EC6A125C',
+                                }}
+                              >
+                                Hors service
+                              </span>
+                            )}
+                          </div>
+                          <div
+                            css={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              color: '#454959',
+                              width: '21.25%',
+                            }}
+                          >
+                            <PhoneIcon
+                              sx={{
+                                marginRight: '0.5rem',
+                                fontSize: '20px',
+                              }}
+                            />
+                            +216 {courier.phoneNumber}
+                          </div>
+                          <div
+                            css={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              color: '#454959',
+                              width: '21.25%',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            {courier.firstName}
+                          </div>
+                          <div
+                            css={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              color: '#454959',
+                              width: '15%',
+                              zIndex: '99',
+                            }}
+                          >
+                            {courier.disponibility ? (
+                              <Button
+                                variant="contained"
+                                css={{
+                                  width: '105px',
+                                  background: '#D9D9D966',
+                                  border: '1px solid #D9DCE7',
+                                  height: '38px',
+                                  borderRadius: '10px',
+                                  color: '#151927',
+                                  fontSize: '11px',
+                                }}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                }}
+                              >
+                                Affecter
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="contained"
+                                css={{
+                                  width: '105px',
+                                  background: '#F2F3F8', // Change the background color
+                                  border: '1px solid #D9DCE7',
+                                  height: '38px',
+                                  borderRadius: '10px',
+                                  color: '#BED2D6', // Change the color for disabled state
+                                  fontSize: '11px',
+                                  cursor: 'not-allowed', // Change cursor for disabled state
+                                }}
+                                disabled
+                              >
+                                Indisponible
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </AccordionSummary>
+                      <AccordionDetails>
+                        <div
+                          css={{
+                            background: '#151927',
+                            borderRadius: ' 0% 0% 10px 10px',
+                            height: '100px',
+                            marginTop: '-32px',
+                            color: 'white',
+                          }}
+                        >
+                          <div>hi</div>
+                        </div>
+                      </AccordionDetails>
+                    </Accordion>
                   </div>
                 ))}
               </div>
