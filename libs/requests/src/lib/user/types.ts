@@ -7,5 +7,6 @@ export const USER_FRAGMENT = new Fragment('User', {
   id: z.string(),
   email: z.string(),
   role: z.enum(['ADMIN', 'USER', 'COMPANY', 'COURIER']),
+  password: z.string(),
   isActive: z.boolean(),
 });

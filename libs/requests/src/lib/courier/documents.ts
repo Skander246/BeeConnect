@@ -49,6 +49,9 @@ export const UPDATE_COURIER_MUTATION = new Document({
     phoneNumber: { type: z.string().optional() },
     firstName: { type: z.string().optional() },
     lastName: { type: z.string().optional() },
+    workingHoursStart: { type: z.string().optional() },
+    workingHoursEnd: { type: z.string().optional() },
+    workingDays: { type: z.array(z.string()).optional() },
     user: {
       type: z.object({ email: z.string().optional() }).optional(),
       name: 'courierUserInput',

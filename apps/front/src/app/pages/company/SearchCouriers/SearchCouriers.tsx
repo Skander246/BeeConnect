@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 
-import { query } from '@libs/graphql';
+import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
+import { mutation, query } from '@libs/graphql';
 import { COURIERS_QUERY } from '@libs/requests/courier/documents';
+import { CREATE_EMPLOYMENT_MUTATION } from '@libs/requests/employement/documents';
 import { GOVERNORATES_QUERY } from '@libs/requests/governorate/documents';
-import CancelIcon from '@mui/icons-material/Cancel';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LabelImportantIcon from '@mui/icons-material/LabelImportant';
 import PersonIcon from '@mui/icons-material/Person';
 import PhoneIcon from '@mui/icons-material/Phone';
@@ -12,7 +12,6 @@ import { Button } from '@mui/material';
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
-import Typography from '@mui/material/Typography';
 
 interface GovernorateType {
   id: number;
@@ -35,12 +34,30 @@ const useCouriers = query(COURIERS_QUERY, [
   'disponibility',
   'phoneNumber',
 ]);
+const createEmployement = mutation(CREATE_EMPLOYMENT_MUTATION);
+
 const SearchCouriers = () => {
   const { data: govs } = useGovernorates({
     fetchPolicy: 'network-only',
   });
   const { data: couriers } = useCouriers({
     fetchPolicy: 'network-only',
+  });
+  const open = useContext(SnackBarContext);
+
+  const [callCreateEmployemnt] = createEmployement({
+    onCompleted: () => {
+      open({
+        severity: 'success',
+        message: `courrier a été confirmer`,
+      });
+    },
+    onError: (error) => {
+      open({
+        severity: 'error',
+        message: error.message,
+      });
+    },
   });
   const [selectedGovernorate, setSelectedGovernorate] =
     useState<GovernorateType | null>(null);
@@ -63,7 +80,6 @@ const SearchCouriers = () => {
     setSelectedGovernorate(null);
     setClickedGovernorateId('');
   };
-  console.log(clickedGovernorateId);
 
   return (
     <div>
@@ -163,7 +179,6 @@ const SearchCouriers = () => {
                     border: '1px solid #15192717',
                     width: '33px',
                     background: '#EC6A12',
-
                     height: '33px',
                   }}
                 >
@@ -379,6 +394,16 @@ const SearchCouriers = () => {
                                     color: '#151927',
                                     fontSize: '11px',
                                   }}
+                                  onClick={() => {
+                                    callCreateEmployemnt({
+                                      variables: {
+                                        courierId: courier.id,
+                                        companyId: '1',
+                                        endDate: '123',
+                                        startDate: '456',
+                                      },
+                                    });
+                                  }}
                                 >
                                   Affecter
                                 </Button>
@@ -572,6 +597,14 @@ const SearchCouriers = () => {
                                 }}
                                 onClick={(event) => {
                                   event.stopPropagation();
+                                  callCreateEmployemnt({
+                                    variables: {
+                                      courierId: courier.id,
+                                      companyId: '1',
+                                      endDate: '123',
+                                      startDate: '456',
+                                    },
+                                  });
                                 }}
                               >
                                 Affecter

@@ -11,7 +11,9 @@ export const EmployementType: GraphQLObjectType<Employment> =
       id: { type: GraphQLID },
       startDate: { type: GraphQLString },
       endDate: { type: GraphQLString },
+      courierId: { type: GraphQLID },
       courier: { type: CourierType },
+      companyId: { type: GraphQLID },
       company: { type: CompanyType },
     }),
   });

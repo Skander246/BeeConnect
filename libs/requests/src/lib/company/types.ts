@@ -10,6 +10,7 @@ export const COMPANY_FRAGMENT = new Fragment('company', {
     id: z.string(),
     email: z.string(),
     role: z.enum(['ADMIN', 'USER', 'COMPANY', 'COURIER']),
+    password: z.string(),
     isActive: z.boolean(),
   },
   phoneNumber: z.string(),

@@ -15,7 +15,6 @@ import {
   AGENCIES_QUERY,
   AGENCY_QUERY,
 } from '@libs/requests/agency/documents';
-import { Agency } from '@libs/requests/lib/agency/types';
 import { LOCALITIES_QUERY } from '@libs/requests/locality/documents';
 
 const useLocalities = query(LOCALITIES_QUERY, ['name', 'id']);

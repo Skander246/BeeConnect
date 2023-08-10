@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { Fragment, FragmentType } from '@libs/graphql';
+import { Fragment } from '@libs/graphql';
 
 export const AGENCY_FRAGMENT = new Fragment('Agency', {
   id: z.string(),
@@ -29,12 +29,40 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
               id: z.string(),
               email: z.string(),
               role: z.enum(['ADMIN', 'USER', 'COMPANY', 'COURIER']),
+              password: z.string(),
               isActive: z.boolean(),
             },
             phoneNumber: z.string(),
             firstName: z.string(),
             lastName: z.string(),
             disponibility: z.boolean(),
+            workingHoursStart: z.string(),
+            workingHoursEnd: z.string(),
+            workingDays: [z.string()],
+            employements: [
+              {
+                id: z.string(),
+                startDate: z.string(),
+                endDate: z.string(),
+                courierId: z.string(),
+                companyId: z.string(),
+                company: {
+                  id: z.string(),
+                  userId: z.string(),
+                  user: {
+                    username: z.string(),
+                    id: z.string(),
+                    email: z.string(),
+                    role: z.enum(['ADMIN', 'USER', 'COMPANY', 'COURIER']),
+                    password: z.string(),
+                    isActive: z.boolean(),
+                  },
+                  phoneNumber: z.string(),
+                  name: z.string(),
+                  commercialName: z.string(),
+                },
+              },
+            ],
             vehicles: [
               {
                 id: z.string(),
@@ -71,6 +99,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
       id: z.string(),
       email: z.string(),
       role: z.enum(['ADMIN', 'USER', 'COMPANY', 'COURIER']),
+      password: z.string(),
       isActive: z.boolean(),
     },
     phoneNumber: z.string(),
@@ -78,4 +107,3 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
     commercialName: z.string(),
   },
 });
-export type Agency = FragmentType<typeof AGENCY_FRAGMENT>;

@@ -6,8 +6,9 @@ import { CourierType } from './courier.type';
 import { GraphQLRequest } from '../../request/GraphQLRequest';
 import prisma from '@libs/db/prisma';
 import { objectIdArg } from '@utils/reg';
-import { Prisma } from '@prisma/client';
+import { Courier, Prisma } from '@prisma/client';
 import { z } from 'zod';
+import { getUserCourier } from './courier.service';
 
 export default {
   couriers: new GraphQLListRequest({
@@ -31,6 +32,12 @@ export default {
   courier: new GraphQLGetRequest({
     model: 'courier',
     type: CourierType,
+    pre: async (args, req) => {
+      const courier = (await getUserCourier(req.user)) as Courier;
+      console.log(courier);
+
+      return { ...args, id: Number(args.id) };
+    },
     authorizationRoles: [ROLE.ALL],
   }),
   courierByUserId: new GraphQLRequest({

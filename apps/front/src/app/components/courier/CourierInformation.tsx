@@ -22,6 +22,7 @@ interface CourierInformationProps {
   lastName?: string;
   email?: string;
   phoneNumber?: string;
+
   disponibility?: boolean;
 }
 
@@ -514,7 +515,7 @@ const CourierInformation = (props: CourierInformationProps) => {
             css={{
               display: 'flex',
               flexDirection: 'column',
-              marginTop: '40px',
+              marginTop: '20px',
             }}
           >
             <TextField

@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 
 import Page from '@components/layout/Page';
+import SnackBarProvider from '@components/ui/Crud/SnackbarProvider';
 import { Protected } from '@components/ui/Protected';
 import { ROLE } from '@libs/auth';
 
@@ -11,13 +12,15 @@ import SearchCouriers from './SearchCouriers';
 const Company = () => {
   return (
     <Protected roles={[ROLE.COMPANY]}>
-      <Page>
-        <Routes>
-          <Route path="/dashboard/*" element={<CompanyDashboard />} />
-          <Route path="/agency/*" element={<AgencyPage />} />
-          <Route path="/couriers/*" element={<SearchCouriers />} />
-        </Routes>
-      </Page>
+      <SnackBarProvider>
+        <Page>
+          <Routes>
+            <Route path="/dashboard/*" element={<CompanyDashboard />} />
+            <Route path="/agency/*" element={<AgencyPage />} />
+            <Route path="/couriers/*" element={<SearchCouriers />} />
+          </Routes>
+        </Page>
+      </SnackBarProvider>
     </Protected>
   );
 };

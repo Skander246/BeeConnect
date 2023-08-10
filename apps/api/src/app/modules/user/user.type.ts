@@ -25,6 +25,7 @@ export const UserType = new GraphQLObjectType({
     id: { type: GraphQLID },
     email: { type: GraphQLString },
     role: { type: GraphQlRoleEnum },
+    password: { type: GraphQLString },
     isActive: { type: GraphQLBoolean },
   }),
 });

@@ -6,6 +6,7 @@ export const EMPLOYEMENT_FRAGMENT = new Fragment('employement', {
   id: z.string(),
   startDate: z.string(),
   endDate: z.string(),
+  courierId: z.string(),
   courier: {
     id: z.string(),
     userId: z.string(),
@@ -14,12 +15,16 @@ export const EMPLOYEMENT_FRAGMENT = new Fragment('employement', {
       id: z.string(),
       email: z.string(),
       role: z.enum(['ADMIN', 'USER', 'COMPANY', 'COURIER']),
+      password: z.string(),
       isActive: z.boolean(),
     },
     phoneNumber: z.string(),
     firstName: z.string(),
     lastName: z.string(),
     disponibility: z.boolean(),
+    workingHoursStart: z.string(),
+    workingHoursEnd: z.string(),
+    workingDays: [z.string()],
     governorates: [{ id: z.string(), name: z.string() }],
     vehicles: [
       {
@@ -44,6 +49,7 @@ export const EMPLOYEMENT_FRAGMENT = new Fragment('employement', {
       },
     ],
   },
+  companyId: z.string(),
   company: {
     id: z.string(),
     userId: z.string(),
@@ -52,6 +58,7 @@ export const EMPLOYEMENT_FRAGMENT = new Fragment('employement', {
       id: z.string(),
       email: z.string(),
       role: z.enum(['ADMIN', 'USER', 'COMPANY', 'COURIER']),
+      password: z.string(),
       isActive: z.boolean(),
     },
     phoneNumber: z.string(),

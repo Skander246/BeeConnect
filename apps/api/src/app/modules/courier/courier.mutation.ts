@@ -63,6 +63,9 @@ export default {
       phoneNumber: z.string().max(8).min(8).optional(),
       firstName: z.string().optional(),
       lastName: z.string().optional(),
+      workingHoursStart: z.string().optional(),
+      workingHoursEnd: z.string().optional(),
+      workingDays: z.array(z.string()).optional(),
       user: z
         .object({
           email: z.string().email().optional(),

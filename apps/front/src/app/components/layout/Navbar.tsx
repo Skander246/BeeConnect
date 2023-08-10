@@ -55,7 +55,7 @@ const menuPaths: Record<ROLE, Paths[]> = {
           Icon: Telegram,
         },
         {
-          title: 'Recherche de coursiers',
+          title: 'Recherche des courriers',
           path: '/couriers',
           Icon: PersonSearchIcon,
         },

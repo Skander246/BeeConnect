@@ -36,9 +36,9 @@ export const CREATE_EMPLOYMENT_MUTATION = new Document({
   operationType: 'mutation',
   variables: {
     companyId: { type: z.string(), name: 'ID' },
-    employeeId: { type: z.string(), name: 'ID' },
+    courierId: { type: z.string(), name: 'ID' },
     startDate: { type: z.string() },
-    endDate: { type: z.string().optional() },
+    endDate: { type: z.string() },
   },
 });
 

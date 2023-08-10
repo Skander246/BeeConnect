@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useEffect } from 'react';
 
 import CourierInformation from '@components/courier/CourierInformation';
+import SecurityInformation from '@components/courier/SecurityInformation';
 import VehicleInformations from '@components/courier/VehicleInformation';
 import useUser from '@hooks/useUser';
 import { lazyQuery } from '@libs/graphql';
@@ -200,6 +201,9 @@ export default function CourierProfile() {
               phoneNumber={courierData?.courierByUserId.phoneNumber}
               disponibility={courierData?.courierByUserId.disponibility}
             />
+          </CustomTabPanel>
+          <CustomTabPanel value={value} index={1}>
+            <SecurityInformation email={user?.email} />
           </CustomTabPanel>
         </Box>
         <div

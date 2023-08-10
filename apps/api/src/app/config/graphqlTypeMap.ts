@@ -30,7 +30,7 @@ const typeMap = {
   vehicle: [VehicleType],
   agency: [AgencyType],
   locality: [LocalityType],
-  employement: [EmployementType],
+  employment: [EmployementType],
 } as Partial<Record<PrismaModels, GraphQLObjectType[]>>;
 
 export default typeMap as Record<string, GraphQLObjectType[]>;

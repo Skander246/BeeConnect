@@ -10,6 +10,7 @@ import employementQueries from '@modules/employement/employement.query';
 import governorateQueries from '@modules/governorate/governorate.query';
 import localityQueries from '@modules/locality/locality.query';
 import modelQueries from '@modules/model/model.query';
+import ratingQueries from '@modules/rating/rating.query';
 import taskQueries from '@modules/task/task.query';
 import userQueries from '@modules/user/user.query';
 import vehicleQueries from '@modules/vehicle/vehicle.query';
@@ -23,6 +24,7 @@ import employementMutations from '@modules/employement/employement.mutation';
 import governorateMutations from '@modules/governorate/governorate.mutation';
 import localityMutations from '@modules/locality/locality.mutation';
 import modelMutations from '@modules/model/model.mutation';
+import ratingMutations from '@modules/rating/rating.mutation';
 import taskMutations from '@modules/task/task.mutation';
 import tokenMutations from '@modules/token/token.mutation';
 import userMutations from '@modules/user/user.mutation';
@@ -51,6 +53,7 @@ export default () => {
         ...addModule(governorateQueries, 'GOVERNORATE'),
         ...addModule(localityQueries, 'LOCALITY'),
         ...addModule(modelQueries, 'MODEL'),
+        ...addModule(ratingQueries, 'RATING'),
         ...addModule(taskQueries, 'TASK'),
         ...addModule(userQueries, 'USER'),
         ...addModule(vehicleQueries, 'VEHICLE'),
@@ -69,6 +72,7 @@ export default () => {
         ...addModule(governorateMutations, 'GOVERNORATE'),
         ...addModule(localityMutations, 'LOCALITY'),
         ...addModule(modelMutations, 'MODEL'),
+        ...addModule(ratingMutations, 'RATING'),
         ...addModule(taskMutations, 'TASK'),
         ...addModule(tokenMutations, 'TOKEN'),
         ...addModule(userMutations, 'USER'),

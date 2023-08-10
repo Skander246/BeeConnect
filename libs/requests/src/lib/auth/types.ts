@@ -8,6 +8,7 @@ export const AUTH_FRAGMENT = new Fragment('Auth', {
     id: z.string(),
     email: z.string(),
     role: z.enum(['ADMIN', 'USER', 'COMPANY', 'COURIER']),
+    password: z.string(),
     isActive: z.boolean(),
   },
   token: {
