@@ -40,6 +40,26 @@ export default {
     },
     authorizationRoles: [ROLE.ALL],
   }),
+  courierEmployements: new GraphQLRequest({
+    model: 'courier',
+    type: CourierType,
+    args: {
+      courierId: objectIdArg,
+    },
+    authorizationRoles: [ROLE.ALL],
+    resolve: async (args) => {
+      const { courierId } = args;
+
+      const courier = await prisma.courier.findUnique({
+        where: { id: Number(courierId) },
+        include: {
+          employments: true, // Include the associated employments
+        },
+      });
+
+      return courier;
+    },
+  }),
   courierByUserId: new GraphQLRequest({
     model: 'courier',
     type: CourierType,

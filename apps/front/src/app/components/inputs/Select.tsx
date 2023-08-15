@@ -38,7 +38,12 @@ const SelectInput = forwardRef(
     ref: Ref<HTMLDivElement>,
   ) => {
     return (
-      <FormControl className={className} fullWidth={fullWidth} error={!!error}>
+      <FormControl
+        className={className}
+        fullWidth={fullWidth}
+        error={!!error}
+        size="small"
+      >
         <InputLabel>{label}</InputLabel>
         <MuiSelect
           MenuProps={{ sx: { maxHeight: '20rem' } }}

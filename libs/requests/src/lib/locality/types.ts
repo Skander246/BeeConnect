@@ -31,10 +31,8 @@ export const LOCALITY_FRAGMENT = new Fragment('Locality', {
           firstName: z.string(),
           lastName: z.string(),
           disponibility: z.boolean(),
-          workingHoursStart: z.string(),
-          workingHoursEnd: z.string(),
           workingDays: [z.string()],
-          employements: [
+          employments: [
             {
               id: z.string(),
               startDate: z.string(),
@@ -58,6 +56,7 @@ export const LOCALITY_FRAGMENT = new Fragment('Locality', {
               },
             },
           ],
+          totalRating: z.number(),
           vehicles: [
             {
               id: z.string(),

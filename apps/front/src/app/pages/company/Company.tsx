@@ -7,6 +7,7 @@ import { ROLE } from '@libs/auth';
 
 import AgencyPage from './Agency';
 import CompanyDashboard from './Dashboard/Dashboard';
+import Employment from './Employment';
 import SearchCouriers from './SearchCouriers';
 
 const Company = () => {
@@ -18,6 +19,7 @@ const Company = () => {
             <Route path="/dashboard/*" element={<CompanyDashboard />} />
             <Route path="/agency/*" element={<AgencyPage />} />
             <Route path="/couriers/*" element={<SearchCouriers />} />
+            <Route path="/employements/*" element={<Employment />} />
           </Routes>
         </Page>
       </SnackBarProvider>

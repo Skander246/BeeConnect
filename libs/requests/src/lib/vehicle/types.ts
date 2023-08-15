@@ -36,11 +36,9 @@ export const VEHICLE_FRAGMENT = new Fragment('vehicle', {
     firstName: z.string(),
     lastName: z.string(),
     disponibility: z.boolean(),
-    workingHoursStart: z.string(),
-    workingHoursEnd: z.string(),
     workingDays: [z.string()],
     governorates: [{ id: z.string(), name: z.string() }],
-    employements: [
+    employments: [
       {
         id: z.string(),
         startDate: z.string(),
@@ -64,5 +62,6 @@ export const VEHICLE_FRAGMENT = new Fragment('vehicle', {
         },
       },
     ],
+    totalRating: z.number(),
   },
 });

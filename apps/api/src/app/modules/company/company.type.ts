@@ -1,12 +1,14 @@
 import {
   GraphQLBoolean,
   GraphQLID,
+  GraphQLList,
   GraphQLObjectType,
   GraphQLString,
 } from 'graphql/type';
 
 import { UserType } from '@modules/user/user.type';
 import { Company } from '@prisma/client';
+import { EmployementType } from '@modules/employement/employement.type';
 
 export const CompanyType: GraphQLObjectType<Company> = new GraphQLObjectType({
   name: 'company',
@@ -17,5 +19,6 @@ export const CompanyType: GraphQLObjectType<Company> = new GraphQLObjectType({
     phoneNumber: { type: GraphQLString },
     name: { type: GraphQLString },
     commercialName: { type: GraphQLString },
+    employments: { type: new GraphQLList(EmployementType) },
   }),
 });

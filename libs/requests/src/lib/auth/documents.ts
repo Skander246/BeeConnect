@@ -63,8 +63,6 @@ export const REGISTER_COURIER_MUTATION = new Document({
     phoneNumber: { type: z.string() },
     firstName: { type: z.string() },
     lastName: { type: z.string() },
-    workingHoursStart: { type: z.string().optional() },
-    workingHoursEnd: { type: z.string().optional() },
     workingDays: { type: z.array(z.string()).optional() },
     disponibility: { type: z.boolean().optional() },
   },

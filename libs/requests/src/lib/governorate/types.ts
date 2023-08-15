@@ -21,10 +21,8 @@ export const GOVERNORATE_FRAGMENT = new Fragment('Governorate', {
       firstName: z.string(),
       lastName: z.string(),
       disponibility: z.boolean(),
-      workingHoursStart: z.string(),
-      workingHoursEnd: z.string(),
       workingDays: [z.string()],
-      employements: [
+      employments: [
         {
           id: z.string(),
           startDate: z.string(),
@@ -48,6 +46,7 @@ export const GOVERNORATE_FRAGMENT = new Fragment('Governorate', {
           },
         },
       ],
+      totalRating: z.number(),
       vehicles: [
         {
           id: z.string(),

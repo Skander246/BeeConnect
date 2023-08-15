@@ -6,7 +6,7 @@ import { Employment } from '@prisma/client';
 
 export const EmployementType: GraphQLObjectType<Employment> =
   new GraphQLObjectType({
-    name: 'employement',
+    name: 'employment',
     fields: () => ({
       id: { type: GraphQLID },
       startDate: { type: GraphQLString },

@@ -2,14 +2,14 @@ import { z } from 'zod';
 
 import { Document } from '@libs/graphql';
 
-import { EMPLOYEMENT_FRAGMENT } from './types';
+import { EMPLOYMENT_FRAGMENT } from './types';
 
 export const EMPLOYMENTS_QUERY = new Document({
   operationName: 'employments',
   schema: {
     count: z.number(),
     offset: z.number(),
-    data: [EMPLOYEMENT_FRAGMENT],
+    data: [EMPLOYMENT_FRAGMENT],
     limit: z.number(),
   },
   operationType: 'query',
@@ -18,12 +18,14 @@ export const EMPLOYMENTS_QUERY = new Document({
     limit: { type: z.number().optional() },
     sort: { type: z.string().optional() },
     order: { type: z.string().optional() },
+    startDate: { type: z.string().optional() },
+    endDate: { type: z.string().optional() },
   },
 });
 
 export const EMPLOYMENT_QUERY = new Document({
   operationName: 'employment',
-  schema: EMPLOYEMENT_FRAGMENT,
+  schema: EMPLOYMENT_FRAGMENT,
   operationType: 'query',
   variables: {
     id: { type: z.string(), name: 'ID' },
@@ -32,7 +34,7 @@ export const EMPLOYMENT_QUERY = new Document({
 
 export const CREATE_EMPLOYMENT_MUTATION = new Document({
   operationName: 'createEmployment',
-  schema: EMPLOYEMENT_FRAGMENT,
+  schema: EMPLOYMENT_FRAGMENT,
   operationType: 'mutation',
   variables: {
     companyId: { type: z.string(), name: 'ID' },
@@ -44,7 +46,7 @@ export const CREATE_EMPLOYMENT_MUTATION = new Document({
 
 export const UPDATE_EMPLOYMENT_MUTATION = new Document({
   operationName: 'updateEmployment',
-  schema: EMPLOYEMENT_FRAGMENT,
+  schema: EMPLOYMENT_FRAGMENT,
   operationType: 'mutation',
   variables: {
     id: { type: z.string(), name: 'ID' },

@@ -50,8 +50,8 @@ export default {
       }
       const modifiedArgs = {
         ...args,
-        courierId: Number(courierId),
-        companyId: company.id,
+        courier: { connect: { id: Number(courierId) } },
+        company: { connect: { id: company.id } },
       };
 
       return modifiedArgs;

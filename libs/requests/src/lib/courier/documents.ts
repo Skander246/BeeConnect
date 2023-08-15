@@ -31,6 +31,15 @@ export const COURIER_QUERY = new Document({
   },
 });
 
+export const COURIER_EMPLOYEMENTS_QUERY = new Document({
+  operationName: 'courierEmployements',
+  schema: COURIER_FRAGMENT,
+  operationType: 'query',
+  variables: {
+    courierId: { type: z.string(), name: 'ID' },
+  },
+});
+
 export const COURIER_BY_USER_ID_QUERY = new Document({
   operationName: 'courierByUserId',
   schema: COURIER_FRAGMENT,
@@ -49,8 +58,6 @@ export const UPDATE_COURIER_MUTATION = new Document({
     phoneNumber: { type: z.string().optional() },
     firstName: { type: z.string().optional() },
     lastName: { type: z.string().optional() },
-    workingHoursStart: { type: z.string().optional() },
-    workingHoursEnd: { type: z.string().optional() },
     workingDays: { type: z.array(z.string()).optional() },
     user: {
       type: z.object({ email: z.string().optional() }).optional(),

@@ -1,5 +1,6 @@
 import {
   GraphQLBoolean,
+  GraphQLFloat,
   GraphQLID,
   GraphQLList,
   GraphQLObjectType,
@@ -22,12 +23,10 @@ export const CourierType: GraphQLObjectType<Courier> = new GraphQLObjectType({
     firstName: { type: GraphQLString },
     lastName: { type: GraphQLString },
     disponibility: { type: GraphQLBoolean },
-    workingHoursStart: { type: GraphQLString },
-    workingHoursEnd: { type: GraphQLString },
     workingDays: { type: new GraphQLList(GraphQLString) },
     governorates: { type: new GraphQLList(GovernorateType) },
-    employements: { type: new GraphQLList(EmployementType) },
-
+    employments: { type: new GraphQLList(EmployementType) },
+    totalRating: { type: GraphQLFloat },
     vehicles: { type: new GraphQLList(VehicleType) },
   }),
 });

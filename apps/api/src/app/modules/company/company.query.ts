@@ -8,11 +8,14 @@ export default {
   companies: new GraphQLListRequest({
     model: 'company',
     type: CompanyType,
-    authorizationRoles: [ROLE.ADMIN],
+    authorizationRoles: [ROLE.ALL],
   }),
   company: new GraphQLGetRequest({
     model: 'company',
     type: CompanyType,
-    authorizationRoles: [ROLE.ADMIN],
+    pre: async (args, req) => {
+      return { ...args, id: Number(args.id) };
+    },
+    authorizationRoles: [ROLE.ALL],
   }),
 };

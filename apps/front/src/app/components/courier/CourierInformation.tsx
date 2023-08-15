@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import * as am4core from '@amcharts/amcharts4/core';
 import * as am4maps from '@amcharts/amcharts4/maps';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
+import Select from '@components/inputs/Select';
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
 import useUser from '@hooks/useUser';
 import { lazyQuery, mutation, query } from '@libs/graphql';
@@ -17,12 +18,14 @@ import PersonIcon from '@mui/icons-material/Person';
 import PhoneIcon from '@mui/icons-material/Phone';
 import { Button, InputAdornment, Modal, TextField } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
+import MenuItem from '@mui/material/MenuItem';
 interface CourierInformationProps {
   firstName?: string;
   lastName?: string;
   email?: string;
   phoneNumber?: string;
 
+  workingDays?: string[];
   disponibility?: boolean;
 }
 
@@ -30,6 +33,16 @@ interface MapProps {
   selectedStates: string[];
   setSelectedStates: React.Dispatch<React.SetStateAction<string[]>>;
 }
+const daysOfWeek = [
+  { title: 'Monday', value: 'Monday' },
+  { title: 'Tuesday', value: 'Tuesday' },
+  { title: 'Wednesday', value: 'Wednesday' },
+  { title: 'Thursday', value: 'Thursday' },
+  { title: 'Friday', value: 'Friday' },
+  { title: 'Saturday', value: 'Saturday' },
+  { title: 'Sunday', value: 'Sunday' },
+];
+const hoursOfDay = Array.from({ length: 24 }, (_, i) => `${i}:00`);
 
 const useCourier = mutation(UPDATE_COURIER_MUTATION);
 const useGovernorates = query(GOVERNORATES_QUERY, ['name', 'id']);
@@ -173,26 +186,29 @@ const CourierInformation = (props: CourierInformationProps) => {
   const {
     handleSubmit,
     register,
+    control,
+    setValue,
     formState: { errors },
-  } = useForm();
+  } = useForm({
+    defaultValues: {
+      firstName: props.firstName || '',
+      lastName: props.lastName || '',
+      email: props.email || '',
+      phoneNumber: props.phoneNumber || '',
+      workingDays: props.workingDays || [],
+    },
+  });
   useEffect(() => {
-    if (props.phoneNumber) {
-      register('phoneNumber', {
-        required: 'Le numéro de téléphone est requis',
-      });
+    if (courierData?.courierByUserId) {
+      setValue('firstName', courierData.courierByUserId.firstName || '');
+      setValue('lastName', courierData.courierByUserId.lastName || '');
+      setValue('email', user?.email || '');
+      setValue('phoneNumber', courierData.courierByUserId.phoneNumber || '');
+      setValue('workingDays', courierData.courierByUserId.workingDays || []);
     }
-    if (props.firstName) {
-      register('firstName', {
-        required: 'Le prénom est requis',
-      });
-    }
-    if (props.lastName) {
-      register('lastName', {
-        required: 'Le nom est requis',
-      });
-    }
-  }, [props.firstName, props.lastName, props.phoneNumber, register]);
-  console.log('Selected Governorate Names:', selectedGovernorateNames);
+  }, [courierData, setValue, user]);
+
+  console.log('Selected id', courierData?.courierByUserId.id as string);
   useEffect(() => {
     if (user?.id) {
       callGetCourier({
@@ -228,6 +244,7 @@ const CourierInformation = (props: CourierInformationProps) => {
         phoneNumber: data.phoneNumber,
         firstName: data.firstName,
         lastName: data.lastName,
+        workingDays: data.workingDays,
         user: { email: data.email },
         governorates: selectedGovernorateNames,
       },
@@ -287,6 +304,7 @@ const CourierInformation = (props: CourierInformationProps) => {
           <p>Prénom</p>
           <p>Email</p>
           <p>Numéro de téléphone</p>
+          <p>Jours de travail</p>
         </div>
         <div
           css={{
@@ -299,6 +317,7 @@ const CourierInformation = (props: CourierInformationProps) => {
           <p css={{ fontWeight: 'bold' }}>{props.lastName}</p>
           <p css={{ fontSize: '15px' }}>{props.email}</p>
           <p css={{ fontSize: '15px' }}>+216 {props.phoneNumber}</p>
+          <p css={{ fontSize: '15px' }}>{props.workingDays}</p>
         </div>
       </div>
       <div
@@ -359,11 +378,16 @@ const CourierInformation = (props: CourierInformationProps) => {
             justifyContent: 'center',
           }}
         >
-          <p css={{ fontWeight: 'bold' }}>
-            {courierData?.courierByUserId.governorates.map((e) => (
-              <span key={e.id}>{e.name}&nbsp;</span>
-            ))}
-          </p>
+          {courierData?.courierByUserId?.governorates &&
+          courierData.courierByUserId.governorates.length > 0 ? (
+            <p css={{ fontWeight: 'bold' }}>
+              {courierData?.courierByUserId.governorates.map((e) => (
+                <span key={e.id}>{e.name}&nbsp;</span>
+              ))}
+            </p>
+          ) : (
+            <p>Vous n'avez pas encore de zones de gouvernorats.</p>
+          )}
           <p css={{ fontSize: '15px' }}>
             {props.disponibility ? 'Disponible' : 'Non disponible'}
           </p>
@@ -483,6 +507,7 @@ const CourierInformation = (props: CourierInformationProps) => {
             paddingLeft: '40px',
             paddingRight: '50px',
             paddingBottom: '20px',
+            overflow: 'auto',
             display: 'flex',
             flexDirection: 'column',
           }}
@@ -502,104 +527,137 @@ const CourierInformation = (props: CourierInformationProps) => {
               <CloseIcon />
             </IconButton>
           </div>
-          <div>
-            <h2>Authentification</h2>
-          </div>
-          <div>
-            <span css={{ color: '#707070', fontSize: '13px' }}>
-              Modifiez des informations de base, comme votre nom ou votre
-              adresse e-mail.
-            </span>{' '}
-          </div>
-          <div
-            css={{
-              display: 'flex',
-              flexDirection: 'column',
-              marginTop: '20px',
-            }}
-          >
-            <TextField
-              disabled
-              label="Courier"
-              sx={{ background: '#B7E2FF69', color: 'black !important' }}
-              size="small"
-              margin="normal"
-            />
-            <TextField
-              {...register('firstName')}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PersonIcon />
-                  </InputAdornment>
-                ),
+          <div css={{ marginTop: '-30px' }}>
+            <div>
+              <h2>Authentification</h2>
+            </div>
+            <div>
+              <span css={{ color: '#707070', fontSize: '13px' }}>
+                Modifiez des informations de base, comme votre nom ou votre
+                adresse e-mail.
+              </span>{' '}
+            </div>
+            <div
+              css={{
+                display: 'flex',
+                flexDirection: 'column',
+                marginTop: '10px',
               }}
-              label="Nom"
-              placeholder={courierData?.courierByUserId.firstName}
-              size="small"
-              margin="normal"
-            />
-            <TextField
-              {...register('lastName')}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PermIdentityIcon />
-                  </InputAdornment>
-                ),
-              }}
-              placeholder={courierData?.courierByUserId.lastName}
-              label="Prenom"
-              size="small"
-              margin="normal"
-            />
-            <TextField
-              {...register('email')}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <EmailIcon />
-                  </InputAdornment>
-                ),
-              }}
-              placeholder={user?.email}
-              label="email"
-              size="small"
-              margin="normal"
-            />
-            <TextField
-              {...register('phoneNumber')}
-              label="numéro de télephone"
-              placeholder={courierData?.courierByUserId.phoneNumber}
-              size="small"
-              margin="normal"
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PhoneIcon />
-                  </InputAdornment>
-                ),
-              }}
-            />
-          </div>
-          <div
-            css={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}
-          >
-            <Button
-              variant="outlined"
-              sx={{
-                marginLeft: '40px',
-                width: '180px',
-                textTransform: 'none',
-                border: '1px solid #151927',
-                background: '#151927',
-                marginTop: '20px',
-              }}
-              type="submit"
-              onClick={handleSubmit(handleUpdateCourier)}
             >
-              Modifier
-            </Button>
+              <TextField
+                disabled
+                label="Courier"
+                sx={{ background: '#B7E2FF69', color: 'black !important' }}
+                size="small"
+                margin="normal"
+              />
+              <TextField
+                {...register('firstName')}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PersonIcon />
+                    </InputAdornment>
+                  ),
+                }}
+                label="Nom"
+                placeholder={courierData?.courierByUserId.firstName}
+                size="small"
+                margin="normal"
+              />
+              <TextField
+                {...register('lastName')}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PermIdentityIcon />
+                    </InputAdornment>
+                  ),
+                }}
+                placeholder={courierData?.courierByUserId.lastName}
+                label="Prenom"
+                size="small"
+                margin="normal"
+              />
+              <TextField
+                {...register('email')}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <EmailIcon />
+                    </InputAdornment>
+                  ),
+                }}
+                placeholder={user?.email}
+                label="email"
+                size="small"
+                margin="normal"
+              />
+              <TextField
+                {...register('phoneNumber')}
+                label="numéro de télephone"
+                placeholder={courierData?.courierByUserId.phoneNumber}
+                size="small"
+                margin="normal"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PhoneIcon />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <div
+                css={{
+                  width: '100%',
+                  marginTop: '10px',
+                  padding: '10px',
+                  height: '110px',
+                  display: 'flex',
+                  border: '1px dashed grey',
+                  borderRadius: '10px',
+                  alignItems: 'center',
+                }}
+              >
+                <p>Jours de travail:</p>{' '}
+                <Select
+                  size="small"
+                  multiple
+                  name="workingDays"
+                  control={control}
+                  options={
+                    daysOfWeek.map((s) => ({
+                      title: s.title,
+                      value: s.value,
+                    })) || []
+                  }
+                  css={{ width: '70%', marginLeft: '20px' }}
+                />
+              </div>
+            </div>
+            <div
+              css={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                width: '100%',
+              }}
+            >
+              <Button
+                variant="outlined"
+                sx={{
+                  marginLeft: '40px',
+                  width: '180px',
+                  textTransform: 'none',
+                  border: '1px solid #151927',
+                  background: '#151927',
+                  marginTop: '20px',
+                }}
+                type="submit"
+                onClick={handleSubmit(handleUpdateCourier)}
+              >
+                Modifier
+              </Button>
+            </div>
           </div>
         </div>
       </Modal>

@@ -119,7 +119,7 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
           >
             <Autocomplete
               name={props.name as any}
-              label="rechercher"
+              label="Rechercher"
               disablePortal
               variant="outlined"
               control={control}
@@ -128,9 +128,6 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
               size="small"
               freeSolo={true as any}
               sx={{
-                '& .MuiOutlinedInput-notchedOutline': {
-                  border: 'none', // Remove the border
-                },
                 width: '600px',
               }}
               api={props.useApi}
@@ -139,6 +136,7 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
               css={{
                 borderLeft: '1.5px solid #D9DCE7C7',
                 height: '40px',
+                marginLeft: '10px',
               }}
             ></div>
           </div>
@@ -163,10 +161,7 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
                   value: d.value,
                 })) || []
               }
-              sx={{
-                width: '170px',
-              }}
-              size="small"
+              css={{ width: '170px' }}
             />
           </div>
         );
@@ -194,57 +189,55 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
       {filters.length > 0 ? (
         <div
           css={{
-            background: 'white',
-            border: '1px solid #D9DCE7C7',
-            height: '60px',
             display: 'flex',
-            borderRadius: '10px 10px 0% 0%',
-            alignItems: 'center',
             width: '100%',
+            height: '110px',
+            border: '1px solid #D9DCE7',
+            borderRadius: '10px',
+            alignItems: 'center',
             flexDirection: 'row',
+            padding: '20px',
+            marginTop: '30px',
+            marginBottom: '30px',
+            gap: '10px',
+            justifyContent: 'space-between',
           }}
         >
-          <div>
-            {filters.map((filter, i) => {
-              return (
-                <div
-                  key={i}
-                  css={{
-                    display: 'flex',
-                    color: '#5f6368',
-                    fontSize: '15px',
-                    gap: '2rem',
-                  }}
-                >
-                  {Array.isArray(filter) ? (
-                    filter.map((f) => <FilterInput key={f.name} {...f} />)
-                  ) : (
-                    <FilterInput {...filter} />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* <Submit
+          {filters.map((filter, i) => {
+            return (
+              <div
+                key={i}
+                css={{
+                  display: 'flex',
+                  color: '#5f6368',
+                  fontSize: '15px',
+                  gap: '2rem',
+                }}
+              >
+                {Array.isArray(filter) ? (
+                  filter.map((f) => <FilterInput key={f.name} {...f} />)
+                ) : (
+                  <FilterInput {...filter} />
+                )}
+              </div>
+            );
+          })}
+          <Submit
             css={{
               minWidth: '8rem',
               minHeight: '2.2rem',
-              alignSelf: 'flex-end',
               textTransform: 'none',
-              marginRight: '15px',
               fontWeight: 'bold',
               backgroundColor: '#FB6D10',
               ':hover': {
                 backgroundColor: '#202944',
               },
               fontSize: '15px',
-              marginTop: '1rem',
             }}
             onClick={handleSubmit}
           >
             Rechercher
-          </Submit> */}
+          </Submit>
         </div>
       ) : (
         <div></div>

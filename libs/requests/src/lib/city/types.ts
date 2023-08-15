@@ -26,10 +26,8 @@ export const CITY_FRAGMENT = new Fragment('City', {
         firstName: z.string(),
         lastName: z.string(),
         disponibility: z.boolean(),
-        workingHoursStart: z.string(),
-        workingHoursEnd: z.string(),
         workingDays: [z.string()],
-        employements: [
+        employments: [
           {
             id: z.string(),
             startDate: z.string(),
@@ -53,6 +51,7 @@ export const CITY_FRAGMENT = new Fragment('City', {
             },
           },
         ],
+        totalRating: z.number(),
         vehicles: [
           {
             id: z.string(),

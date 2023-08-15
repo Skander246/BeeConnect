@@ -17,11 +17,9 @@ export const COURIER_FRAGMENT = new Fragment('courier', {
   firstName: z.string(),
   lastName: z.string(),
   disponibility: z.boolean(),
-  workingHoursStart: z.string(),
-  workingHoursEnd: z.string(),
   workingDays: [z.string()],
   governorates: [{ id: z.string(), name: z.string() }],
-  employements: [
+  employments: [
     {
       id: z.string(),
       startDate: z.string(),
@@ -45,6 +43,7 @@ export const COURIER_FRAGMENT = new Fragment('courier', {
       },
     },
   ],
+  totalRating: z.number(),
   vehicles: [
     {
       id: z.string(),

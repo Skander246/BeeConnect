@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { Fragment } from '@libs/graphql';
 
-export const EMPLOYEMENT_FRAGMENT = new Fragment('employement', {
+export const EMPLOYMENT_FRAGMENT = new Fragment('employment', {
   id: z.string(),
   startDate: z.string(),
   endDate: z.string(),
@@ -22,10 +22,9 @@ export const EMPLOYEMENT_FRAGMENT = new Fragment('employement', {
     firstName: z.string(),
     lastName: z.string(),
     disponibility: z.boolean(),
-    workingHoursStart: z.string(),
-    workingHoursEnd: z.string(),
     workingDays: [z.string()],
     governorates: [{ id: z.string(), name: z.string() }],
+    totalRating: z.number(),
     vehicles: [
       {
         id: z.string(),
