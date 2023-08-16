@@ -91,8 +91,6 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
           <div
             css={{
               display: 'flex',
-              flex: 1,
-              alignItems: 'flex-end',
             }}
           >
             <TextField
@@ -101,11 +99,17 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
               name={props.name}
               label={props.label}
               type="date"
-              css={{ width: '100%' }}
-              variant="standard"
+              css={{
+                width: '180px',
+                '& input': {
+                  padding: '12px  2px ',
+                },
+              }}
+              variant="outlined"
               InputLabelProps={{
                 shrink: true,
               }}
+              size="small"
             />
           </div>
         );
@@ -197,7 +201,6 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
             alignItems: 'center',
             flexDirection: 'row',
             padding: '20px',
-            marginTop: '30px',
             marginBottom: '30px',
             gap: '10px',
             justifyContent: 'space-between',

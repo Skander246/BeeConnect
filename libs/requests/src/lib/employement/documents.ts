@@ -18,8 +18,6 @@ export const EMPLOYMENTS_QUERY = new Document({
     limit: { type: z.number().optional() },
     sort: { type: z.string().optional() },
     order: { type: z.string().optional() },
-    startDate: { type: z.string().optional() },
-    endDate: { type: z.string().optional() },
   },
 });
 

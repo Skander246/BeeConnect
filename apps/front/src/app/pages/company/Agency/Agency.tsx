@@ -134,7 +134,6 @@ const Crud = makeCrud({
     { title: 'ID', key: 'id', dataIndex: 'id' },
     { title: 'Code', key: 'code', dataIndex: 'code' },
     { title: 'Name', key: 'Name', dataIndex: 'name' },
-    { title: 'Locality', key: 'Locality', dataIndex: 'localityId' },
   ],
 
   Create: CREATE_AGENCY_MUTATION,
@@ -160,7 +159,7 @@ const Crud = makeCrud({
   ],
   Update: UPDATE_AGENCY_MUTATION,
   Get: AGENCY_QUERY,
-  paths: ['id', 'code', 'name', 'localityId'],
+  paths: ['id', 'code', 'name', 'localityId', 'locality.name'],
   updatePaths,
   Form: AgenceForm,
 });
