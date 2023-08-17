@@ -85,19 +85,14 @@ const menuPaths: Record<ROLE, Paths[]> = {
           Icon: Dashboard,
         },
         {
-          title: 'Tâches',
-          path: '/tasks',
+          title: 'Mes emplois',
+          path: '/emplois',
           Icon: AssignmentIcon,
         },
         {
-          title: 'Détails des véhicules',
-          path: '/vehicleDetails',
-          Icon: DriveEtaIcon,
-        },
-        {
-          title: 'Profile',
-          path: '/profile',
-          Icon: AccountCircleIcon,
+          title: 'Tâches',
+          path: '/tasks',
+          Icon: AssignmentIcon,
         },
         {
           title: 'Planning',
@@ -108,6 +103,17 @@ const menuPaths: Record<ROLE, Paths[]> = {
           title: 'Notifications',
           path: '/notifications',
           Icon: NotificationsIcon,
+        },
+        {
+          title: 'Profile',
+          path: '/profile',
+          Icon: AccountCircleIcon,
+        },
+
+        {
+          title: 'Détails des véhicules',
+          path: '/vehicleDetails',
+          Icon: DriveEtaIcon,
         },
 
         {
@@ -232,7 +238,7 @@ export default function Navbar({ open, className, onMenuToggle }: NavbarProps) {
             </span>
           </div>
         </div>
-        <div css={{ marginTop: '60px' }}>
+        <div css={{ marginTop: '60px', marginLeft: '-8px' }}>
           {paths
             .find((route) => isPathSelected(route.path))
             ?.paths.map(({ title, path, Icon }) => (
@@ -265,6 +271,7 @@ export default function Navbar({ open, className, onMenuToggle }: NavbarProps) {
                       color: palette.primary.main,
                     },
                     pointerEvents: isPathSelected(path) ? 'none' : 'all',
+                    transition: 'color 0.3s', // Add a transition for smooth color change
                   }}
                 >
                   <Tooltip
@@ -288,22 +295,34 @@ export default function Navbar({ open, className, onMenuToggle }: NavbarProps) {
                     arrow
                   >
                     <div style={{ display: 'flex', alignItems: 'center' }}>
-                      {' '}
-                      {/* Wrap the icon and title in a container */}
-                      {Icon && <Icon />}
+                      {/* Wrap the icon in a container */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          color: isPathSelected(path) ? '#FB6D10' : 'white',
+
+                          opacity: open ? 1 : 1, // Keep icon clickable and adjust opacity
+                          transition: 'opacity 0.3s',
+                        }}
+                      >
+                        {Icon && <Icon />}
+                      </div>
+                      <Typography
+                        css={{
+                          color: 'inherit',
+                          fontWeight: 'bold',
+                          fontSize: '0.875rem',
+                          fontFamily: 'sans-serif',
+                          paddingLeft: '0.5rem',
+                          opacity: open ? 1 : 0, // Show text if open, hide if closed
+                          transition: 'opacity 0.3s',
+                        }}
+                      >
+                        {t(title)}
+                      </Typography>
                     </div>
-                  </Tooltip>{' '}
-                  <Typography
-                    css={{
-                      color: 'inherit',
-                      fontWeight: 'bold',
-                      fontSize: '0.875rem',
-                      fontFamily: 'sans-serif',
-                      paddingLeft: '0.5rem',
-                    }}
-                  >
-                    {t(title)}
-                  </Typography>
+                  </Tooltip>
                 </ListItemButton>
               </ListItem>
             ))}{' '}
@@ -324,8 +343,8 @@ export default function Navbar({ open, className, onMenuToggle }: NavbarProps) {
               cursor: 'pointer',
               color: '#5f6368',
               position: 'absolute',
-              bottom: '17px',
-              right: '17px',
+              bottom: '10px',
+              right: open ? '10px' : '110px', // Adjust right position based on sidebar width
               background: '#FB6D10',
               width: '33px',
               height: '33px',
@@ -333,6 +352,8 @@ export default function Navbar({ open, className, onMenuToggle }: NavbarProps) {
               borderRadius: '10%',
               alignItems: 'center',
               justifyContent: 'center',
+              zIndex: '1',
+              transition: 'right 0.3s',
             }}
             onClick={onMenuToggle}
           >

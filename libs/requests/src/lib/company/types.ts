@@ -19,8 +19,9 @@ export const COMPANY_FRAGMENT = new Fragment('company', {
   employments: [
     {
       id: z.string(),
-      startDate: z.string(),
-      endDate: z.string(),
+      startDate: z.number(),
+      endDate: z.number(),
+      approved: z.boolean(),
       courierId: z.string(),
       courier: {
         id: z.string(),

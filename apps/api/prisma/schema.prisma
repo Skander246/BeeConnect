@@ -127,17 +127,17 @@ model Vehicle {
 }
 
 model Employment {
-  id        Int      @id @default(autoincrement())
-  startDate String
-  endDate   String
-  approved  Boolean  @default(false)
-  company   Company  @relation(fields: [companyId], references: [id])
+  id        Int       @id @default(autoincrement())
+  startDate DateTime?
+  endDate   DateTime?
+  approved  Boolean   @default(false)
+  company   Company   @relation(fields: [companyId], references: [id])
   companyId Int
-  courier   Courier  @relation(fields: [courierId], references: [id])
+  courier   Courier   @relation(fields: [courierId], references: [id])
   courierId Int
   tasks     Task[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
 }
 
 model Task {

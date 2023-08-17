@@ -41,8 +41,9 @@ export const VEHICLE_FRAGMENT = new Fragment('vehicle', {
     employments: [
       {
         id: z.string(),
-        startDate: z.string(),
-        endDate: z.string(),
+        startDate: z.number(),
+        endDate: z.number(),
+        approved: z.boolean(),
         courierId: z.string(),
         companyId: z.string(),
         company: {

@@ -170,7 +170,12 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
           </div>
         );
       case 'checkbox':
-        return <FormControlLabel control={<Checkbox />} label={props.label} />;
+        return (
+          <FormControlLabel
+            control={<Checkbox {...register(props.name)} />}
+            label={props.label}
+          />
+        );
 
       default:
         throw new Error('Unsupported type ');

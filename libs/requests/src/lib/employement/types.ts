@@ -4,8 +4,9 @@ import { Fragment } from '@libs/graphql';
 
 export const EMPLOYMENT_FRAGMENT = new Fragment('employment', {
   id: z.string(),
-  startDate: z.string(),
-  endDate: z.string(),
+  startDate: z.number(),
+  endDate: z.number(),
+  approved: z.boolean(),
   courierId: z.string(),
   courier: {
     id: z.string(),

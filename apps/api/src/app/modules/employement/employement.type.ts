@@ -1,4 +1,11 @@
-import { GraphQLID, GraphQLObjectType, GraphQLString } from 'graphql/type';
+import {
+  GraphQLBoolean,
+  GraphQLFloat,
+  GraphQLID,
+  GraphQLInt,
+  GraphQLObjectType,
+  GraphQLString,
+} from 'graphql/type';
 
 import { CompanyType } from '@modules/company/company.type';
 import { CourierType } from '@modules/courier/courier.type';
@@ -9,8 +16,10 @@ export const EmployementType: GraphQLObjectType<Employment> =
     name: 'employment',
     fields: () => ({
       id: { type: GraphQLID },
-      startDate: { type: GraphQLString },
-      endDate: { type: GraphQLString },
+      startDate: { type: GraphQLFloat },
+      endDate: { type: GraphQLFloat },
+      approved: { type: GraphQLBoolean },
+
       courierId: { type: GraphQLID },
       courier: { type: CourierType },
       companyId: { type: GraphQLID },

@@ -12,7 +12,9 @@ import {
   UPDATE_EMPLOYMENT_MUTATION,
 } from '@libs/requests/employement/documents';
 import MapsHomeWorkIcon from '@mui/icons-material/MapsHomeWork';
-
+import UnpublishedIcon from '@mui/icons-material/Unpublished';
+import VerifiedIcon from '@mui/icons-material/Verified';
+import { Button } from '@mui/material';
 const updatePaths = [
   'id',
 
@@ -29,6 +31,71 @@ const Crud = makeCrud({
       title: 'Courrier',
       render: (item) => item.courier.firstName + ' ' + item.courier.lastName,
     },
+    {
+      title: 'startDate',
+      render: (item) => {
+        const startDate = new Date(item.startDate);
+        const formattedStartDate = startDate.toLocaleDateString('en-GB'); // Change 'en-GB' to your preferred locale
+
+        return formattedStartDate;
+      },
+    },
+    {
+      title: 'endDate',
+      render: (item) => {
+        const endDate = new Date(item.endDate);
+        const formattedEndDate = endDate.toLocaleDateString('en-GB'); // Change 'en-GB' to your preferred locale
+
+        return formattedEndDate;
+      },
+    },
+    {
+      title: 'Approval',
+      render: (item) => {
+        if (item.approved) {
+          return <VerifiedIcon css={{ color: 'green' }} />;
+        }
+        return <UnpublishedIcon css={{ color: 'red' }} />;
+      },
+    },
+    {
+      title: 'Approval',
+      render: (item) => {
+        if (item.approved) {
+          return (
+            <Button
+              variant="contained"
+              css={{
+                width: '100px',
+                height: '34px',
+                fontSize: '10px',
+                background: '#151927',
+              }}
+            >
+              Ajouter une mission
+            </Button>
+          );
+        }
+        return (
+          <Button
+            variant="contained"
+            css={{
+              width: '100px',
+              height: '34px',
+              cursor: 'not-allowed !important',
+              fontSize: '10px',
+              '&.Mui-disabled': {
+                cursor: 'not-allowed',
+                pointerEvents: 'auto',
+              },
+            }}
+            disabled
+          >
+            Ajouter une mission
+          </Button>
+        );
+      },
+    },
   ],
   filtersTypes: [
     [
@@ -42,6 +109,11 @@ const Crud = makeCrud({
         type: 'date',
         label: 'Date fin',
       },
+      {
+        name: 'approved',
+        type: 'checkbox',
+        label: 'Approval',
+      },
     ],
   ],
   paths: [
@@ -51,7 +123,7 @@ const Crud = makeCrud({
     'courier.id',
     'courier.firstName',
     'courier.lastName',
-
+    'approved',
     'company.id',
     'company.name',
   ],
@@ -113,14 +185,7 @@ export default function Employment() {
           </span>
         </div>
       </div>
-      <Crud
-        formVariant="page"
-        renderTableActions={(item) => {
-          return (
-            <TableAction variant="closed" onClick={() => navigate(`update`)} />
-          );
-        }}
-      />
+      <Crud formVariant="page" />
     </>
   );
 }
