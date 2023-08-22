@@ -16,6 +16,7 @@ import MapsHomeWorkIcon from '@mui/icons-material/MapsHomeWork';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import PersonSearchIcon from '@mui/icons-material/PersonSearch';
 import Telegram from '@mui/icons-material/Telegram';
+import WorkIcon from '@mui/icons-material/Work';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
@@ -25,7 +26,6 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { AuthContext } from '@providers/AuthProvider';
 import { LanguageContext, getPathname } from '@providers/LanguageProvider';
-
 export const NAVBAR_WIDTH = '20.25rem';
 export const NAVBAR_CLOSED_WIDTH = '4.25rem';
 export const LIST_ICON_PADDING = '2rem';
@@ -87,7 +87,7 @@ const menuPaths: Record<ROLE, Paths[]> = {
         {
           title: 'Mes emplois',
           path: '/emplois',
-          Icon: AssignmentIcon,
+          Icon: WorkIcon,
         },
         {
           title: 'Tâches',

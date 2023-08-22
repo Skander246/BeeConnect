@@ -6,6 +6,7 @@ import { Protected } from '@components/ui/Protected';
 import { ROLE } from '@libs/auth';
 
 import CourierDashboard from './Dashboard/Dashboard';
+import Employement from './Employement';
 import CourierProfile from './Profile/Profile';
 import VehicleDetails from './Vehicle/Vehicle';
 
@@ -18,6 +19,7 @@ const Courier = () => {
             <Route path="/dashboard" element={<CourierDashboard />} />
             <Route path="/profile" element={<CourierProfile />} />
             <Route path="/vehicleDetails" element={<VehicleDetails />} />
+            <Route path="/emplois" element={<Employement />} />
           </Routes>
         </Page>
       </SnackBarProvider>
