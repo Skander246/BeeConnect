@@ -18,6 +18,8 @@ export const CompanyType: GraphQLObjectType<Company> = new GraphQLObjectType({
     user: { type: UserType },
     phoneNumber: { type: GraphQLString },
     name: { type: GraphQLString },
+    adresse: { type: GraphQLString },
+
     commercialName: { type: GraphQLString },
     employments: { type: new GraphQLList(EmployementType) },
   }),

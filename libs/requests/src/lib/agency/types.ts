@@ -35,6 +35,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
             phoneNumber: z.string(),
             firstName: z.string(),
             lastName: z.string(),
+            adresse: z.string(),
             disponibility: z.boolean(),
             workingDays: [z.string()],
             employments: [
@@ -43,6 +44,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
                 startDate: z.number(),
                 endDate: z.number(),
                 approved: z.boolean(),
+                status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
                 courierId: z.string(),
                 companyId: z.string(),
                 company: {
@@ -58,6 +60,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
                   },
                   phoneNumber: z.string(),
                   name: z.string(),
+                  adresse: z.string(),
                   commercialName: z.string(),
                 },
               },
@@ -104,6 +107,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
     },
     phoneNumber: z.string(),
     name: z.string(),
+    adresse: z.string(),
     commercialName: z.string(),
     employments: [
       {
@@ -111,6 +115,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
         startDate: z.number(),
         endDate: z.number(),
         approved: z.boolean(),
+        status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
         courierId: z.string(),
         courier: {
           id: z.string(),
@@ -126,6 +131,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
           phoneNumber: z.string(),
           firstName: z.string(),
           lastName: z.string(),
+          adresse: z.string(),
           disponibility: z.boolean(),
           workingDays: [z.string()],
           governorates: [{ id: z.string(), name: z.string() }],

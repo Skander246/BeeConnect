@@ -68,4 +68,65 @@ export default {
     },
     authorizationRoles: [ROLE.COMPANY],
   }),
+  changeEmploymentStatus: new GraphQLUpdateRequest({
+    model: 'employment',
+    type: EmployementType,
+    args: {
+      id: objectIdArg,
+    },
+    pre: async ({ id }, req) => {
+      const employment = await prisma.employment.findUnique({
+        where: { id: Number(id) },
+        include: { courier: true },
+      });
+
+      if (!employment) {
+        throw new Error('Employment not found');
+      }
+
+      const ongoingEmployment = await prisma.employment.findFirst({
+        where: {
+          courierId: employment.courierId,
+          status: 'ONGOING',
+        },
+      });
+      if (ongoingEmployment) {
+        throw new UserInputError(
+          'The courier already has an ongoing employment',
+        );
+      }
+
+      const updatedEmployment = await prisma.employment.update({
+        where: { id: Number(id) },
+        data: { status: 'ONGOING', approved: true },
+      });
+
+      return updatedEmployment;
+    },
+    authorizationRoles: [ROLE.COMPANY, ROLE.COURIER, ROLE.ADMIN],
+  }),
+  refuseEmployment: new GraphQLUpdateRequest({
+    model: 'employment',
+    type: EmployementType,
+    args: {
+      id: objectIdArg,
+    },
+    pre: async ({ id }, req) => {
+      const employment = await prisma.employment.findUnique({
+        where: { id: Number(id) },
+      });
+
+      if (!employment) {
+        throw new Error('Employment not found');
+      }
+
+      const updatedEmployment = await prisma.employment.update({
+        where: { id: Number(id) },
+        data: { status: 'REFUSED' },
+      });
+
+      return updatedEmployment;
+    },
+    authorizationRoles: [ROLE.COMPANY, ROLE.COURIER, ROLE.ADMIN],
+  }),
 };

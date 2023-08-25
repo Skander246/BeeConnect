@@ -17,7 +17,7 @@ export const TaskType: GraphQLObjectType<Task> = new GraphQLObjectType({
     userId: { type: GraphQLID },
     taskDate: { type: GraphQLString },
     quantity: { type: GraphQLInt },
-
+    taskStatus: { type: TaskStatusEnum },
     address: { type: GraphQLString },
     isCompleted: { type: GraphQLBoolean },
   }),
@@ -28,5 +28,14 @@ export const TaskTypeEnum = new GraphQLEnumType({
   values: {
     PICKUP: { value: 'PICKUP' },
     DELIVERY: { value: 'DELIVERY' },
+  },
+});
+export const TaskStatusEnum = new GraphQLEnumType({
+  name: 'TaskStatusEnum',
+  values: {
+    PENDING: { value: 'PENDING' },
+    ONGOING: { value: 'ONGOING' },
+    COMPLETED: { value: 'COMPLETED' },
+    REFUSED: { value: 'REFUSED' },
   },
 });

@@ -15,6 +15,7 @@ export default {
       phoneNumber: z.string().max(8).min(8).optional(),
       name: z.string().optional(),
       commercialName: z.string().optional(),
+      adresse: z.string().optional(),
     },
     authorizationRoles: [ROLE.ADMIN, ROLE.COURIER],
   }),

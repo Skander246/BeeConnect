@@ -21,17 +21,20 @@ model User {
 }
 
 model Company {
-  id             Int          @id @default(autoincrement())
-  userId         Int          @unique
-  name           String       @db.VarChar(255)
-  commercialName String?      @db.VarChar(255)
-  user           User         @relation(fields: [userId], references: [id])
-  phoneNumber    String       @db.VarChar
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @default(now())
-  employments    Employment[]
-  Agency         Agency[]
-  Rating         Rating[]
+  id             Int     @id @default(autoincrement())
+  userId         Int     @unique
+  name           String  @db.VarChar(255)
+  commercialName String? @db.VarChar(255)
+  adresse        String? @db.VarChar(255)
+
+  user        User         @relation(fields: [userId], references: [id])
+  phoneNumber String       @db.VarChar
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now())
+  employments Employment[]
+  Agency      Agency[]
+  Rating      Rating[]
+  Misson      Misson[]
 }
 
 model Courier {
@@ -41,6 +44,7 @@ model Courier {
   lastName      String  @db.VarChar(255)
   disponibility Boolean @default(true)
   totalRating   Float   @default(0)
+  adresse       String? @db.VarChar(255)
 
   workingDays String[]
   user        User     @relation(fields: [userId], references: [id])
@@ -52,6 +56,7 @@ model Courier {
   employments  Employment[]
   governorates GovernorateCourier[]
   Rating       Rating[]
+  Misson       Misson[]
 }
 
 model Rating {
@@ -155,6 +160,22 @@ model Task {
   updatedAt    DateTime    @default(now())
 }
 
+model Misson {
+  id          Int         @id @default(autoincrement())
+  description String      @db.VarChar
+  company     Company     @relation(fields: [companyId], references: [id])
+  companyId   Int
+  courier     Courier     @relation(fields: [courierId], references: [id])
+  courierId   Int
+  type        Task_Type
+  status      Task_Status @default(PENDING)
+  date        DateTime?
+  quantity    Int
+  address     String      @db.VarChar
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @default(now())
+}
+
 model Governorate {
   id        Int                  @id @default(autoincrement())
   name      String               @unique @db.VarChar(255)
@@ -229,10 +250,12 @@ enum Employment_Status {
   ENDED
   ONGOING
   PENDING
+  REFUSED
 }
 
 enum Task_Status {
   COMPLETED
   ONGOING
   PENDING
+  REFUSED
 }

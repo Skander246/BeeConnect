@@ -3,12 +3,16 @@
     "id": 1,
     "userId": 3,
     "name": "beeclik",
-    "phoneNumber": "12345678"
+    "phoneNumber": "12345678",
+    "adresse": "123 Main Street, City",
+    "commercialName": "BeeClik Store"
   },
   {
     "id": 2,
     "userId": 4,
     "name": "beefake",
-    "phoneNumber": "12345678"
+    "phoneNumber": "12345678",
+    "adresse": "456 Elm Avenue, Town",
+    "commercialName": "BeeFake Shop"
   }
 ]

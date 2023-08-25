@@ -22,6 +22,8 @@ export const CourierType: GraphQLObjectType<Courier> = new GraphQLObjectType({
     phoneNumber: { type: GraphQLString },
     firstName: { type: GraphQLString },
     lastName: { type: GraphQLString },
+    adresse: { type: GraphQLString },
+
     disponibility: { type: GraphQLBoolean },
     workingDays: { type: new GraphQLList(GraphQLString) },
     governorates: { type: new GraphQLList(GovernorateType) },

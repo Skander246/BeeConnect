@@ -49,6 +49,7 @@ export const REGISTER_COMPANY_MUTATION = new Document({
     phoneNumber: { type: z.string() },
     name: { type: z.string() },
     commercialName: { type: z.string().optional() },
+    adresse: { type: z.string().optional() },
   },
 });
 
@@ -65,6 +66,7 @@ export const REGISTER_COURIER_MUTATION = new Document({
     lastName: { type: z.string() },
     workingDays: { type: z.array(z.string()).optional() },
     disponibility: { type: z.boolean().optional() },
+    adresse: { type: z.string().optional() },
   },
 });
 

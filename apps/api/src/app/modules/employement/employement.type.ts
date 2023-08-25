@@ -1,5 +1,6 @@
 import {
   GraphQLBoolean,
+  GraphQLEnumType,
   GraphQLFloat,
   GraphQLID,
   GraphQLInt,
@@ -19,10 +20,19 @@ export const EmployementType: GraphQLObjectType<Employment> =
       startDate: { type: GraphQLFloat },
       endDate: { type: GraphQLFloat },
       approved: { type: GraphQLBoolean },
-
+      status: { type: EmploymentStatusEnum },
       courierId: { type: GraphQLID },
       courier: { type: CourierType },
       companyId: { type: GraphQLID },
       company: { type: CompanyType },
     }),
   });
+export const EmploymentStatusEnum = new GraphQLEnumType({
+  name: 'EmploymentStatusEnum',
+  values: {
+    PENDING: { value: 'PENDING' },
+    ONGOING: { value: 'ONGOING' },
+    COMPLETED: { value: 'COMPLETED' },
+    REFUSED: { value: 'REFUSED' },
+  },
+});

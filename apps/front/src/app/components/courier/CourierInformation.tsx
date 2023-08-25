@@ -42,7 +42,6 @@ const daysOfWeek = [
   { title: 'Saturday', value: 'Saturday' },
   { title: 'Sunday', value: 'Sunday' },
 ];
-const hoursOfDay = Array.from({ length: 24 }, (_, i) => `${i}:00`);
 
 const useCourier = mutation(UPDATE_COURIER_MUTATION);
 const useGovernorates = query(GOVERNORATES_QUERY, ['name', 'id']);

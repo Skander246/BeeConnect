@@ -32,7 +32,7 @@ const Crud = makeCrud({
       render: (item) => item.courier.firstName + ' ' + item.courier.lastName,
     },
     {
-      title: 'startDate',
+      title: 'Date de début',
       render: (item) => {
         const startDate = new Date(item.startDate);
         const formattedStartDate = startDate.toLocaleDateString('en-GB'); // Change 'en-GB' to your preferred locale
@@ -41,7 +41,7 @@ const Crud = makeCrud({
       },
     },
     {
-      title: 'endDate',
+      title: 'Date de fin',
       render: (item) => {
         const endDate = new Date(item.endDate);
         const formattedEndDate = endDate.toLocaleDateString('en-GB'); // Change 'en-GB' to your preferred locale
@@ -112,7 +112,7 @@ const Crud = makeCrud({
       {
         name: 'approved',
         type: 'checkbox',
-        label: 'Approval',
+        label: 'Agrément',
       },
     ],
   ],

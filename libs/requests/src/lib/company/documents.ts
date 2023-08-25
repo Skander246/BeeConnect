@@ -39,5 +39,6 @@ export const UPDATE_COMPANY_MUTATION = new Document({
     phoneNumber: { type: z.string().optional() },
     name: { type: z.string().optional() },
     commercialName: { type: z.string().optional() },
+    adresse: { type: z.string().optional() },
   },
 });

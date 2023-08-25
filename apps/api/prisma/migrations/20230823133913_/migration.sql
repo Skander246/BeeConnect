@@ -7,6 +7,12 @@ CREATE TYPE "TOKEN_TYPE" AS ENUM ('REFRESH', 'INITIALIZE', 'FORGET', 'CONFIRM');
 -- CreateEnum
 CREATE TYPE "Task_Type" AS ENUM ('PICKUP', 'DELIVERY');
 
+-- CreateEnum
+CREATE TYPE "Employment_Status" AS ENUM ('ENDED', 'ONGOING', 'PENDING');
+
+-- CreateEnum
+CREATE TYPE "Task_Status" AS ENUM ('COMPLETED', 'ONGOING', 'PENDING');
+
 -- CreateTable
 CREATE TABLE "User" (
     "id" SERIAL NOT NULL,
@@ -125,8 +131,10 @@ CREATE TABLE "Vehicle" (
 -- CreateTable
 CREATE TABLE "Employment" (
     "id" SERIAL NOT NULL,
+    "operationId" UUID NOT NULL,
     "startDate" TIMESTAMP(3),
     "endDate" TIMESTAMP(3),
+    "status" "Employment_Status" NOT NULL DEFAULT 'PENDING',
     "approved" BOOLEAN NOT NULL DEFAULT false,
     "companyId" INTEGER NOT NULL,
     "courierId" INTEGER NOT NULL,
@@ -142,6 +150,7 @@ CREATE TABLE "Task" (
     "description" VARCHAR NOT NULL,
     "employmentId" INTEGER NOT NULL,
     "type" "Task_Type" NOT NULL,
+    "status" "Task_Status" NOT NULL DEFAULT 'PENDING',
     "date" TIMESTAMP(3),
     "quantity" INTEGER NOT NULL,
     "address" VARCHAR NOT NULL,
@@ -233,6 +242,9 @@ CREATE UNIQUE INDEX "Agency_id_companyId_key" ON "Agency"("id", "companyId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Vehicle_registrationNumber_key" ON "Vehicle"("registrationNumber");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Employment_operationId_key" ON "Employment"("operationId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Governorate_name_key" ON "Governorate"("name");

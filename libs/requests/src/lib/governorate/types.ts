@@ -20,6 +20,7 @@ export const GOVERNORATE_FRAGMENT = new Fragment('Governorate', {
       phoneNumber: z.string(),
       firstName: z.string(),
       lastName: z.string(),
+      adresse: z.string(),
       disponibility: z.boolean(),
       workingDays: [z.string()],
       employments: [
@@ -28,6 +29,7 @@ export const GOVERNORATE_FRAGMENT = new Fragment('Governorate', {
           startDate: z.number(),
           endDate: z.number(),
           approved: z.boolean(),
+          status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
           courierId: z.string(),
           companyId: z.string(),
           company: {
@@ -43,6 +45,7 @@ export const GOVERNORATE_FRAGMENT = new Fragment('Governorate', {
             },
             phoneNumber: z.string(),
             name: z.string(),
+            adresse: z.string(),
             commercialName: z.string(),
           },
         },
