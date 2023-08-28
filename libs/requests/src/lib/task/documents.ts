@@ -36,9 +36,9 @@ export const CREATE_TASK_MUTATION = new Document({
   operationType: 'mutation',
   variables: {
     address: { type: z.string() },
-    taskDate: { type: z.string() },
-    quantity: { type: z.number(), name: 'Float' },
-    taskType: { type: z.string() },
+    taskDate: { type: z.string().optional() },
+    description: { type: z.string().optional() },
+    quantity: { type: z.number() },
     employmentId: { type: z.string(), name: 'ID' },
   },
 });
@@ -51,7 +51,6 @@ export const UPDATE_TASK_MUTATION = new Document({
     id: { type: z.string(), name: 'ID' },
     address: { type: z.string().optional() },
     quantity: { type: z.number(), name: 'Float' },
-    taskType: { type: z.string() },
     employmentId: { type: z.string().optional(), name: 'ID' },
   },
 });

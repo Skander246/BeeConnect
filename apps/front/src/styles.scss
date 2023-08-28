@@ -23,3 +23,6 @@ a {
   text-decoration: none;
   white-space: pre-wrap;
 }
+.MuiOutlinedInput-input {
+  width: calc(100% - 32px) !important;
+}

@@ -1,20 +1,30 @@
+import { parseISO, formatISO } from 'date-fns'; // Import parseISO from date-fns
+import { useContext, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+import zod from 'zod';
 
-import TableAction from '@components/data-display/TableAction';
 import TextField from '@components/inputs/TextField';
 import makeCrud, { CrudFormProps } from '@components/ui/Crud/Crud';
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { query } from '@libs/graphql';
+import { mutation, query } from '@libs/graphql';
 import {
   EMPLOYMENTS_QUERY,
   EMPLOYMENT_QUERY,
   UPDATE_EMPLOYMENT_MUTATION,
 } from '@libs/requests/employement/documents';
+import { CREATE_TASK_MUTATION } from '@libs/requests/task/documents';
+import CloseIcon from '@mui/icons-material/Close';
+import LocationOnIcon from '@mui/icons-material/LocationOn'; // Add this import
 import MapsHomeWorkIcon from '@mui/icons-material/MapsHomeWork';
+import PersonIcon from '@mui/icons-material/Person'; // Add this import
 import UnpublishedIcon from '@mui/icons-material/Unpublished';
 import VerifiedIcon from '@mui/icons-material/Verified';
-import { Button } from '@mui/material';
+import WorkIcon from '@mui/icons-material/Work'; // Add this import
+import { Button, InputAdornment } from '@mui/material';
+import IconButton from '@mui/material/IconButton';
+import Modal from '@mui/material/Modal';
+
 const updatePaths = [
   'id',
 
@@ -22,118 +32,215 @@ const updatePaths = [
   'endDate',
 ] satisfies (typeof EMPLOYMENT_QUERY)['_paths'][];
 
-const Crud = makeCrud({
-  List: EMPLOYMENTS_QUERY,
-  headers: [
-    { title: 'ID', key: 'id', dataIndex: 'id' },
+interface Employment {
+  id: string;
+  startDate: number;
+  endDate: number;
+  approved: boolean;
+  courier: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  company: {
+    name: string;
+    id: string;
+  };
+}
 
-    {
-      title: 'Courrier',
-      render: (item) => item.courier.firstName + ' ' + item.courier.lastName,
-    },
-    {
-      title: 'Date de début',
-      render: (item) => {
-        const startDate = new Date(item.startDate);
-        const formattedStartDate = startDate.toLocaleDateString('en-GB'); // Change 'en-GB' to your preferred locale
+const useTask = mutation(CREATE_TASK_MUTATION);
 
-        return formattedStartDate;
-      },
-    },
-    {
-      title: 'Date de fin',
-      render: (item) => {
-        const endDate = new Date(item.endDate);
-        const formattedEndDate = endDate.toLocaleDateString('en-GB'); // Change 'en-GB' to your preferred locale
+const Employment = () => {
+  const navigate = useNavigate();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const opensnack = useContext(SnackBarContext);
 
-        return formattedEndDate;
-      },
+  const [selectedEmployment, setSelectedEmployment] =
+    useState<Employment | null>(null);
+  const openModal = (item: Employment) => {
+    setSelectedEmployment(item);
+    setIsModalOpen(true);
+    console.log(item, 'item');
+  };
+
+  const closeModal = () => {
+    setSelectedEmployment(null);
+
+    setIsModalOpen(false);
+  };
+
+  useEffect(() => {
+    // Perform actions that depend on the updated selectedEmployment
+    if (selectedEmployment) {
+      console.log(selectedEmployment, 'selectedEmployment');
+      // Other actions
+    }
+  }, [selectedEmployment]);
+  const [callAddTask] = useTask({
+    onCompleted: () => {
+      opensnack({
+        severity: 'success',
+        message: `Tâche a été ajouter`,
+      });
+
+      closeModal();
     },
-    {
-      title: 'Approval',
-      render: (item) => {
-        if (item.approved) {
-          return <VerifiedIcon css={{ color: 'green' }} />;
-        }
-        return <UnpublishedIcon css={{ color: 'red' }} />;
-      },
+    onError: (error) => {
+      opensnack({
+        severity: 'error',
+        message: 'Erreur lors de l ajout du tâche',
+      });
     },
-    {
-      title: 'Approval',
-      render: (item) => {
-        if (item.approved) {
+  });
+
+  const {
+    handleSubmit,
+    control,
+    register,
+    getValues,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      description: '',
+      taskDate: '',
+      quantity: 0,
+      address: '',
+      employementId: '',
+    },
+  });
+
+  const handleAddTask = (data: any) => {
+    if (selectedEmployment && selectedEmployment.id) {
+      console.log('Selected Employment:', selectedEmployment);
+      const parsedQuantity = parseInt(data.quantity, 10); // Parse quantity as an integer
+      const taskDate = parseISO(data.taskDate);
+
+      callAddTask({
+        variables: {
+          description: data.description,
+          quantity: parsedQuantity,
+          address: data.address,
+          taskDate: formatISO(taskDate), // Format the DateTime object as ISO 8601 string
+          employmentId: '1',
+        },
+      });
+      console.log(data, 'data');
+    } else {
+      console.error("Selected employment's ID is undefined.");
+    }
+  };
+
+  const Crud = makeCrud({
+    List: EMPLOYMENTS_QUERY,
+    headers: [
+      { title: 'ID', key: 'id', dataIndex: 'id' },
+
+      {
+        title: 'Courrier',
+        render: (item) => item.courier.firstName + ' ' + item.courier.lastName,
+      },
+      {
+        title: 'Date de début',
+        render: (item) => {
+          const startDate = new Date(item.startDate);
+          const formattedStartDate = startDate.toLocaleDateString('en-GB'); // Change 'en-GB' to your preferred locale
+
+          return formattedStartDate;
+        },
+      },
+      {
+        title: 'Date de fin',
+        render: (item) => {
+          const endDate = new Date(item.endDate);
+          const formattedEndDate = endDate.toLocaleDateString('en-GB'); // Change 'en-GB' to your preferred locale
+
+          return formattedEndDate;
+        },
+      },
+      {
+        title: 'Approval',
+        render: (item) => {
+          if (item.approved) {
+            return <VerifiedIcon key={item.id} css={{ color: 'green' }} />;
+          }
+          return <UnpublishedIcon css={{ color: 'red' }} />;
+        },
+      },
+      {
+        title: 'Approval',
+        render: (item) => {
+          if (item.approved) {
+            return (
+              <Button
+                variant="contained"
+                css={{
+                  width: '100px',
+                  height: '34px',
+                  fontSize: '10px',
+                  background: '#151927',
+                }}
+                onClick={() => openModal(item)}
+              >
+                Ajouter une mission
+              </Button>
+            );
+          }
           return (
             <Button
               variant="contained"
               css={{
                 width: '100px',
                 height: '34px',
+                cursor: 'not-allowed !important',
                 fontSize: '10px',
-                background: '#151927',
+                '&.Mui-disabled': {
+                  cursor: 'not-allowed',
+                  pointerEvents: 'auto',
+                },
               }}
+              disabled
             >
               Ajouter une mission
             </Button>
           );
-        }
-        return (
-          <Button
-            variant="contained"
-            css={{
-              width: '100px',
-              height: '34px',
-              cursor: 'not-allowed !important',
-              fontSize: '10px',
-              '&.Mui-disabled': {
-                cursor: 'not-allowed',
-                pointerEvents: 'auto',
-              },
-            }}
-            disabled
-          >
-            Ajouter une mission
-          </Button>
-        );
-      },
-    },
-  ],
-  filtersTypes: [
-    [
-      {
-        name: 'startDate',
-        type: 'date',
-        label: 'Date début',
-      },
-      {
-        name: 'endDate',
-        type: 'date',
-        label: 'Date fin',
-      },
-      {
-        name: 'approved',
-        type: 'checkbox',
-        label: 'Agrément',
+        },
       },
     ],
-  ],
-  paths: [
-    'id',
-    'startDate',
-    'endDate',
-    'courier.id',
-    'courier.firstName',
-    'courier.lastName',
-    'approved',
-    'company.id',
-    'company.name',
-  ],
-  updatePaths,
-  Update: UPDATE_EMPLOYMENT_MUTATION,
-  Get: EMPLOYMENT_QUERY,
-});
-
-export default function Employment() {
-  const navigate = useNavigate();
+    filtersTypes: [
+      [
+        {
+          name: 'startDate',
+          type: 'date',
+          label: 'Date début',
+        },
+        {
+          name: 'endDate',
+          type: 'date',
+          label: 'Date fin',
+        },
+        {
+          name: 'approved',
+          type: 'checkbox',
+          label: 'Agrément',
+        },
+      ],
+    ],
+    paths: [
+      'id',
+      'startDate',
+      'endDate',
+      'courier.id',
+      'courier.firstName',
+      'courier.lastName',
+      'approved',
+      'company.id',
+      'company.name',
+      'courier.totalRating',
+    ],
+    updatePaths,
+    Update: UPDATE_EMPLOYMENT_MUTATION,
+    Get: EMPLOYMENT_QUERY,
+  });
 
   return (
     <>
@@ -186,6 +293,178 @@ export default function Employment() {
         </div>
       </div>
       <Crud formVariant="page" />
+      <Modal
+        open={isModalOpen}
+        onClose={closeModal}
+        css={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <div
+          css={{
+            backgroundColor: '#fff',
+            borderRadius: '10px',
+            width: '800px',
+            height: '600px',
+            paddingTop: '20px',
+            paddingLeft: '40px',
+            paddingRight: '50px',
+            paddingBottom: '20px',
+            overflow: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {/* Your modal content */}
+          <div
+            css={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              marginRight: '-20px',
+            }}
+          >
+            <IconButton aria-label="close" onClick={closeModal} size="small">
+              <CloseIcon />
+            </IconButton>
+          </div>{' '}
+          <div css={{ marginTop: '-30px' }}>
+            <div>
+              <h2>Affectation d'une tâche</h2>
+            </div>
+            <div>
+              <span css={{ color: '#707070', fontSize: '13px' }}>
+                Remplissez les détails pour affecter une nouvelle tâche.
+              </span>{' '}
+            </div>
+            <div
+              css={{
+                display: 'flex',
+                flexDirection: 'column',
+                marginTop: '10px',
+              }}
+            >
+              <form
+                css={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  flexDirection: 'column',
+                  width: '100%',
+                }}
+                onSubmit={handleSubmit(handleAddTask, () =>
+                  opensnack({ message: 'Donnés invalides', severity: 'error' }),
+                )}
+              >
+                {' '}
+                <p>Ajouter une tâche Pour :</p>
+                <TextField
+                  size="small"
+                  margin="normal"
+                  type="number"
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <div
+                          css={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '5px',
+                          }}
+                        >
+                          <PersonIcon />
+                          {selectedEmployment?.courier.firstName +
+                            ' ' +
+                            selectedEmployment?.courier.lastName}
+                        </div>{' '}
+                        {/* Example icon */}
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+                <TextField
+                  control={control}
+                  name="quantity"
+                  label="Nombre de colis à livrer"
+                  size="small"
+                  margin="normal"
+                  type="number"
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <WorkIcon /> {/* Example icon */}
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+                <TextField
+                  control={control}
+                  name="address"
+                  label="Adresse de livraison"
+                  size="small"
+                  margin="normal"
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LocationOnIcon /> {/* Example icon */}
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+                <TextField
+                  control={control}
+                  name="description"
+                  label="Description"
+                  size="small"
+                  margin="normal"
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LocationOnIcon /> {/* Example icon */}
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+                <span css={{ marginTop: '8px' }}>Date de livraison:</span>
+                <TextField
+                  control={control}
+                  name="taskDate"
+                  size="small"
+                  margin="normal"
+                  css={{
+                    width: '180px',
+                  }}
+                  type="date"
+                />
+                <div
+                  css={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    width: '100%',
+                  }}
+                >
+                  <Button
+                    variant="outlined"
+                    sx={{
+                      marginLeft: '40px',
+                      width: '180px',
+                      textTransform: 'none',
+                      border: '1px solid #151927',
+                      background: '#151927',
+                      marginTop: '20px',
+                    }}
+                    type="submit"
+                  >
+                    Créer
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </Modal>
     </>
   );
-}
+};
+export default Employment;

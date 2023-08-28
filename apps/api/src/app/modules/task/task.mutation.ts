@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 import { ROLE } from '@libs/auth';
-import { Task_Type } from '@prisma/client';
 import { GraphQLCreateRequest, GraphQLUpdateRequest } from '@request';
 import { objectIdArg } from '@utils/reg';
 
 import { TaskType } from './task.type';
+import { UserInputError } from '@utils/errors';
 
 export default {
   createTask: new GraphQLCreateRequest({
@@ -13,12 +13,15 @@ export default {
     type: TaskType,
     args: {
       address: z.string().min(1),
-      taskDate: z.string(),
-      quantity: z.number(),
-      taskType: z.enum([Task_Type.DELIVERY, Task_Type.PICKUP]),
+      taskDate: z.string().optional(),
+      description: z.string().optional(),
+      quantity: z.number().int(),
       employmentId: objectIdArg,
     },
-    authorizationRoles: [ROLE.COMPANY],
+    pre: async ({ employmentId, ...args }) => {
+      return { ...args, employmentId: Number(employmentId) };
+    },
+    authorizationRoles: [ROLE.COMPANY, ROLE.COURIER],
   }),
   updateTask: new GraphQLUpdateRequest({
     model: 'task',
@@ -27,7 +30,6 @@ export default {
       id: objectIdArg,
       address: z.string().min(1).optional(),
       quantity: z.number(),
-      taskType: z.enum([Task_Type.DELIVERY, Task_Type.PICKUP]),
       employmentId: objectIdArg.optional(),
     },
     authorizationRoles: [ROLE.COMPANY],

@@ -8,14 +8,18 @@ import {
 } from 'graphql/type';
 
 import { Task } from '@prisma/client';
+import { CourierType } from '@modules/courier/courier.type';
+import { EmployementType } from '@modules/employement/employement.type';
 
 export const TaskType: GraphQLObjectType<Task> = new GraphQLObjectType({
   name: 'task',
   fields: () => ({
     id: { type: GraphQLID },
-    taskType: { type: TaskTypeEnum },
-    userId: { type: GraphQLID },
+    employmentId: { type: GraphQLID },
+    employment: { type: EmployementType },
     taskDate: { type: GraphQLString },
+    description: { type: GraphQLString },
+
     quantity: { type: GraphQLInt },
     taskStatus: { type: TaskStatusEnum },
     address: { type: GraphQLString },
@@ -23,13 +27,6 @@ export const TaskType: GraphQLObjectType<Task> = new GraphQLObjectType({
   }),
 });
 
-export const TaskTypeEnum = new GraphQLEnumType({
-  name: 'TaskTypeEnum',
-  values: {
-    PICKUP: { value: 'PICKUP' },
-    DELIVERY: { value: 'DELIVERY' },
-  },
-});
 export const TaskStatusEnum = new GraphQLEnumType({
   name: 'TaskStatusEnum',
   values: {

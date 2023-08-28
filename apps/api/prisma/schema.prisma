@@ -148,11 +148,10 @@ model Employment {
 
 model Task {
   id           Int         @id @default(autoincrement())
-  description  String      @db.VarChar
+  description  String?     @db.VarChar
   employmentId Int
-  type         Task_Type
   status       Task_Status @default(PENDING)
-  date         DateTime?
+  taskDate     DateTime?
   quantity     Int
   address      String      @db.VarChar
   employment   Employment  @relation(fields: [employmentId], references: [id])
@@ -167,7 +166,6 @@ model Misson {
   companyId   Int
   courier     Courier     @relation(fields: [courierId], references: [id])
   courierId   Int
-  type        Task_Type
   status      Task_Status @default(PENDING)
   date        DateTime?
   quantity    Int
@@ -239,11 +237,6 @@ enum TOKEN_TYPE {
   INITIALIZE
   FORGET
   CONFIRM
-}
-
-enum Task_Type {
-  PICKUP
-  DELIVERY
 }
 
 enum Employment_Status {
