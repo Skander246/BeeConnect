@@ -1,13 +1,13 @@
 import { parseISO, formatISO } from 'date-fns'; // Import parseISO from date-fns
 import { useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import ReactMapGL, { NavigationControl } from 'react-map-gl';
 import { useNavigate } from 'react-router-dom';
-import zod from 'zod';
 
 import TextField from '@components/inputs/TextField';
-import makeCrud, { CrudFormProps } from '@components/ui/Crud/Crud';
+import makeCrud from '@components/ui/Crud/Crud';
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
-import { mutation, query } from '@libs/graphql';
+import { mutation } from '@libs/graphql';
 import {
   EMPLOYMENTS_QUERY,
   EMPLOYMENT_QUERY,
@@ -47,8 +47,39 @@ interface Employment {
     id: string;
   };
 }
-
+const MAPBOX_TOKEN =
+  'pk.eyJ1Ijoic2thbmRlcjI2IiwiYSI6ImNsbHh6Z3RmdzA3MGczcW4xeThibndkdjQifQ.9g3CRKMfTUvHiwbZodEz-Q';
 const useTask = mutation(CREATE_TASK_MUTATION);
+const MapboxMap = () => {
+  const [newPlace, setnewPlace] = useState(null);
+
+  const [viewport, setViewport] = useState({
+    latitude: 33.8921,
+    longitude: 9.5615,
+    zoom: 6,
+    bearing: 0,
+    pitch: 0,
+  });
+  const initialViewState = {
+    ...viewport,
+    bearing: 45,
+    pitch: 30,
+    zoom: 8,
+  };
+  return (
+    <ReactMapGL
+      style={{ width: '800px', height: '500px' }}
+      mapboxAccessToken={MAPBOX_TOKEN}
+      mapStyle="mapbox://styles/skander26/clly06jy200ku01pj4fxxf997"
+      attributionControl={false}
+      initialViewState={{
+        latitude: 33.8921,
+        longitude: 9.5615,
+        zoom: 6,
+      }}
+    ></ReactMapGL>
+  );
+};
 
 const Employment = () => {
   const navigate = useNavigate();
@@ -96,8 +127,7 @@ const Employment = () => {
   const {
     handleSubmit,
     control,
-    register,
-    getValues,
+
     formState: { errors },
   } = useForm({
     defaultValues: {
@@ -276,6 +306,8 @@ const Employment = () => {
             flexDirection: 'column',
           }}
         >
+          <MapboxMap />
+
           <span css={{ fontWeight: 'bold', fontSize: '16px' }}>
             Gestion des employements
           </span>
@@ -398,20 +430,35 @@ const Employment = () => {
                     ),
                   }}
                 />
-                <TextField
-                  control={control}
-                  name="address"
-                  label="Adresse de livraison"
-                  size="small"
-                  margin="normal"
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <LocationOnIcon /> {/* Example icon */}
-                      </InputAdornment>
-                    ),
-                  }}
-                />
+                <div css={{ display: 'flex', alignItems: 'center' }}>
+                  {' '}
+                  <TextField
+                    control={control}
+                    name="address"
+                    label="Adresse de livraison"
+                    size="small"
+                    margin="normal"
+                    css={{ width: '70%', height: '100%' }}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <LocationOnIcon /> {/* Example icon */}
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                  <Button
+                    variant="outlined"
+                    color="primary"
+                    css={{
+                      marginLeft: '10px',
+                      marginTop: '7px',
+                      height: '40px',
+                    }}
+                  >
+                    Address Button
+                  </Button>
+                </div>
                 <TextField
                   control={control}
                   name="description"

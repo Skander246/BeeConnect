@@ -20,7 +20,7 @@ export default {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../../coverage/apps/api',
-  resolver: '@nrwl/jest/plugins/resolver',
+  resolver: '@nx/jest/plugins/resolver',
   maxWorkers: 5,
   globalSetup: '<rootDir>/src/support/global-setup.ts',
 };

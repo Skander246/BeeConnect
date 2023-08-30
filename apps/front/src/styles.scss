@@ -17,7 +17,10 @@ input:-webkit-autofill:active {
   transition: background-color 5000s ease-in-out 0s, color 5000s ease-in-out 0s;
   transition-delay: background-color 5000s, color 5000s;
 }
-
+.map-container {
+  width: 500px;
+  height: 500px;
+}
 a {
   color: currentColor;
   text-decoration: none;

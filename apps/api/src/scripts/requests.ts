@@ -31,7 +31,7 @@ function getVariableName(type: GraphQLInputType): string {
   return '';
 }
 
-function createFile(module: string, p: string, content: string) {
+async function createFile(module: string, p: string, content: string) {
   const libPath = path.join(__dirname, '../../../../libs/requests/src/lib');
 
   const exist = fs.existsSync(path.join(libPath, module));
@@ -42,7 +42,7 @@ function createFile(module: string, p: string, content: string) {
 
   fs.writeFileSync(
     path.join(libPath, module, p),
-    prettier.format(content, {
+    await prettier.format(content, {
       parser: 'typescript',
       singleQuote: true,
       trailingComma: 'all',

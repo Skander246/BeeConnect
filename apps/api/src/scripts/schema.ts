@@ -114,7 +114,7 @@ async function formatFile(): Promise<void> {
 async function getSchema() {
   writeFileSync(
     path.join(__dirname, '../app/config/graphql.ts'),
-    prettier.format(file, {
+    await prettier.format(file, {
       parser: 'typescript',
       singleQuote: true,
       trailingComma: 'all',
