@@ -1,8 +1,10 @@
 import axios from 'axios';
 import { parseISO, formatISO } from 'date-fns'; // Import parseISO from date-fns
+import type { FeatureCollection } from 'geojson';
 import { useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import ReactMapGL, { Marker } from 'react-map-gl';
+import ReactMapGL, { Layer, Source } from 'react-map-gl';
+import type { CircleLayer } from 'react-map-gl';
 import { useNavigate } from 'react-router-dom';
 
 import TextField from '@components/inputs/TextField';
@@ -25,6 +27,7 @@ import WorkIcon from '@mui/icons-material/Work'; // Add this import
 import { Button, InputAdornment } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import Modal from '@mui/material/Modal';
+
 const updatePaths = [
   'id',
 
@@ -49,14 +52,36 @@ interface Employment {
 }
 const MAPBOX_TOKEN =
   'pk.eyJ1Ijoic2thbmRlcjI2IiwiYSI6ImNsbHh6Z3RmdzA3MGczcW4xeThibndkdjQifQ.9g3CRKMfTUvHiwbZodEz-Q';
+
 const useTask = mutation(CREATE_TASK_MUTATION);
 const MapboxMap = () => {
   const [newPlace, setNewPlace] = useState({
-    latitude: null,
-    longitude: null,
+    latitude: 0,
+    longitude: 0,
     placeName: '',
   });
+  const geojson: FeatureCollection = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        geometry: {
+          type: 'Point',
+          coordinates: [newPlace.longitude, newPlace.latitude],
+        },
+        properties: {},
+      },
+    ],
+  };
 
+  const layerStyle: CircleLayer = {
+    id: 'point',
+    type: 'circle',
+    paint: {
+      'circle-radius': 5,
+      'circle-color': '#007cbf',
+    },
+  };
   const [viewport, setViewport] = useState({
     latitude: 33.8921,
     longitude: 9.5615,
@@ -68,6 +93,8 @@ const MapboxMap = () => {
     console.log('Clicked event:', event);
     const { lat, lng } = event.lngLat;
     console.log('Clicked coordinates:', lng, lat);
+    console.log('Clicked coordinates new place:', newPlace);
+    console.log();
 
     try {
       const response = await axios.get(
@@ -75,7 +102,6 @@ const MapboxMap = () => {
       );
 
       const placeName = response.data.features[0].place_name;
-
       setNewPlace({
         latitude: lat,
         longitude: lng,
@@ -87,20 +113,38 @@ const MapboxMap = () => {
   };
 
   const initialViewState = {
-    latitude: newPlace.latitude !== null ? newPlace.latitude : 33.8921,
-    longitude: newPlace.longitude !== null ? newPlace.longitude : 9.5615,
-    zoom: 4,
+    latitude: newPlace.latitude !== 0 ? newPlace.latitude : 33.8921,
+    longitude: newPlace.longitude !== 0 ? newPlace.longitude : 9.5615,
+    zoom: 2,
     bearing: 0,
     pitch: 0,
   };
+  const [animatedViewport, setAnimatedViewport] = useState(initialViewState);
 
+  const animateToZoom = (targetZoom: any) => {
+    const animationStep = 0.05; // Adjust animation step as needed
+    const animationInterval = setInterval(() => {
+      if (animatedViewport.zoom < targetZoom) {
+        setAnimatedViewport((prevViewport) => ({
+          ...prevViewport,
+          zoom: prevViewport.zoom + animationStep,
+        }));
+      } else {
+        clearInterval(animationInterval);
+      }
+    }, 100); // Run animation approximately every 16ms (similar to 60fps)
+  };
+
+  useEffect(() => {
+    // Start the animation when the map component mounts
+    animateToZoom(6);
+  }, []);
   return (
     <div
       css={{
         width: '1200px',
         height: '800px',
         position: 'relative',
-        overflow: 'auto',
       }}
     >
       <ReactMapGL
@@ -108,20 +152,12 @@ const MapboxMap = () => {
         mapboxAccessToken={MAPBOX_TOKEN}
         mapStyle="mapbox://styles/skander26/cllyiqqzz00lx01qyfttl82wl"
         attributionControl={false}
-        initialViewState={initialViewState}
+        {...animatedViewport} // Use the animatedViewport state
         onClick={handleMapClick}
       >
-        {newPlace.latitude !== null && newPlace.longitude !== null && (
-          <Marker
-            latitude={newPlace.latitude}
-            longitude={newPlace.latitude}
-            draggable
-          >
-            <LocationOnIcon
-              style={{ color: 'red', width: 100, height: 50, zIndex: 99 }}
-            />
-          </Marker>
-        )}{' '}
+        <Source id="my-data" type="geojson" data={geojson}>
+          <Layer {...layerStyle} />
+        </Source>
       </ReactMapGL>
     </div>
   );
@@ -583,13 +619,13 @@ const Employment = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
+          overflow: 'auto',
         }}
       >
         <div
           css={{
             width: '100%',
 
-            overflow: 'auto',
             display: 'flex',
             justifyContent: 'center',
             flexDirection: 'column',
