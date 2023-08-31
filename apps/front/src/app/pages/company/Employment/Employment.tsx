@@ -1,7 +1,8 @@
+import axios from 'axios';
 import { parseISO, formatISO } from 'date-fns'; // Import parseISO from date-fns
 import { useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import ReactMapGL, { NavigationControl } from 'react-map-gl';
+import ReactMapGL, { Marker } from 'react-map-gl';
 import { useNavigate } from 'react-router-dom';
 
 import TextField from '@components/inputs/TextField';
@@ -24,7 +25,6 @@ import WorkIcon from '@mui/icons-material/Work'; // Add this import
 import { Button, InputAdornment } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import Modal from '@mui/material/Modal';
-
 const updatePaths = [
   'id',
 
@@ -51,7 +51,11 @@ const MAPBOX_TOKEN =
   'pk.eyJ1Ijoic2thbmRlcjI2IiwiYSI6ImNsbHh6Z3RmdzA3MGczcW4xeThibndkdjQifQ.9g3CRKMfTUvHiwbZodEz-Q';
 const useTask = mutation(CREATE_TASK_MUTATION);
 const MapboxMap = () => {
-  const [newPlace, setnewPlace] = useState(null);
+  const [newPlace, setNewPlace] = useState({
+    latitude: null,
+    longitude: null,
+    placeName: '',
+  });
 
   const [viewport, setViewport] = useState({
     latitude: 33.8921,
@@ -60,24 +64,66 @@ const MapboxMap = () => {
     bearing: 0,
     pitch: 0,
   });
-  const initialViewState = {
-    ...viewport,
-    bearing: 45,
-    pitch: 30,
-    zoom: 8,
+  const handleMapClick = async (event: any) => {
+    console.log('Clicked event:', event);
+    const { lat, lng } = event.lngLat;
+    console.log('Clicked coordinates:', lng, lat);
+
+    try {
+      const response = await axios.get(
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${MAPBOX_TOKEN}`,
+      );
+
+      const placeName = response.data.features[0].place_name;
+
+      setNewPlace({
+        latitude: lat,
+        longitude: lng,
+        placeName: placeName,
+      });
+    } catch (error) {
+      console.error('Error fetching place name:', error);
+    }
   };
+
+  const initialViewState = {
+    latitude: newPlace.latitude !== null ? newPlace.latitude : 33.8921,
+    longitude: newPlace.longitude !== null ? newPlace.longitude : 9.5615,
+    zoom: 4,
+    bearing: 0,
+    pitch: 0,
+  };
+
   return (
-    <ReactMapGL
-      style={{ width: '800px', height: '500px' }}
-      mapboxAccessToken={MAPBOX_TOKEN}
-      mapStyle="mapbox://styles/skander26/clly06jy200ku01pj4fxxf997"
-      attributionControl={false}
-      initialViewState={{
-        latitude: 33.8921,
-        longitude: 9.5615,
-        zoom: 6,
+    <div
+      css={{
+        width: '1200px',
+        height: '800px',
+        position: 'relative',
+        overflow: 'auto',
       }}
-    ></ReactMapGL>
+    >
+      <ReactMapGL
+        style={{ width: '1200px', height: '800px' }}
+        mapboxAccessToken={MAPBOX_TOKEN}
+        mapStyle="mapbox://styles/skander26/cllyiqqzz00lx01qyfttl82wl"
+        attributionControl={false}
+        initialViewState={initialViewState}
+        onClick={handleMapClick}
+      >
+        {newPlace.latitude !== null && newPlace.longitude !== null && (
+          <Marker
+            latitude={newPlace.latitude}
+            longitude={newPlace.latitude}
+            draggable
+          >
+            <LocationOnIcon
+              style={{ color: 'red', width: 100, height: 50, zIndex: 99 }}
+            />
+          </Marker>
+        )}{' '}
+      </ReactMapGL>
+    </div>
   );
 };
 
@@ -85,6 +131,7 @@ const Employment = () => {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const opensnack = useContext(SnackBarContext);
+  const [isMapOpen, setisMapOpen] = useState(false);
 
   const [selectedEmployment, setSelectedEmployment] =
     useState<Employment | null>(null);
@@ -99,7 +146,12 @@ const Employment = () => {
 
     setIsModalOpen(false);
   };
-
+  const openMap = () => {
+    setisMapOpen(true);
+  };
+  const closeMap = () => {
+    setisMapOpen(false);
+  };
   useEffect(() => {
     // Perform actions that depend on the updated selectedEmployment
     if (selectedEmployment) {
@@ -297,7 +349,22 @@ const Employment = () => {
           >
             {' '}
             &gt; &nbsp; Gestion des employements
-          </span>
+          </span>{' '}
+          <Button
+            variant="outlined"
+            sx={{
+              marginLeft: '40px',
+              width: '180px',
+              textTransform: 'none',
+              border: '1px solid #151927',
+              background: '#151927',
+              marginTop: '20px',
+            }}
+            type="submit"
+            onClick={openMap}
+          >
+            Map
+          </Button>
         </div>
         <div
           css={{
@@ -306,8 +373,6 @@ const Employment = () => {
             flexDirection: 'column',
           }}
         >
-          <MapboxMap />
-
           <span css={{ fontWeight: 'bold', fontSize: '16px' }}>
             Gestion des employements
           </span>
@@ -509,6 +574,30 @@ const Employment = () => {
               </form>
             </div>
           </div>
+        </div>
+      </Modal>
+      <Modal
+        open={isMapOpen}
+        onClose={closeMap}
+        css={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <div
+          css={{
+            width: '100%',
+
+            overflow: 'auto',
+            display: 'flex',
+            justifyContent: 'center',
+            flexDirection: 'column',
+            alignItems: 'center',
+          }}
+        >
+          {' '}
+          <MapboxMap />
         </div>
       </Modal>
     </>
