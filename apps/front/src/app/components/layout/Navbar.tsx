@@ -7,6 +7,7 @@ import { ROLE } from '@libs/auth';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import Assessment from '@mui/icons-material/Assessment';
 import AssignmentIcon from '@mui/icons-material/Assignment';
+import BusinessIcon from '@mui/icons-material/Business';
 import Dashboard from '@mui/icons-material/Dashboard';
 import DriveEtaIcon from '@mui/icons-material/DriveEta';
 import EventNoteIcon from '@mui/icons-material/EventNote';
@@ -14,6 +15,7 @@ import FlagIcon from '@mui/icons-material/Flag';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import MapsHomeWorkIcon from '@mui/icons-material/MapsHomeWork';
 import NotificationsIcon from '@mui/icons-material/Notifications';
+import PeopleIcon from '@mui/icons-material/People';
 import PersonSearchIcon from '@mui/icons-material/PersonSearch';
 import Telegram from '@mui/icons-material/Telegram';
 import WorkIcon from '@mui/icons-material/Work';
@@ -60,14 +62,24 @@ const menuPaths: Record<ROLE, Paths[]> = {
           Icon: PersonSearchIcon,
         },
         {
-          title: 'Reclamations ',
-          path: '/reclamation',
-          Icon: FlagIcon,
+          title: 'Section des missions ',
+          path: '/missions',
+          Icon: WorkIcon,
         },
         {
           title: 'Gestion des employements ',
           path: '/employements',
           Icon: MapsHomeWorkIcon,
+        },
+        {
+          title: 'Gestion des couriers ',
+          path: '/couriersManagement',
+          Icon: PeopleIcon,
+        },
+        {
+          title: 'Reclamations ',
+          path: '/reclamation',
+          Icon: FlagIcon,
         },
       ],
       path: '/',
@@ -75,7 +87,40 @@ const menuPaths: Record<ROLE, Paths[]> = {
       title: 'Tableau de bord',
     },
   ],
-  [ROLE.ADMIN]: [],
+  [ROLE.ADMIN]: [
+    {
+      paths: [
+        {
+          title: 'Tableau de bord',
+          path: '/dashboard',
+          Icon: Assessment,
+        },
+        {
+          title: 'Gestion des utilisateurs',
+          path: '/users',
+          Icon: PeopleIcon,
+        },
+        {
+          title: 'Gestion des entreprises',
+          path: '/companies',
+          Icon: BusinessIcon,
+        },
+        {
+          title: 'Gestion des coursiers',
+          path: '/couriers',
+          Icon: PeopleIcon,
+        },
+        {
+          title: 'Gestion des rapports',
+          path: '/reports',
+          Icon: FlagIcon,
+        },
+      ],
+      path: '/',
+      Icon: Assessment,
+      title: 'Tableau de bord',
+    },
+  ],
   [ROLE.COURIER]: [
     {
       paths: [
@@ -226,7 +271,7 @@ export default function Navbar({ open, className, onMenuToggle }: NavbarProps) {
               flexDirection: 'column',
             }}
           >
-            <span css={{ fontWeight: 'Bold' }}>Expéditeur</span>{' '}
+            <span css={{ fontWeight: 'Bold' }}>{user?.role}</span>{' '}
             <span
               css={{
                 color: '#F7F7FE',

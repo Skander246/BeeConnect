@@ -7,7 +7,6 @@ import ReactMapGL, { Layer, Source } from 'react-map-gl';
 import type { CircleLayer } from 'react-map-gl';
 import { useNavigate } from 'react-router-dom';
 
-import TextField from '@components/inputs/TextField';
 import makeCrud from '@components/ui/Crud/Crud';
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
 import { mutation } from '@libs/graphql';
@@ -27,6 +26,7 @@ import WorkIcon from '@mui/icons-material/Work'; // Add this import
 import { Button, InputAdornment } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import Modal from '@mui/material/Modal';
+import TextField from '@mui/material/TextField';
 
 const updatePaths = [
   'id',
@@ -50,6 +50,9 @@ interface Employment {
     id: string;
   };
 }
+let place = '';
+let finalLat = 0;
+let finalLng = 0;
 const MAPBOX_TOKEN =
   'pk.eyJ1Ijoic2thbmRlcjI2IiwiYSI6ImNsbHh6Z3RmdzA3MGczcW4xeThibndkdjQifQ.9g3CRKMfTUvHiwbZodEz-Q';
 
@@ -60,6 +63,7 @@ const MapboxMap = () => {
     longitude: 0,
     placeName: '',
   });
+
   const geojson: FeatureCollection = {
     type: 'FeatureCollection',
     features: [
@@ -82,31 +86,33 @@ const MapboxMap = () => {
       'circle-color': '#007cbf',
     },
   };
-  const [viewport, setViewport] = useState({
-    latitude: 33.8921,
-    longitude: 9.5615,
-    zoom: 6,
-    bearing: 0,
-    pitch: 0,
-  });
+
   const handleMapClick = async (event: any) => {
     console.log('Clicked event:', event);
     const { lat, lng } = event.lngLat;
     console.log('Clicked coordinates:', lng, lat);
     console.log('Clicked coordinates new place:', newPlace);
     console.log();
-
+    if (lat < 30.0 || lat > 37.5 || lng < 7.5 || lng > 11.8) {
+      alert('You can only select places within Tunisia.');
+      return;
+    }
     try {
       const response = await axios.get(
         `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${MAPBOX_TOKEN}`,
       );
 
       const placeName = response.data.features[0].place_name;
+      console.log(response.data, 'datares');
+
       setNewPlace({
         latitude: lat,
         longitude: lng,
         placeName: placeName,
       });
+      place = placeName;
+      finalLat = lat;
+      finalLng = lng;
     } catch (error) {
       console.error('Error fetching place name:', error);
     }
@@ -115,29 +121,38 @@ const MapboxMap = () => {
   const initialViewState = {
     latitude: newPlace.latitude !== 0 ? newPlace.latitude : 33.8921,
     longitude: newPlace.longitude !== 0 ? newPlace.longitude : 9.5615,
-    zoom: 2,
+    zoom: 6,
     bearing: 0,
     pitch: 0,
   };
   const [animatedViewport, setAnimatedViewport] = useState(initialViewState);
 
-  const animateToZoom = (targetZoom: any) => {
-    const animationStep = 0.05; // Adjust animation step as needed
+  const animateToZoom = (targetZoom: number) => {
+    const animationStep = 0.05;
+    let currentZoom = animatedViewport.zoom;
+
     const animationInterval = setInterval(() => {
-      if (animatedViewport.zoom < targetZoom) {
+      if (currentZoom < targetZoom) {
+        currentZoom += animationStep;
         setAnimatedViewport((prevViewport) => ({
           ...prevViewport,
-          zoom: prevViewport.zoom + animationStep,
+          zoom: currentZoom,
         }));
       } else {
         clearInterval(animationInterval);
       }
-    }, 100); // Run animation approximately every 16ms (similar to 60fps)
+    }, 25);
   };
 
   useEffect(() => {
-    // Start the animation when the map component mounts
-    animateToZoom(6);
+    // Add a delay before animating the zoom to allow the map to initialize
+    const animationTimeout = setTimeout(() => {
+      animateToZoom(6);
+    }, 1000);
+
+    return () => {
+      clearTimeout(animationTimeout);
+    };
   }, []);
   return (
     <div
@@ -152,8 +167,9 @@ const MapboxMap = () => {
         mapboxAccessToken={MAPBOX_TOKEN}
         mapStyle="mapbox://styles/skander26/cllyiqqzz00lx01qyfttl82wl"
         attributionControl={false}
-        {...animatedViewport} // Use the animatedViewport state
+        initialViewState={animatedViewport}
         onClick={handleMapClick}
+        minZoom={6}
       >
         <Source id="my-data" type="geojson" data={geojson}>
           <Layer {...layerStyle} />
@@ -215,8 +231,9 @@ const Employment = () => {
   const {
     handleSubmit,
     control,
-
+    register,
     formState: { errors },
+    reset,
   } = useForm({
     defaultValues: {
       description: '',
@@ -236,13 +253,15 @@ const Employment = () => {
       callAddTask({
         variables: {
           description: data.description,
+          longitude: finalLng,
+          latitude: finalLat,
           quantity: parsedQuantity,
-          address: data.address,
+          address: place,
           taskDate: formatISO(taskDate), // Format the DateTime object as ISO 8601 string
           employmentId: '1',
         },
       });
-      console.log(data, 'data');
+      reset();
     } else {
       console.error("Selected employment's ID is undefined.");
     }
@@ -386,21 +405,6 @@ const Employment = () => {
             {' '}
             &gt; &nbsp; Gestion des employements
           </span>{' '}
-          <Button
-            variant="outlined"
-            sx={{
-              marginLeft: '40px',
-              width: '180px',
-              textTransform: 'none',
-              border: '1px solid #151927',
-              background: '#151927',
-              marginTop: '20px',
-            }}
-            type="submit"
-            onClick={openMap}
-          >
-            Map
-          </Button>
         </div>
         <div
           css={{
@@ -517,7 +521,7 @@ const Employment = () => {
                   }}
                 />
                 <TextField
-                  control={control}
+                  {...register('quantity')}
                   name="quantity"
                   label="Nombre de colis à livrer"
                   size="small"
@@ -534,8 +538,7 @@ const Employment = () => {
                 <div css={{ display: 'flex', alignItems: 'center' }}>
                   {' '}
                   <TextField
-                    control={control}
-                    name="address"
+                    {...register('address')}
                     label="Adresse de livraison"
                     size="small"
                     margin="normal"
@@ -547,6 +550,7 @@ const Employment = () => {
                         </InputAdornment>
                       ),
                     }}
+                    value={place}
                   />
                   <Button
                     variant="outlined"
@@ -556,12 +560,13 @@ const Employment = () => {
                       marginTop: '7px',
                       height: '40px',
                     }}
+                    onClick={openMap}
                   >
-                    Address Button
+                    Utiliser map
                   </Button>
                 </div>
                 <TextField
-                  control={control}
+                  {...register('description')}
                   name="description"
                   label="Description"
                   size="small"
@@ -576,7 +581,7 @@ const Employment = () => {
                 />
                 <span css={{ marginTop: '8px' }}>Date de livraison:</span>
                 <TextField
-                  control={control}
+                  {...register('taskDate')}
                   name="taskDate"
                   size="small"
                   margin="normal"

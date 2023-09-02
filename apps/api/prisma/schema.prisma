@@ -35,6 +35,30 @@ model Company {
   Agency      Agency[]
   Rating      Rating[]
   Misson      Misson[]
+  Report      Report[]
+}
+
+model Report {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  title     String
+  content   String
+  company   Company  @relation(fields: [companyId], references: [id])
+  courier   Courier? @relation(fields: [courierId], references: [id])
+
+  reportCategory   ReportCategory @relation(fields: [reportCategoryId], references: [id])
+  companyId        Int
+  courierId        Int?
+  reportCategoryId Int
+}
+
+model ReportCategory {
+  id        Int      @id @default(autoincrement())
+  name      String
+  Report    Report[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Courier {
@@ -57,6 +81,7 @@ model Courier {
   governorates GovernorateCourier[]
   Rating       Rating[]
   Misson       Misson[]
+  Report       Report[]
 }
 
 model Rating {
@@ -153,7 +178,9 @@ model Task {
   status       Task_Status @default(PENDING)
   taskDate     DateTime?
   quantity     Int
-  address      String      @db.VarChar
+  address      String?     @db.VarChar
+  longitude    Float       @default(0)
+  latitude     Float       @default(0)
   employment   Employment  @relation(fields: [employmentId], references: [id])
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @default(now())
@@ -169,9 +196,12 @@ model Misson {
   status      Task_Status @default(PENDING)
   date        DateTime?
   quantity    Int
-  address     String      @db.VarChar
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @default(now())
+  address     String?     @db.VarChar
+
+  longitude Float    @default(0)
+  latitude  Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 }
 
 model Governorate {

@@ -36,6 +36,8 @@ export const CREATE_TASK_MUTATION = new Document({
   operationType: 'mutation',
   variables: {
     address: { type: z.string() },
+    latitude: { type: z.number(), name: 'Float' },
+    longitude: { type: z.number(), name: 'Float' },
     taskDate: { type: z.string().optional() },
     description: { type: z.string().optional() },
     quantity: { type: z.number() },

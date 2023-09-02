@@ -1,16 +1,22 @@
 import { Route, Routes } from 'react-router-dom';
 
+import Page from '@components/layout/Page';
+import SnackBarProvider from '@components/ui/Crud/SnackbarProvider';
 import { Protected } from '@components/ui/Protected';
 import { ROLE } from '@libs/auth';
 
-import Dashboard from './Dashboard';
+import AdminDashboard from './Dashboard/Dashboard';
 
 const Admin = () => {
   return (
     <Protected roles={[ROLE.ADMIN]}>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-      </Routes>
+      <SnackBarProvider>
+        <Page>
+          <Routes>
+            <Route path="/dashboard/*" element={<AdminDashboard />} />
+          </Routes>
+        </Page>
+      </SnackBarProvider>
     </Protected>
   );
 };

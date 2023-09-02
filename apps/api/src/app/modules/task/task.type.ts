@@ -5,6 +5,7 @@ import {
   GraphQLID,
   GraphQLObjectType,
   GraphQLString,
+  GraphQLFloat,
 } from 'graphql/type';
 
 import { Task } from '@prisma/client';
@@ -19,6 +20,8 @@ export const TaskType: GraphQLObjectType<Task> = new GraphQLObjectType({
     employment: { type: EmployementType },
     taskDate: { type: GraphQLString },
     description: { type: GraphQLString },
+    latitude: { type: GraphQLFloat },
+    longitude: { type: GraphQLFloat },
 
     quantity: { type: GraphQLInt },
     taskStatus: { type: TaskStatusEnum },

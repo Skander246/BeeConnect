@@ -13,6 +13,8 @@ export default {
     type: TaskType,
     args: {
       address: z.string().min(1),
+      latitude: z.number(),
+      longitude: z.number(),
       taskDate: z.string().optional(),
       description: z.string().optional(),
       quantity: z.number().int(),
