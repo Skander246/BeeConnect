@@ -27,15 +27,12 @@ export default {
         ...query,
       };
     },
-    authorizationRoles: [ROLE.ALL],
+    authorizationRoles: [],
   }),
   courier: new GraphQLGetRequest({
     model: 'courier',
     type: CourierType,
     pre: async (args, req) => {
-      const courier = (await getUserCourier(req.user)) as Courier;
-      console.log(courier);
-
       return { ...args, id: Number(args.id) };
     },
     authorizationRoles: [ROLE.ALL],
@@ -54,6 +51,26 @@ export default {
         where: { id: Number(courierId) },
         include: {
           employments: true, // Include the associated employments
+        },
+      });
+
+      return courier;
+    },
+  }),
+  courierRating: new GraphQLRequest({
+    model: 'courier',
+    type: CourierType,
+    args: {
+      courierId: objectIdArg,
+    },
+    authorizationRoles: [ROLE.ALL],
+    resolve: async (args) => {
+      const { courierId } = args;
+
+      const courier = await prisma.courier.findUnique({
+        where: { id: Number(courierId) },
+        include: {
+          ratings: true, // Include the associated employments
         },
       });
 

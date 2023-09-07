@@ -40,6 +40,15 @@ export const COURIER_EMPLOYEMENTS_QUERY = new Document({
   },
 });
 
+export const COURIER_RATING_QUERY = new Document({
+  operationName: 'courierRating',
+  schema: COURIER_FRAGMENT,
+  operationType: 'query',
+  variables: {
+    courierId: { type: z.string(), name: 'ID' },
+  },
+});
+
 export const COURIER_BY_USER_ID_QUERY = new Document({
   operationName: 'courierByUserId',
   schema: COURIER_FRAGMENT,

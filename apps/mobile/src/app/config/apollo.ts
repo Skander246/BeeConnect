@@ -69,7 +69,7 @@ export default new ApolloClient({
       if (networkError) console.log(`[Network error]: ${networkError}`);
     }),
     createHttpLink({
-      uri: process.env['NX_API_URL'] as string,
+      uri: 'http://127.0.0.1:3009/graphql',
     }),
   ]),
   cache: new InMemoryCache(),

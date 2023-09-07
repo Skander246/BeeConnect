@@ -40,6 +40,17 @@ export const COMPANY_FRAGMENT = new Fragment('company', {
         firstName: z.string(),
         lastName: z.string(),
         adresse: z.string(),
+        ratings: [
+          {
+            id: z.string(),
+            courierId: z.string(),
+            companyId: z.string(),
+            value: z.number(),
+            comment: z.string(),
+            createdAt: z.string(),
+            updatedAt: z.string(),
+          },
+        ],
         disponibility: z.boolean(),
         workingDays: [z.string()],
         governorates: [{ id: z.string(), name: z.string() }],

@@ -16,7 +16,12 @@ export const RatingType: GraphQLObjectType<Rating> = new GraphQLObjectType({
   fields: () => ({
     id: { type: GraphQLID },
     courierId: { type: GraphQLID },
+    courier: { type: CourierType },
     companyId: { type: GraphQLID },
+    company: { type: CompanyType },
     value: { type: GraphQLInt },
+    comment: { type: GraphQLString },
+    createdAt: { type: GraphQLString },
+    updatedAt: { type: GraphQLString },
   }),
 });

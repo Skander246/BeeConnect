@@ -33,7 +33,7 @@ model Company {
   updatedAt   DateTime     @default(now())
   employments Employment[]
   Agency      Agency[]
-  Rating      Rating[]
+  ratings     Rating[]
   Misson      Misson[]
   Report      Report[]
 }
@@ -79,18 +79,19 @@ model Courier {
   vehicles     Vehicle[]
   employments  Employment[]
   governorates GovernorateCourier[]
-  Rating       Rating[]
+  ratings      Rating[]
   Misson       Misson[]
   Report       Report[]
 }
 
 model Rating {
   id        Int      @id @default(autoincrement())
-  value     Int      @db.Integer
-  courier   Courier  @relation(fields: [courierId], references: [id])
-  courierId Int
+  value     Int      @default(0) @db.Integer
+  comment   String?
   company   Company  @relation(fields: [companyId], references: [id])
   companyId Int
+  courier   Courier  @relation(fields: [courierId], references: [id])
+  courierId Int
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 }

@@ -1,4 +1,5 @@
 import { useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
 import { mutation, query } from '@libs/graphql';
@@ -49,6 +50,8 @@ const SearchCouriers = () => {
   const { data: govs } = useGovernorates({
     fetchPolicy: 'network-only',
   });
+  const navigate = useNavigate();
+
   const { data: couriers } = useCouriers({
     fetchPolicy: 'network-only',
   });
@@ -537,8 +540,26 @@ const SearchCouriers = () => {
                                 <p css={{ color: '#878A99' }}>1200</p>
                               </div>
                               <div>
-                                <span>Car Information:</span>
-                                <p css={{ color: '#878A99' }}>BMW</p>
+                                <Button
+                                  variant="contained"
+                                  css={{
+                                    width: '105px',
+                                    background: '#D9D9D966',
+                                    border: '1px solid #D9DCE7',
+                                    height: '25px',
+                                    borderRadius: '10px',
+                                    color: '#151927',
+                                    fontSize: '11px',
+                                  }}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    navigate(
+                                      `/company/couriers/details/${courier.id}`,
+                                    );
+                                  }}
+                                >
+                                  Voir plus
+                                </Button>
                               </div>
                             </div>
                           </AccordionDetails>
@@ -804,8 +825,26 @@ const SearchCouriers = () => {
                             <p css={{ color: '#878A99' }}>1200</p>
                           </div>
                           <div>
-                            <span>Car Information:</span>
-                            <p css={{ color: '#878A99' }}>BMW</p>
+                            <Button
+                              variant="contained"
+                              css={{
+                                width: '105px',
+                                background: '#D9D9D966',
+                                border: '1px solid #D9DCE7',
+                                height: '25px',
+                                borderRadius: '10px',
+                                color: '#151927',
+                                fontSize: '11px',
+                              }}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                navigate(
+                                  `/company/couriers/details/${courier.id}`,
+                                );
+                              }}
+                            >
+                              Voir plus
+                            </Button>
                           </div>
                         </div>
                       </AccordionDetails>

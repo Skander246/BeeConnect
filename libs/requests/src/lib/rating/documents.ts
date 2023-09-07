@@ -18,6 +18,7 @@ export const RATINGS_QUERY = new Document({
     limit: { type: z.number().optional() },
     sort: { type: z.string().optional() },
     order: { type: z.string().optional() },
+    courierId: { type: z.string(), name: 'ID' },
   },
 });
 
@@ -37,7 +38,8 @@ export const CREATE_RATING_MUTATION = new Document({
   variables: {
     companyId: { type: z.string(), name: 'ID' },
     courierId: { type: z.string(), name: 'ID' },
-    value: { type: z.number(), name: 'Float' },
+    value: { type: z.number() },
+    comment: { type: z.string().optional() },
   },
 });
 

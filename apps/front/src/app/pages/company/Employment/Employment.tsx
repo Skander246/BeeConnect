@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 
 import makeCrud from '@components/ui/Crud/Crud';
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
+import { useSnackBar } from '@hooks/useSnackBar';
 import { mutation } from '@libs/graphql';
 import {
   EMPLOYMENTS_QUERY,
@@ -63,6 +64,7 @@ const MapboxMap = () => {
     longitude: 0,
     placeName: '',
   });
+  const { openSnackbar } = useSnackBar();
 
   const geojson: FeatureCollection = {
     type: 'FeatureCollection',
@@ -94,7 +96,11 @@ const MapboxMap = () => {
     console.log('Clicked coordinates new place:', newPlace);
     console.log();
     if (lat < 30.0 || lat > 37.5 || lng < 7.5 || lng > 11.8) {
-      alert('You can only select places within Tunisia.');
+      openSnackbar({
+        message: 'Vous ne pouvez sélectionner que des lieux en Tunisie.',
+        severity: 'error',
+      });
+
       return;
     }
     try {
@@ -157,13 +163,13 @@ const MapboxMap = () => {
   return (
     <div
       css={{
-        width: '1200px',
+        width: '1100px',
         height: '800px',
         position: 'relative',
       }}
     >
       <ReactMapGL
-        style={{ width: '1200px', height: '800px' }}
+        style={{ width: '1100px', height: '800px' }}
         mapboxAccessToken={MAPBOX_TOKEN}
         mapStyle="mapbox://styles/skander26/cllyiqqzz00lx01qyfttl82wl"
         attributionControl={false}
@@ -449,7 +455,6 @@ const Employment = () => {
             paddingLeft: '40px',
             paddingRight: '50px',
             paddingBottom: '20px',
-            overflow: 'auto',
             display: 'flex',
             flexDirection: 'column',
           }}
@@ -487,7 +492,6 @@ const Employment = () => {
                   display: 'flex',
                   justifyContent: 'flex-end',
                   flexDirection: 'column',
-                  width: '100%',
                 }}
                 onSubmit={handleSubmit(handleAddTask, () =>
                   opensnack({ message: 'Donnés invalides', severity: 'error' }),
@@ -571,13 +575,6 @@ const Employment = () => {
                   label="Description"
                   size="small"
                   margin="normal"
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <LocationOnIcon /> {/* Example icon */}
-                      </InputAdornment>
-                    ),
-                  }}
                 />
                 <span css={{ marginTop: '8px' }}>Date de livraison:</span>
                 <TextField
@@ -624,13 +621,10 @@ const Employment = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          overflow: 'auto',
         }}
       >
         <div
           css={{
-            width: '100%',
-
             display: 'flex',
             justifyContent: 'center',
             flexDirection: 'column',

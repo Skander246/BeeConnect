@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 
 import { query } from '@libs/graphql';
@@ -11,6 +11,12 @@ const CourierList = () => {
   const { data: couriersData } = useCouriers({
     fetchPolicy: 'network-only',
   });
+  useEffect(() => {
+    fetch('https://api.publicapis.org/entries')
+      .then((r) => console.log(r))
+      .catch((e) => console.log(e));
+  }, []);
+  console.log(couriersData);
 
   const renderCourierItem = ({ item }) => (
     <View style={styles.courierItem}>

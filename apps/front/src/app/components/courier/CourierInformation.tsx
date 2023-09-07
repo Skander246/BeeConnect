@@ -112,6 +112,7 @@ const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
         setSelectedStates([...selectedStates, clickedState]);
       }
     });
+    chart.logo.disabled = true; // Add this line to disable the link
 
     polygonTemplate.adapter.add('fill', (fill, target) => {
       const dataContext = target.dataItem.dataContext;
@@ -152,11 +153,23 @@ const CourierInformation = (props: CourierInformationProps) => {
   const [callGetCourier, { data: courierData }] = useGetCourier();
   const user = useUser();
 
+  const allDaysSelected =
+    courierData?.courierByUserId.workingDays.length === daysOfWeek.length;
+  console.log(daysOfWeek.length, 'lengtth1');
+  console.log(courierData?.courierByUserId.workingDays.length, 'lengtth2');
+
   const opensnack = useContext(SnackBarContext);
   const { data: governorates } = useGovernorates();
 
   const [selectedStates, setSelectedStates] = useState<string[]>([]);
+  const handleOpen = () => {
+    setOpen(true);
+  };
+  console.log(governorates);
 
+  const handleClose = () => {
+    setOpen(false);
+  };
   const [callUpdateCourier] = useCourier({
     onCompleted: () => {
       opensnack({
@@ -164,7 +177,7 @@ const CourierInformation = (props: CourierInformationProps) => {
         message: `Courier a été modifier`,
       });
 
-      handleClose();
+      handleAdditionalModalClose();
     },
     onError: (error) => {
       opensnack({
@@ -221,14 +234,6 @@ const CourierInformation = (props: CourierInformationProps) => {
   }, [user?.id]);
   console.log(courierData);
 
-  const handleOpen = () => {
-    setOpen(true);
-  };
-  console.log(governorates);
-
-  const handleClose = () => {
-    setOpen(false);
-  };
   const handleAdditionalModalOpen = () => {
     setAdditionalModalOpen(true);
   };
@@ -316,7 +321,9 @@ const CourierInformation = (props: CourierInformationProps) => {
           <p css={{ fontWeight: 'bold' }}>{props.lastName}</p>
           <p css={{ fontSize: '15px' }}>{props.email}</p>
           <p css={{ fontSize: '15px' }}>+216 {props.phoneNumber}</p>
-          <p css={{ fontSize: '15px' }}>{props.workingDays}</p>
+          <p css={{ fontSize: '15px' }}>
+            {allDaysSelected ? 'Tous les jours' : props.workingDays + '/'}
+          </p>{' '}
         </div>
       </div>
       <div
@@ -630,7 +637,7 @@ const CourierInformation = (props: CourierInformationProps) => {
                       value: s.value,
                     })) || []
                   }
-                  css={{ width: '70%', marginLeft: '20px' }}
+                  css={{ width: '81%', marginLeft: '10px' }}
                 />
               </div>
             </div>
