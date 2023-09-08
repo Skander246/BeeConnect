@@ -30,6 +30,15 @@ export const COMPANY_QUERY = new Document({
   },
 });
 
+export const COMPANY_BY_USER_ID_QUERY = new Document({
+  operationName: 'companyByUserId',
+  schema: COMPANY_FRAGMENT,
+  operationType: 'query',
+  variables: {
+    userId: { type: z.string(), name: 'ID' },
+  },
+});
+
 export const UPDATE_COMPANY_MUTATION = new Document({
   operationName: 'updateCompany',
   schema: COMPANY_FRAGMENT,

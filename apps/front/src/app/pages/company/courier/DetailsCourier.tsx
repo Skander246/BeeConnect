@@ -1,33 +1,42 @@
 import format from 'date-fns/format';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 
 import * as am4core from '@amcharts/amcharts4/core';
 import * as am4maps from '@amcharts/amcharts4/maps';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
 import Avatar from '@components/data-display/Avatar';
-import { lazyQuery, query } from '@libs/graphql';
+import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
+import useUser from '@hooks/useUser';
+import { lazyQuery, query, mutation } from '@libs/graphql';
+import { COMPANY_BY_USER_ID_QUERY } from '@libs/requests/lib/company/documents';
 import { COURIER_QUERY } from '@libs/requests/lib/courier/documents';
-import { RATINGS_QUERY } from '@libs/requests/lib/rating/documents';
+import {
+  RATINGS_QUERY,
+  CREATE_RATING_MUTATION,
+} from '@libs/requests/lib/rating/documents';
 import CropFreeIcon from '@mui/icons-material/CropFree';
 import FeedIcon from '@mui/icons-material/Feed';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import PersonPinRoundedIcon from '@mui/icons-material/PersonPinRounded';
+import RateReviewIcon from '@mui/icons-material/RateReview';
 import ReviewsIcon from '@mui/icons-material/Reviews';
+import { Button, Modal, TextareaAutosize } from '@mui/material';
 import Rating from '@mui/material/Rating';
 
 interface MapProps {
   selectedStates: string[];
   setSelectedStates: React.Dispatch<React.SetStateAction<string[]>>;
 }
-const useRatings = lazyQuery(RATINGS_QUERY);
+const useGetCompany = lazyQuery(COMPANY_BY_USER_ID_QUERY);
 
 const useGetCourier = lazyQuery(COURIER_QUERY);
+const useRate = mutation(CREATE_RATING_MUTATION);
 
 const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
   const { courierId } = useParams();
   const [callGetCourier, { data: courierData }] = useGetCourier();
-  const [callGetRating, { data: ratingsData }] = useRatings();
 
   const mapRef = useRef(null);
 
@@ -112,14 +121,77 @@ const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
 };
 const DetailsCourier = () => {
   const { courierId } = useParams();
+  const user = useUser();
+  const [callGetCompany, { data: companyData }] = useGetCompany();
+
   const [callGetCourier, { data: courierData }] = useGetCourier();
   const [avatarAnchorEl, setAvatarAnchorEl] = useState<null | HTMLElement>(
     null,
   );
+  const opensnack = useContext(SnackBarContext);
 
-  const [callGetRating, { data: ratingsData }] = useRatings();
+  const [open, setOpen] = useState(false);
+
+  const [value, setValue] = useState<number | null>(0);
 
   const [selectedStates, setSelectedStates] = useState<string[]>([]);
+  const handleOpen = () => {
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  useEffect(() => {
+    if (user?.id) {
+      callGetCompany({
+        variables: {
+          userId: user?.id,
+        },
+      });
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+  const [callRateCourier] = useRate({
+    onCompleted: () => {
+      opensnack({
+        severity: 'success',
+        message: `Votre évaluation a été éffectuer`,
+      });
+
+      handleClose();
+    },
+    onError: (error) => {
+      opensnack({
+        severity: 'error',
+        message: 'Erreur lors de la évaluation du courier',
+      });
+    },
+  });
+
+  const handleRate = (data: any) => {
+    callRateCourier({
+      variables: {
+        companyId: companyData?.companyByUserId.id as string,
+        courierId: courierData?.courier.id as string,
+        value: value as number,
+        comment: data.comment,
+      },
+    });
+  };
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      companyId: '',
+      courierId: '',
+      value: value as number,
+      comment: '',
+    },
+  });
   useEffect(() => {
     const fetchData = async () => {
       if (courierId) {
@@ -135,7 +207,15 @@ const DetailsCourier = () => {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courierId]);
+  useEffect(() => {
+    callGetCourier({
+      variables: {
+        id: courierId as string,
+      },
+    });
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courierId]);
   return (
     <div css={{ overflow: 'auto' }}>
       <div
@@ -143,20 +223,51 @@ const DetailsCourier = () => {
           marginTop: '30px',
           display: 'flex',
           alignItems: 'center',
+          justifyContent: 'space-between',
         }}
       >
-        <PersonPinRoundedIcon css={{ color: '#FB6D10' }} fontSize="small" />
-        <span
+        <div
           css={{
-            marginLeft: '5px',
-            color: '#878A99',
-            fontSize: '13px',
-            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
           }}
         >
-          {' '}
-          &gt;couriers &nbsp; &gt; les détails du courrier
-        </span>{' '}
+          <PersonPinRoundedIcon css={{ color: '#FB6D10' }} fontSize="small" />
+          <span
+            css={{
+              marginLeft: '5px',
+              color: '#878A99',
+              fontSize: '13px',
+              cursor: 'pointer',
+            }}
+          >
+            {' '}
+            &gt;couriers &nbsp; &gt; les détails du courrier
+          </span>{' '}
+        </div>
+        {companyData?.companyByUserId.employments.some(
+          (employment) => employment.courierId === courierId,
+        ) && (
+          <div css={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button
+              variant="outlined"
+              sx={{
+                marginLeft: '40px',
+                width: '120px',
+                color: 'white',
+                textTransform: 'none',
+                border: '1px solid #151927',
+                background: '#151927',
+                '&:hover': { backgroundColor: '#15192A' },
+              }}
+              type="submit"
+              onClick={handleOpen}
+              startIcon={<RateReviewIcon fontSize="small" />}
+            >
+              Évaluer
+            </Button>
+          </div>
+        )}
       </div>
       <div
         css={{
@@ -181,6 +292,7 @@ const DetailsCourier = () => {
           disponibilité, ses évaluations, et bien plus encore.
         </span>
       </div>
+
       <div
         css={{
           display: 'flex',
@@ -273,7 +385,7 @@ const DetailsCourier = () => {
                   <span
                     css={{
                       fontWeight: 'normal',
-                      color: 'orange', // Display in orange when there are ongoing employments
+                      color: 'orange',
                     }}
                   >
                     En service
@@ -673,6 +785,130 @@ const DetailsCourier = () => {
                 </div>
               </div>
             ))}
+            <Modal
+              css={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                outline: 'none',
+                '&:focus': {
+                  outline: 'none',
+                  border: '0px', // Also remove the focus outline
+                },
+              }}
+              open={open}
+              onClose={handleClose}
+            >
+              <div
+                css={{
+                  backgroundColor: '#fff',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  borderRadius: '20px',
+
+                  width: '500px',
+                  height: '400px',
+                  outline: 'none',
+                  '&:focus': {
+                    outline: 'none',
+                  },
+                  padding: '20px',
+                }}
+              >
+                <div
+                  css={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '10px',
+                  }}
+                >
+                  <div css={{ fontWeight: 'bolder', fontSize: '22px' }}>
+                    {' '}
+                    Donnez votre avis
+                  </div>
+                  <div css={{ color: '#777C85', fontSize: '13px' }}>
+                    {' '}
+                    Évaluer votre experience avec ce courrier.
+                  </div>
+                  <Rating
+                    css={{ marginTop: '20px' }}
+                    name="simple-controlled"
+                    value={value}
+                    onChange={(event, newValue) => {
+                      setValue(newValue);
+                      console.log(newValue);
+                    }}
+                    size="large"
+                  />
+                  <div
+                    css={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      marginTop: '20px',
+                    }}
+                  >
+                    <span css={{ fontWeight: 'bold' }}>
+                      {' '}
+                      Dites-nous ce que vous pensez de votre interaction avec ce
+                      courrier.
+                    </span>
+
+                    <TextareaAutosize
+                      {...register('comment')}
+                      placeholder="Tapez Ici..."
+                      css={{
+                        marginTop: '4px',
+                        background: '#636B74',
+                        padding: '10px',
+                        fontSize: '14px',
+                        color: '#F0FFFF',
+                        borderRadius: '5px',
+                      }}
+                      minRows={5}
+                      maxRows={7}
+                    />
+                  </div>
+                  <div
+                    css={{ display: 'flex', gap: '20px', marginTop: '10px' }}
+                  >
+                    <Button
+                      variant="outlined"
+                      sx={{
+                        width: '140px',
+                        color: 'black',
+                        height: '45px',
+
+                        textTransform: 'none',
+                        border: '1px solid #FB6D10',
+                        background: '#FB6D101A',
+                        '&:hover': { backgroundColor: '#FB6D102C' },
+                      }}
+                      type="submit"
+                      onClick={handleClose}
+                    >
+                      Annuler
+                    </Button>{' '}
+                    <Button
+                      variant="outlined"
+                      sx={{
+                        width: '140px',
+                        color: 'white',
+                        height: '45px',
+                        textTransform: 'none',
+                        border: '1px solid #FE955042',
+                        background: '#FB6D10',
+                        '&:hover': { backgroundColor: '#FB6A1C' },
+                      }}
+                      type="submit"
+                      onClick={handleSubmit(handleRate)}
+                    >
+                      Submit
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </Modal>
           </div>
         </div>
       </div>
