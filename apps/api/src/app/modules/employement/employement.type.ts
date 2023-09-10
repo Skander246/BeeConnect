@@ -4,6 +4,7 @@ import {
   GraphQLFloat,
   GraphQLID,
   GraphQLInt,
+  GraphQLList,
   GraphQLObjectType,
   GraphQLString,
 } from 'graphql/type';
@@ -11,6 +12,7 @@ import {
 import { CompanyType } from '@modules/company/company.type';
 import { CourierType } from '@modules/courier/courier.type';
 import { Employment } from '@prisma/client';
+import { TaskType } from '@modules/task/task.type';
 
 export const EmployementType: GraphQLObjectType<Employment> =
   new GraphQLObjectType({
@@ -25,6 +27,7 @@ export const EmployementType: GraphQLObjectType<Employment> =
       courier: { type: CourierType },
       companyId: { type: GraphQLID },
       company: { type: CompanyType },
+      tasks: { type: new GraphQLList(TaskType) },
     }),
   });
 export const EmploymentStatusEnum = new GraphQLEnumType({

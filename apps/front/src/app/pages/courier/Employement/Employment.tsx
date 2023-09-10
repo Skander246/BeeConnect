@@ -1,12 +1,14 @@
 import { useState } from 'react';
 
 import EmploymentInformation from '@components/courier/EmploymentDetails';
+import OngoingEmployment from '@components/courier/OngoingEmployment';
 import CancelScheduleSendIcon from '@mui/icons-material/CancelScheduleSend';
 import CycloneIcon from '@mui/icons-material/Cyclone';
 import DownloadingIcon from '@mui/icons-material/Downloading';
 import HistoryIcon from '@mui/icons-material/History';
 import PendingIcon from '@mui/icons-material/Pending';
 import WorkIcon from '@mui/icons-material/Work';
+import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
@@ -127,13 +129,9 @@ const Employement = () => {
                 label="Emplois en attente"
                 {...a11yProps(0)}
                 icon={
-                  <PendingIcon
-                    css={{
-                      marginTop: '5px',
-                      marginRight: '5px',
-                    }}
-                    fontSize="small"
-                  />
+                  <Badge badgeContent={4} color="secondary">
+                    <PendingIcon css={{ color: '#efcc00' }} fontSize="small" />
+                  </Badge>
                 }
               />
               <Tab
@@ -184,7 +182,7 @@ const Employement = () => {
             <EmploymentInformation />
           </CustomTabPanel>
           <CustomTabPanel value={value} index={1}>
-            hi{' '}
+            <OngoingEmployment />
           </CustomTabPanel>
           <CustomTabPanel value={value} index={2}>
             dsds{' '}

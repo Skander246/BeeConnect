@@ -95,4 +95,18 @@ export const EMPLOYMENT_FRAGMENT = new Fragment('employment', {
     adresse: z.string(),
     commercialName: z.string(),
   },
+  tasks: [
+    {
+      id: z.string(),
+      employmentId: z.string(),
+      taskDate: z.string(),
+      description: z.string(),
+      latitude: z.number(),
+      longitude: z.number(),
+      quantity: z.number(),
+      taskStatus: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
+      address: z.string(),
+      isCompleted: z.boolean(),
+    },
+  ],
 });
