@@ -79,7 +79,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
                           latitude: z.number(),
                           longitude: z.number(),
                           quantity: z.number(),
-                          taskStatus: z.enum([
+                          status: z.enum([
                             'PENDING',
                             'ONGOING',
                             'COMPLETED',
@@ -134,7 +134,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
                     latitude: z.number(),
                     longitude: z.number(),
                     quantity: z.number(),
-                    taskStatus: z.enum([
+                    status: z.enum([
                       'PENDING',
                       'ONGOING',
                       'COMPLETED',
@@ -261,7 +261,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
             latitude: z.number(),
             longitude: z.number(),
             quantity: z.number(),
-            taskStatus: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
+            status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
             address: z.string(),
             isCompleted: z.boolean(),
           },

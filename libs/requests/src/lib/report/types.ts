@@ -91,7 +91,7 @@ export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
             latitude: z.number(),
             longitude: z.number(),
             quantity: z.number(),
-            taskStatus: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
+            status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
             address: z.string(),
             isCompleted: z.boolean(),
           },
@@ -153,7 +153,7 @@ export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
                   latitude: z.number(),
                   longitude: z.number(),
                   quantity: z.number(),
-                  taskStatus: z.enum([
+                  status: z.enum([
                     'PENDING',
                     'ONGOING',
                     'COMPLETED',
@@ -209,7 +209,7 @@ export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
             latitude: z.number(),
             longitude: z.number(),
             quantity: z.number(),
-            taskStatus: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
+            status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
             address: z.string(),
             isCompleted: z.boolean(),
           },

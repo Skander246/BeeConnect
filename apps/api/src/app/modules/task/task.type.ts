@@ -24,7 +24,7 @@ export const TaskType: GraphQLObjectType<Task> = new GraphQLObjectType({
     longitude: { type: GraphQLFloat },
 
     quantity: { type: GraphQLInt },
-    taskStatus: { type: TaskStatusEnum },
+    status: { type: TaskStatusEnum },
     address: { type: GraphQLString },
     isCompleted: { type: GraphQLBoolean },
   }),

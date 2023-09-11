@@ -104,7 +104,7 @@ export const TASK_FRAGMENT = new Fragment('task', {
   latitude: z.number(),
   longitude: z.number(),
   quantity: z.number(),
-  taskStatus: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
+  status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
   address: z.string(),
   isCompleted: z.boolean(),
 });

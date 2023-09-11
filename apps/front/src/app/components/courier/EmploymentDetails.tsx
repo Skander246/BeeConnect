@@ -81,7 +81,18 @@ const EmploymentInformation = () => {
       refetch();
     }
     refetch();
-  }, [selectedEmployment, refetch]);
+    if (employments && employments.pendingEmployments.data.length > 0) {
+      employments.pendingEmployments.data.forEach((employment) => {
+        const today = new Date();
+        const startDate = new Date(employment.startDate || 0);
+        console.log(employment, 'hela');
+
+        if (today > startDate) {
+          handleRefuseStatus(employment);
+        }
+      });
+    }
+  }, [selectedEmployment, employments, refetch]);
 
   const [callRefuseStatus] = useRefuseStatus({
     onCompleted: () => {

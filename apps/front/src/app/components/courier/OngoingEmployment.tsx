@@ -1,5 +1,6 @@
 import { useContext, useState, useEffect } from 'react';
 
+import Select from '@components/inputs/Select';
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
 import { mutation, query } from '@libs/graphql';
 import {
@@ -11,6 +12,7 @@ import ApartmentIcon from '@mui/icons-material/Apartment';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import BookOnlineIcon from '@mui/icons-material/BookOnline';
 import DeclineIcon from '@mui/icons-material/Cancel';
+import CountertopsIcon from '@mui/icons-material/Countertops';
 import DateRangeIcon from '@mui/icons-material/DateRange';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import InventoryIcon from '@mui/icons-material/Inventory';
@@ -26,6 +28,8 @@ const useEmployments = query(ON_GOING_EMPLOYMENTS_QUERY, [
   'endDate',
   'tasks.address',
   'tasks.id',
+  'tasks.quantity',
+  'tasks.status',
   'startDate',
   'approved',
   'company.id',
@@ -52,7 +56,13 @@ interface Employment {
 const OngoingEmployment = () => {
   const { data: employments, refetch } = useEmployments();
   const opensnack = useContext(SnackBarContext);
-
+  const [open, setOpen] = useState(false);
+  const optionsStatus = [
+    { title: 'PENDING', value: 'PENDING' },
+    { title: 'REFUSED', value: 'REFUSED' },
+    { title: 'ONGOING', value: 'ONGOING' },
+    { title: 'COMPLETED', value: 'COMPLETED' },
+  ];
   useEffect(() => {
     // After the status update, trigger a refetch to update the pending employments data
 
@@ -66,7 +76,19 @@ const OngoingEmployment = () => {
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
   };
+  const handleOpen = () => {
+    setOpen(true);
+  };
+  const taskStatusLabels = {
+    PENDING: 'En attente',
+    REFUSED: 'Refusé',
+    COMPLETED: 'Terminée',
+    ONGOING: 'En cours',
+  };
 
+  const handleClose = () => {
+    setOpen(false);
+  };
   return (
     <div
       css={{
@@ -200,15 +222,173 @@ const OngoingEmployment = () => {
             {employ.tasks ? (
               <div>
                 <p>Cliquez sur l'icône pour consulter les tâches affectées.</p>
-                <IconButton color="primary" aria-label="View Tasks">
-                  <ArrowForwardIcon />
-                </IconButton>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  endIcon={<ArrowForwardIcon />}
+                  onClick={handleOpen}
+                >
+                  Consulter les tâches
+                </Button>
               </div>
             ) : (
               <span>Aucune tâche affectée à cet emploi.</span>
             )}
           </div>
         ))}
+        <Modal
+          open={open}
+          onClose={handleClose}
+          css={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <div
+            css={{
+              backgroundColor: '#151927',
+              borderRadius: '10px',
+              width: '80%',
+              height: '400px',
+              padding: '20px',
+              display: 'flex',
+              flexDirection: 'column',
+              color: 'white',
+              gap: '20px',
+            }}
+          >
+            <div
+              css={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
+              <Select
+                size="small"
+                name="status"
+                options={
+                  optionsStatus.map((s) => ({
+                    title: s.title,
+                    value: s.value,
+                  })) || []
+                }
+                value={['PENDING']}
+                variant="filled"
+                css={{ width: '60%', backgroundColor: 'white' }}
+              />
+              <Button
+                variant="outlined"
+                startIcon={<LocationOnIcon fontSize="small" />}
+                onClick={handleOpen}
+                css={{
+                  boder: '1px solid #D9DCE7',
+                  color: 'white',
+                  background: '#383B47',
+                  borderRadius: '10px',
+                }}
+              >
+                Utiliser map
+              </Button>
+            </div>
+            {employments?.onGoingEmployments.data.map((employ) => (
+              <div>
+                {employ.tasks.map((task) => {
+                  console.log('Task Status:', task); // Add this line to log taskStatus
+
+                  return (
+                    <div
+                      css={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        marginTop: '10px',
+                        height: '100px',
+                        alignItems: 'center',
+                        borderBottom: '0.7px solid #D9D9D966',
+                      }}
+                    >
+                      <div>
+                        <img
+                          src="../../../../assets/iconOperation.png"
+                          alt="iconOp"
+                        />{' '}
+                        Tâche-ID
+                        <p css={{ fontSize: '13px', color: '#878A99' }}>
+                          {task.id}
+                        </p>
+                      </div>
+                      <div>
+                        <span>
+                          <ApartmentIcon fontSize="small" /> Entreprise
+                        </span>
+                        <p css={{ fontSize: '13px', color: '#878A99' }}>
+                          {employ.company.commercialName}
+                        </p>
+                      </div>
+                      <div>
+                        <span>
+                          <LocationOnIcon fontSize="small" /> Adresse
+                        </span>
+                        <p css={{ fontSize: '13px', color: '#878A99' }}>
+                          {task.address}
+                        </p>
+                      </div>
+                      <div>
+                        {' '}
+                        <span>
+                          <CountertopsIcon fontSize="small" /> Quantité
+                        </span>
+                        <p css={{ fontSize: '13px', color: '#878A99' }}>
+                          {task.quantity}
+                        </p>
+                      </div>
+                      <div>
+                        <span>
+                          <img
+                            src="../../../../assets/doubleBox.png"
+                            alt="iconBox"
+                            width={20}
+                            height={20}
+                          />{' '}
+                          État de tâche
+                        </span>
+                        <p
+                          css={{
+                            paddingRight: '30px',
+                            paddingLeft: '30px',
+                            background: '#FB6D10',
+                            borderRadius: '10px',
+                            fontSize: '14px',
+                          }}
+                        >
+                          {taskStatusLabels[task.status]}
+                        </p>
+                      </div>
+                      <div>
+                        {' '}
+                        <Button
+                          variant="outlined"
+                          startIcon={<LocationOnIcon fontSize="small" />}
+                          onClick={handleOpen}
+                          css={{
+                            boder: '1px solid #D9DCE7',
+                            color: 'white',
+                            background: '#383B47',
+                            borderRadius: '10px',
+                          }}
+                        >
+                          Utiliser map
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </Modal>
       </div>
     </div>
   );

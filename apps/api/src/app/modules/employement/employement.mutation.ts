@@ -91,9 +91,7 @@ export default {
         },
       });
       if (ongoingEmployment) {
-        throw new UserInputError(
-          'The courier already has an ongoing employment',
-        );
+        throw new UserInputError('Vous avez déjà un emploi en cours');
       }
 
       const updatedEmployment = await prisma.employment.update({

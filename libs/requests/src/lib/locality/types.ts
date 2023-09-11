@@ -74,7 +74,7 @@ export const LOCALITY_FRAGMENT = new Fragment('Locality', {
                         latitude: z.number(),
                         longitude: z.number(),
                         quantity: z.number(),
-                        taskStatus: z.enum([
+                        status: z.enum([
                           'PENDING',
                           'ONGOING',
                           'COMPLETED',
@@ -129,7 +129,7 @@ export const LOCALITY_FRAGMENT = new Fragment('Locality', {
                   latitude: z.number(),
                   longitude: z.number(),
                   quantity: z.number(),
-                  taskStatus: z.enum([
+                  status: z.enum([
                     'PENDING',
                     'ONGOING',
                     'COMPLETED',
