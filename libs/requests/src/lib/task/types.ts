@@ -99,7 +99,7 @@ export const TASK_FRAGMENT = new Fragment('task', {
       commercialName: z.string(),
     },
   },
-  taskDate: z.string(),
+  taskDate: z.number(),
   description: z.string(),
   latitude: z.number(),
   longitude: z.number(),

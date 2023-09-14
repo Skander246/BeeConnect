@@ -2,6 +2,11 @@ import { useState } from 'react';
 
 import EmploymentInformation from '@components/courier/EmploymentDetails';
 import OngoingEmployment from '@components/courier/OngoingEmployment';
+import { query } from '@libs/graphql';
+import {
+  ON_GOING_EMPLOYMENTS_QUERY,
+  PENDING_EMPLOYMENTS_QUERY,
+} from '@libs/requests/lib/employement/documents';
 import CancelScheduleSendIcon from '@mui/icons-material/CancelScheduleSend';
 import CycloneIcon from '@mui/icons-material/Cyclone';
 import DownloadingIcon from '@mui/icons-material/Downloading';
@@ -18,6 +23,9 @@ interface TabPanelProps {
   index: number;
   value: number;
 }
+
+const useEmploymentsOngoing = query(ON_GOING_EMPLOYMENTS_QUERY, ['id']);
+const useEmploymentsPending = query(PENDING_EMPLOYMENTS_QUERY, ['id']);
 
 function CustomTabPanel(props: TabPanelProps) {
   const { children, value, index, ...other } = props;
@@ -46,6 +54,8 @@ function a11yProps(index: number) {
 }
 const Employement = () => {
   const [value, setValue] = useState(0);
+  const { data: employments, refetch } = useEmploymentsOngoing();
+  const { data: employmentsPending } = useEmploymentsPending();
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
@@ -126,13 +136,26 @@ const Employement = () => {
                   textTransform: 'none',
                   fontSize: '16px',
                 }}
-                label="Emplois en attente"
-                {...a11yProps(0)}
-                icon={
-                  <Badge badgeContent={4} color="secondary">
+                label={
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Badge
+                      badgeContent={
+                        employmentsPending?.pendingEmployments.data.length
+                      }
+                      color="secondary"
+                      sx={{ marginBottom: '14px', marginRight: '4px' }}
+                    ></Badge>
                     <PendingIcon css={{ color: '#efcc00' }} fontSize="small" />
-                  </Badge>
+                    <span> Emplois en attente</span>
+                  </div>
                 }
+                {...a11yProps(0)}
               />
               <Tab
                 css={{
@@ -143,17 +166,25 @@ const Employement = () => {
                   textTransform: 'none',
                   fontSize: '16px',
                 }}
-                label="Emplois en cours"
-                {...a11yProps(1)}
-                icon={
-                  <DownloadingIcon
-                    css={{
-                      marginTop: '5px',
-                      marginRight: '5px',
+                label={
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
-                    fontSize="small"
-                  />
+                  >
+                    <DownloadingIcon
+                      css={{
+                        marginTop: '5px',
+                        marginRight: '5px',
+                      }}
+                      fontSize="small"
+                    />{' '}
+                    <span> Emplois en cours</span>
+                  </div>
                 }
+                {...a11yProps(1)}
               />
               <Tab
                 css={{
@@ -182,7 +213,11 @@ const Employement = () => {
             <EmploymentInformation />
           </CustomTabPanel>
           <CustomTabPanel value={value} index={1}>
-            <OngoingEmployment />
+            {employments?.onGoingEmployments.data.length === 0 ? (
+              <div>Aucun emploi en cours pour l'instant.</div>
+            ) : (
+              <OngoingEmployment />
+            )}
           </CustomTabPanel>
           <CustomTabPanel value={value} index={2}>
             dsds{' '}

@@ -86,7 +86,7 @@ export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
           {
             id: z.string(),
             employmentId: z.string(),
-            taskDate: z.string(),
+            taskDate: z.number(),
             description: z.string(),
             latitude: z.number(),
             longitude: z.number(),
@@ -148,7 +148,7 @@ export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
                 {
                   id: z.string(),
                   employmentId: z.string(),
-                  taskDate: z.string(),
+                  taskDate: z.number(),
                   description: z.string(),
                   latitude: z.number(),
                   longitude: z.number(),
@@ -204,7 +204,7 @@ export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
           {
             id: z.string(),
             employmentId: z.string(),
-            taskDate: z.string(),
+            taskDate: z.number(),
             description: z.string(),
             latitude: z.number(),
             longitude: z.number(),

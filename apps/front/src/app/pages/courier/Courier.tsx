@@ -8,6 +8,7 @@ import { ROLE } from '@libs/auth';
 import CourierDashboard from './Dashboard/Dashboard';
 import Employement from './Employement';
 import CourierProfile from './Profile/Profile';
+import TaskPage from './Task/Task';
 import VehicleDetails from './Vehicle/Vehicle';
 
 const Courier = () => {
@@ -20,6 +21,7 @@ const Courier = () => {
             <Route path="/profile" element={<CourierProfile />} />
             <Route path="/vehicleDetails" element={<VehicleDetails />} />
             <Route path="/emplois" element={<Employement />} />
+            <Route path="/tasks" element={<TaskPage />} />
           </Routes>
         </Page>
       </SnackBarProvider>

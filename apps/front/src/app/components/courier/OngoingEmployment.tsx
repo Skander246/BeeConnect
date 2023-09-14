@@ -30,6 +30,7 @@ const useEmployments = query(ON_GOING_EMPLOYMENTS_QUERY, [
   'tasks.id',
   'tasks.quantity',
   'tasks.status',
+  'tasks.taskDate',
   'startDate',
   'approved',
   'company.id',
@@ -188,7 +189,7 @@ const OngoingEmployment = () => {
           >
             {' '}
             <DateRangeIcon fontSize="small" />
-            Dates de l'emploi
+            Date de l'emploi
           </span>
           {employments?.onGoingEmployments.data.map((employ) => (
             <span css={{ color: '#878A99' }}>
@@ -249,6 +250,7 @@ const OngoingEmployment = () => {
             css={{
               backgroundColor: '#151927',
               borderRadius: '10px',
+              border: '1px solid blue',
               width: '80%',
               height: '400px',
               padding: '20px',
@@ -307,6 +309,7 @@ const OngoingEmployment = () => {
                         height: '100px',
                         alignItems: 'center',
                         borderBottom: '0.7px solid #D9D9D966',
+                        overflow: 'auto',
                       }}
                     >
                       <div>
@@ -344,6 +347,24 @@ const OngoingEmployment = () => {
                           {task.quantity}
                         </p>
                       </div>
+                      <div>
+                        <span>
+                          <img
+                            src="../../../../assets/doubleBox.png"
+                            alt="iconBox"
+                            width={20}
+                            height={20}
+                          />{' '}
+                          Date de livraison
+                        </span>
+                        <p
+                          css={{
+                            fontSize: '14px',
+                          }}
+                        >
+                          {formatDate(task.taskDate)}
+                        </p>
+                      </div>{' '}
                       <div>
                         <span>
                           <img

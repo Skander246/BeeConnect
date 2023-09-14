@@ -16,6 +16,7 @@ export default {
       latitude: z.number(),
       longitude: z.number(),
       taskDate: z.string().optional(),
+      status: z.enum(['PENDING', 'ONGOING', 'REFUSED', 'COMPLETED']).optional(),
       description: z.string().optional(),
       quantity: z.number().int(),
       employmentId: objectIdArg,

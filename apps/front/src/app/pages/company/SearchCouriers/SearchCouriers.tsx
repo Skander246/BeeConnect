@@ -34,6 +34,8 @@ const useGovernorates = query(GOVERNORATES_QUERY, [
   'couriers.phoneNumber',
   'couriers.workingDays',
   'couriers.totalRating',
+  'couriers.employments.companyId',
+  'couriers.employments.status',
 ]);
 const useCouriers = query(COURIERS_QUERY, [
   'firstName',
@@ -42,6 +44,8 @@ const useCouriers = query(COURIERS_QUERY, [
   'disponibility',
   'phoneNumber',
   'workingDays',
+  'employments.company.id',
+  'employments.status',
   'totalRating',
 ]);
 const createEmployement = mutation(CREATE_EMPLOYMENT_MUTATION);
@@ -81,6 +85,8 @@ const SearchCouriers = () => {
   const sortedGovernorates = govs?.governorates.data.slice().sort((a, b) => {
     return b.couriers.length - a.couriers.length;
   });
+  console.log(selectedGovernorate?.couriers, 'tt');
+
   const handleGovernorateClick = (governorate: any) => {
     setSelectedGovernorate(governorate);
     setClickedGovernorate(true);
@@ -385,27 +391,34 @@ const SearchCouriers = () => {
                                   width: '21.25%',
                                 }}
                               >
-                                {courier.disponibility ? (
+                                {courier.employments?.some(
+                                  (employment: any) =>
+                                    employment.status === 'ONGOING',
+                                ) ? (
                                   <span
                                     css={{
-                                      background: '#5B56DC1A',
+                                      background: 'orange',
                                       padding: '3px 15px 3px 15px',
                                       borderRadius: '20% / 50%',
                                       border: '1px solid #BED2D6',
                                     }}
                                   >
-                                    Disponible
+                                    En service
                                   </span>
                                 ) : (
                                   <span
                                     css={{
-                                      background: '#FB6D101A',
+                                      background: courier.disponibility
+                                        ? '#5B56DC1A'
+                                        : '#FB6D101A',
                                       padding: '3px 15px 3px 15px',
                                       borderRadius: '20% / 50%',
                                       border: '1px solid #EC6A125C',
                                     }}
                                   >
-                                    Hors service
+                                    {courier.disponibility
+                                      ? 'Disponible'
+                                      : 'Hors service'}
                                   </span>
                                 )}
                               </div>
@@ -516,7 +529,9 @@ const SearchCouriers = () => {
                                   flexDirection: 'column',
                                 }}
                               >
-                                <span>Rating:</span>
+                                <span css={{ fontWeight: 'bold' }}>
+                                  Rating:
+                                </span>
                                 <Rating
                                   name="courier-rating"
                                   value={3.5}
@@ -530,10 +545,17 @@ const SearchCouriers = () => {
                               </div>
                               <div>
                                 <span>Jours de travail:</span>
-                                <p css={{ color: '#878A99' }}>
-                                  {courier.workingDays.join(', ')}
-                                </p>
+                                {courier.workingDays.length > 0 ? (
+                                  <p css={{ color: '#878A99' }}>
+                                    {courier.workingDays.join(', ')}
+                                  </p>
+                                ) : (
+                                  <p css={{ color: '#878A99' }}>
+                                    Aucun jour de travail sélectionné.
+                                  </p>
+                                )}
                               </div>
+
                               <div>
                                 <span>Total missions :</span>
 
@@ -668,27 +690,33 @@ const SearchCouriers = () => {
                               width: '21.25%',
                             }}
                           >
-                            {courier.disponibility ? (
+                            {courier.employments.some(
+                              (employment) => employment.status === 'ONGOING',
+                            ) ? (
                               <span
                                 css={{
-                                  background: '#5B56DC1A',
+                                  background: 'orange',
                                   padding: '3px 15px 3px 15px',
                                   borderRadius: '20% / 50%',
                                   border: '1px solid #BED2D6',
                                 }}
                               >
-                                Disponible
+                                En service
                               </span>
                             ) : (
                               <span
                                 css={{
-                                  background: '#FB6D101A',
+                                  background: courier.disponibility
+                                    ? '#5B56DC1A'
+                                    : '#FB6D101A',
                                   padding: '3px 15px 3px 15px',
                                   borderRadius: '20% / 50%',
                                   border: '1px solid #EC6A125C',
                                 }}
                               >
-                                Hors service
+                                {courier.disponibility
+                                  ? 'Disponible'
+                                  : 'Hors service'}
                               </span>
                             )}
                           </div>
@@ -801,7 +829,7 @@ const SearchCouriers = () => {
                               flexDirection: 'column',
                             }}
                           >
-                            <span>Rating:</span>
+                            <span css={{ fontWeight: 'bold' }}>Rating:</span>
                             <Rating
                               name="courier-rating"
                               value={3.5}
@@ -815,10 +843,17 @@ const SearchCouriers = () => {
                           </div>
                           <div>
                             <span>Jours de travail:</span>
-                            <p css={{ color: '#878A99' }}>
-                              {courier.workingDays.join(', ')}
-                            </p>
+                            {courier.workingDays.length > 0 ? (
+                              <p css={{ color: '#878A99' }}>
+                                {courier.workingDays.join(', ')}
+                              </p>
+                            ) : (
+                              <p css={{ color: '#878A99' }}>
+                                Aucun jour de travail sélectionné.
+                              </p>
+                            )}
                           </div>
+
                           <div>
                             <span>Total missions :</span>
 

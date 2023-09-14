@@ -1,10 +1,10 @@
 import axios from 'axios';
 import { parseISO, formatISO } from 'date-fns'; // Import parseISO from date-fns
 import type { FeatureCollection } from 'geojson';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import ReactMapGL, { Layer, Source } from 'react-map-gl';
-import type { CircleLayer } from 'react-map-gl';
+import ReactMapGL, { Layer, Source, MapRef } from 'react-map-gl';
+import type { SymbolLayer } from 'react-map-gl';
 import { useNavigate } from 'react-router-dom';
 
 import makeCrud from '@components/ui/Crud/Crud';
@@ -65,6 +65,8 @@ const MapboxMap = () => {
     placeName: '',
   });
   const { openSnackbar } = useSnackBar();
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const _mapRef = useRef<MapRef>(null);
 
   const geojson: FeatureCollection = {
     type: 'FeatureCollection',
@@ -80,12 +82,15 @@ const MapboxMap = () => {
     ],
   };
 
-  const layerStyle: CircleLayer = {
+  const layerStyle: SymbolLayer = {
     id: 'point',
-    type: 'circle',
+    type: 'symbol',
+    layout: {
+      'icon-image': 'map-pin',
+      'icon-size': 0.5,
+    },
     paint: {
-      'circle-radius': 5,
-      'circle-color': '#007cbf',
+      'icon-color': 'red',
     },
   };
 
@@ -119,6 +124,10 @@ const MapboxMap = () => {
       place = placeName;
       finalLat = lat;
       finalLng = lng;
+      openSnackbar({
+        message: `Direction sélectionnée : ${placeName}`,
+        severity: 'info',
+      });
     } catch (error) {
       console.error('Error fetching place name:', error);
     }
@@ -160,16 +169,39 @@ const MapboxMap = () => {
       clearTimeout(animationTimeout);
     };
   }, []);
+
+  console.log('here');
+
   return (
     <div
       css={{
         width: '1100px',
         height: '800px',
         position: 'relative',
+        borderRadius: '20px',
       }}
     >
       <ReactMapGL
-        style={{ width: '1100px', height: '800px' }}
+        ref={(_mapRef) => {
+          if (!imageLoaded) {
+            const map = _mapRef?.getMap();
+            console.log('image', map);
+            if (map && !map.hasImage('map-pin')) {
+              map.loadImage(
+                'https://img.icons8.com/color/48/000000/marker.png',
+                (error, image) => {
+                  if (error) throw error;
+                  console.log('image: ', image);
+                  if (image) {
+                    setImageLoaded(true);
+                    map.addImage('map-pin', image);
+                  }
+                },
+              );
+            }
+          }
+        }}
+        style={{ width: '1100px', height: '800px', borderRadius: '20px' }}
         mapboxAccessToken={MAPBOX_TOKEN}
         mapStyle="mapbox://styles/skander26/cllyiqqzz00lx01qyfttl82wl"
         attributionControl={false}
@@ -621,6 +653,7 @@ const Employment = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
+          borderRadius: '20px',
         }}
       >
         <div
@@ -629,6 +662,7 @@ const Employment = () => {
             justifyContent: 'center',
             flexDirection: 'column',
             alignItems: 'center',
+            borderRadius: '20px',
           }}
         >
           {' '}

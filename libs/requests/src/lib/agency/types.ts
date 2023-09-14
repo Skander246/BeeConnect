@@ -74,7 +74,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
                         {
                           id: z.string(),
                           employmentId: z.string(),
-                          taskDate: z.string(),
+                          taskDate: z.number(),
                           description: z.string(),
                           latitude: z.number(),
                           longitude: z.number(),
@@ -129,7 +129,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
                   {
                     id: z.string(),
                     employmentId: z.string(),
-                    taskDate: z.string(),
+                    taskDate: z.number(),
                     description: z.string(),
                     latitude: z.number(),
                     longitude: z.number(),
@@ -256,7 +256,7 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
           {
             id: z.string(),
             employmentId: z.string(),
-            taskDate: z.string(),
+            taskDate: z.number(),
             description: z.string(),
             latitude: z.number(),
             longitude: z.number(),

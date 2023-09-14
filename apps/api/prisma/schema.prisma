@@ -27,15 +27,16 @@ model Company {
   commercialName String? @db.VarChar(255)
   adresse        String? @db.VarChar(255)
 
-  user        User         @relation(fields: [userId], references: [id])
-  phoneNumber String       @db.VarChar
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @default(now())
-  employments Employment[]
-  Agency      Agency[]
-  ratings     Rating[]
-  Misson      Misson[]
-  Report      Report[]
+  user          User           @relation(fields: [userId], references: [id])
+  phoneNumber   String         @db.VarChar
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @default(now())
+  employments   Employment[]
+  Agency        Agency[]
+  ratings       Rating[]
+  Misson        Misson[]
+  Report        Report[]
+  notifications Notification[]
 }
 
 model Report {
@@ -76,12 +77,13 @@ model Courier {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now())
 
-  vehicles     Vehicle[]
-  employments  Employment[]
-  governorates GovernorateCourier[]
-  ratings      Rating[]
-  Misson       Misson[]
-  Report       Report[]
+  vehicles      Vehicle[]
+  employments   Employment[]
+  governorates  GovernorateCourier[]
+  ratings       Rating[]
+  Misson        Misson[]
+  Report        Report[]
+  notifications Notification[]
 }
 
 model Rating {
@@ -185,6 +187,18 @@ model Task {
   employment   Employment  @relation(fields: [employmentId], references: [id])
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  courierId Int
+  courier   Courier  @relation(fields: [courierId], references: [id])
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id])
+  content   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt()
 }
 
 model Misson {

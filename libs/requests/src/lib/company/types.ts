@@ -83,7 +83,7 @@ export const COMPANY_FRAGMENT = new Fragment('company', {
         {
           id: z.string(),
           employmentId: z.string(),
-          taskDate: z.string(),
+          taskDate: z.number(),
           description: z.string(),
           latitude: z.number(),
           longitude: z.number(),

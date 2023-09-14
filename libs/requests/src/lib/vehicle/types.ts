@@ -69,7 +69,7 @@ export const VEHICLE_FRAGMENT = new Fragment('vehicle', {
                 {
                   id: z.string(),
                   employmentId: z.string(),
-                  taskDate: z.string(),
+                  taskDate: z.number(),
                   description: z.string(),
                   latitude: z.number(),
                   longitude: z.number(),
@@ -125,7 +125,7 @@ export const VEHICLE_FRAGMENT = new Fragment('vehicle', {
           {
             id: z.string(),
             employmentId: z.string(),
-            taskDate: z.string(),
+            taskDate: z.number(),
             description: z.string(),
             latitude: z.number(),
             longitude: z.number(),

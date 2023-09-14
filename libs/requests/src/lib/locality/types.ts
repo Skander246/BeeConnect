@@ -69,7 +69,7 @@ export const LOCALITY_FRAGMENT = new Fragment('Locality', {
                       {
                         id: z.string(),
                         employmentId: z.string(),
-                        taskDate: z.string(),
+                        taskDate: z.number(),
                         description: z.string(),
                         latitude: z.number(),
                         longitude: z.number(),
@@ -124,7 +124,7 @@ export const LOCALITY_FRAGMENT = new Fragment('Locality', {
                 {
                   id: z.string(),
                   employmentId: z.string(),
-                  taskDate: z.string(),
+                  taskDate: z.number(),
                   description: z.string(),
                   latitude: z.number(),
                   longitude: z.number(),

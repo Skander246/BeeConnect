@@ -2,7 +2,6 @@ import { useContext, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import zod from 'zod';
 
-import Select from '@components/inputs/Select';
 import Submit from '@components/inputs/Submit';
 import TextField from '@components/inputs/TextField';
 import makeCrud, { CrudFormProps } from '@components/ui/Crud/Crud';

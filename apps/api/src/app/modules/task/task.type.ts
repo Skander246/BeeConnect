@@ -18,7 +18,7 @@ export const TaskType: GraphQLObjectType<Task> = new GraphQLObjectType({
     id: { type: GraphQLID },
     employmentId: { type: GraphQLID },
     employment: { type: EmployementType },
-    taskDate: { type: GraphQLString },
+    taskDate: { type: GraphQLFloat },
     description: { type: GraphQLString },
     latitude: { type: GraphQLFloat },
     longitude: { type: GraphQLFloat },

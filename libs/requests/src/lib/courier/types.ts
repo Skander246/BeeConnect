@@ -50,7 +50,7 @@ export const COURIER_FRAGMENT = new Fragment('courier', {
               {
                 id: z.string(),
                 employmentId: z.string(),
-                taskDate: z.string(),
+                taskDate: z.number(),
                 description: z.string(),
                 latitude: z.number(),
                 longitude: z.number(),
@@ -101,7 +101,7 @@ export const COURIER_FRAGMENT = new Fragment('courier', {
         {
           id: z.string(),
           employmentId: z.string(),
-          taskDate: z.string(),
+          taskDate: z.number(),
           description: z.string(),
           latitude: z.number(),
           longitude: z.number(),

@@ -17,6 +17,7 @@ import { VehicleType } from '@modules/vehicle/vehicle.type';
 import { RatingType } from '@modules/rating/rating.type';
 import { ReportType } from '@modules/report/report.type';
 import { ReportCategoryType } from '@modules/reportCategory/reportCategory.type';
+import { NotificationType } from '@modules/notification/notification.type';
 
 const typeMap = {
   user: [UserType],
@@ -26,6 +27,7 @@ const typeMap = {
   task: [TaskType],
   governorate: [GovernorateType],
   model: [ModelType],
+  notification: [NotificationType],
   brand: [BrandType],
   city: [CityType],
   report: [ReportType],
