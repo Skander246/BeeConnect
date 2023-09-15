@@ -57,3 +57,12 @@ export const UPDATE_TASK_MUTATION = new Document({
     employmentId: { type: z.string().optional(), name: 'ID' },
   },
 });
+
+export const CHANGE_TASK_STATUS_MUTATION = new Document({
+  operationName: 'changeTaskStatus',
+  schema: TASK_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    id: { type: z.string(), name: 'ID' },
+  },
+});

@@ -5,6 +5,7 @@ import SnackBarProvider from '@components/ui/Crud/SnackbarProvider';
 import { Protected } from '@components/ui/Protected';
 import { ROLE } from '@libs/auth';
 
+import CompanyPage from './Company/company';
 import AdminDashboard from './Dashboard/Dashboard';
 
 const Admin = () => {
@@ -14,6 +15,7 @@ const Admin = () => {
         <Page>
           <Routes>
             <Route path="/dashboard/*" element={<AdminDashboard />} />
+            <Route path="/users" element={<CompanyPage />} />
           </Routes>
         </Page>
       </SnackBarProvider>

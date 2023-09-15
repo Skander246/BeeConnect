@@ -2,21 +2,22 @@ import { useContext, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import zod from 'zod';
 
+import TableAction from '@components/data-display/TableAction';
 import Select from '@components/inputs/Select';
 import Submit from '@components/inputs/Submit';
 import TextField from '@components/inputs/TextField';
 import makeCrud, { CrudFormProps } from '@components/ui/Crud/Crud';
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { query } from '@libs/graphql';
+import { query, mutation } from '@libs/graphql';
 import {
-  UPDATE_TASK_MUTATION,
-  CREATE_TASK_MUTATION,
+  CHANGE_TASK_STATUS_MUTATION,
   TASKS_QUERY,
   TASK_QUERY,
 } from '@libs/requests/task/documents';
-
+import PlayCircleFilledWhiteIcon from '@mui/icons-material/PlayCircleFilledWhite';
 const useTasks = query(TASKS_QUERY, ['address', 'id']);
+const useUpdateTask = mutation(CHANGE_TASK_STATUS_MUTATION);
+
 const updatePaths = [
   'id',
   'address',
@@ -55,6 +56,7 @@ const Crud = makeCrud({
     'address',
     'description',
     'taskDate',
+    'status',
     'quantity',
     'employment.company.commercialName',
   ],
@@ -62,5 +64,46 @@ const Crud = makeCrud({
 });
 
 export default function TaskPage() {
-  return <Crud formVariant="page" />;
+  const opensnack = useContext(SnackBarContext);
+
+  const [callUpdateTask] = useUpdateTask({
+    onCompleted: () => {
+      opensnack({
+        severity: 'success',
+        message: `Vous avez commencer cetter livraison`,
+      });
+    },
+    onError: (error) => {
+      opensnack({
+        severity: 'error',
+        message: 'Erreur lors de la modification du courier',
+      });
+      console.error('Error updating courier', error);
+    },
+  });
+  const handleUpdateTask = (data: any) => {
+    callUpdateTask({
+      variables: {
+        id: data.id,
+      },
+    });
+  };
+  return (
+    <Crud
+      formVariant="page"
+      renderTableActions={(item) => (
+        <div>
+          {item.status === 'PENDING' && (
+            <TableAction
+              title="Commencer la livraison"
+              icon={<PlayCircleFilledWhiteIcon color="primary" />}
+              onClick={() => handleUpdateTask(item)}
+            />
+          )}
+          {item.status === 'ONGOING' && <TableAction variant="view" />}
+          {item.status === 'ONGOING' && <TableAction variant="closed" />}
+        </div>
+      )}
+    />
+  );
 }

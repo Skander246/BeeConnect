@@ -6,6 +6,7 @@ import { objectIdArg } from '@utils/reg';
 
 import { TaskType } from './task.type';
 import { UserInputError } from '@utils/errors';
+import prisma from '@libs/db/prisma';
 
 export default {
   createTask: new GraphQLCreateRequest({
@@ -36,5 +37,30 @@ export default {
       employmentId: objectIdArg.optional(),
     },
     authorizationRoles: [ROLE.COMPANY],
+  }),
+  changeTaskStatus: new GraphQLUpdateRequest({
+    model: 'task',
+    type: TaskType,
+    args: {
+      id: objectIdArg,
+    },
+    pre: async ({ id }, req) => {
+      const task = await prisma.task.findUnique({
+        where: { id: Number(id) },
+        include: { employment: true },
+      });
+
+      if (!task) {
+        throw new Error('Employment not found');
+      }
+
+      const updateTask = await prisma.task.update({
+        where: { id: Number(id) },
+        data: { status: 'ONGOING' },
+      });
+
+      return updateTask;
+    },
+    authorizationRoles: [ROLE.COMPANY, ROLE.COURIER, ROLE.ADMIN],
   }),
 };
