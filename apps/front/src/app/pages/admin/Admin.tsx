@@ -5,7 +5,7 @@ import SnackBarProvider from '@components/ui/Crud/SnackbarProvider';
 import { Protected } from '@components/ui/Protected';
 import { ROLE } from '@libs/auth';
 
-import CompanyPage from './Company/company';
+import CompanyPage from './Company/Company';
 import AdminDashboard from './Dashboard/Dashboard';
 
 const Admin = () => {

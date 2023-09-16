@@ -34,7 +34,7 @@ function getVarianInfo(variant: TableActionVariant) {
     }
     case 'view': {
       return {
-        title: 'Voir',
+        title: 'Voir map',
         icon: <Visibility fontSize="medium" sx={{ color: '#151927' }} />,
       };
     }
@@ -61,7 +61,7 @@ function TableAction({ onClick, ...props }: TableActionProp) {
     <Tooltip title={title}>
       <IconButton
         sx={{
-          padding: 0,
+          padding: 0.3,
         }}
         onClick={onClick}
       >
