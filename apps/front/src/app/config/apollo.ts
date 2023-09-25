@@ -1,25 +1,29 @@
 /* eslint-disable no-console */
+import { createUploadLink } from 'apollo-upload-client';
+
 import {
   ApolloClient,
   InMemoryCache,
   ApolloLink,
   Observable,
   Operation,
-  createHttpLink,
 } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
 
 import { Token } from './auth';
 import { Language } from './i18n';
+
 interface UserConfig {
   language: Language;
 }
+
 let token: Token = {
   accessToken: '',
   expiresIn: '',
   refreshToken: '',
   tokenType: '',
 };
+
 let userConfig: UserConfig = {
   language: Language.FR,
 };
@@ -35,6 +39,7 @@ export function getToken() {
 export function setUserConfig(NewConfig: UserConfig) {
   userConfig = NewConfig;
 }
+
 const request = async (operation: Operation) => {
   operation.setContext({
     headers: {
@@ -78,7 +83,7 @@ export default new ApolloClient({
       }
       if (networkError) console.log(`[Network error]: ${networkError}`);
     }),
-    createHttpLink({
+    createUploadLink({
       uri: process.env['NX_API_URL'] as string,
     }),
   ]),

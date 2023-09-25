@@ -258,7 +258,7 @@ const EmploymentInformation = () => {
           </>
         ))
       ) : (
-        <p>No pending employments available.</p>
+        <p>Aucun emploi en attente disponible.</p>
       )}
       {/* Modal */}
       <Modal

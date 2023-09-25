@@ -4,10 +4,13 @@ import {
   GraphQLObjectType,
   GraphQLOutputType,
 } from 'graphql';
-import zod, { ZodRawShape, infer as ZodInfer, ZodObject } from 'zod';
+import { upperFirst } from 'lodash';
+import { ZodRawShape, infer as ZodInfer, ZodObject, z } from 'zod';
+import { Prisma } from '@prisma/client';
 
 import prisma from '@libs/db/prisma';
 import { FindQuery, PrismaModels, Document, PrismaModel } from '@libs/db/types';
+import { TuplifyUnion } from '@libs/graphql';
 
 import { ApiPostFunction, GraphQLRequest, Options } from './GraphQLRequest';
 
@@ -18,40 +21,96 @@ type ListReturnType<T extends PrismaModels> = {
   limit: number;
 };
 
+type IsStringInput<T extends any[]> = T extends [infer R, ...infer P]
+  ? R extends Prisma.StringFilter<any>
+    ? true
+    : IsStringInput<P>
+  : never;
+
+type SearchKeys<T extends PrismaModels> = NonNullable<
+  {
+    [K in keyof FindQuery<T>]: [
+      IsStringInput<TuplifyUnion<FindQuery<T>[K]>>,
+    ] extends [never]
+      ? never
+      : K;
+  }[keyof FindQuery<T>]
+>;
+
 const listArgs = {
-  offset: zod.number().int().optional(),
-  limit: zod.number().int().optional(),
-  sort: zod.string().optional(),
-  order: zod.enum(['asc', 'desc']).optional(),
+  offset: z.number().int().optional(),
+  limit: z.number().int().optional(),
+  sort: z.string().optional(),
+  order: z.enum(['asc', 'desc']).optional(),
+  search: z.string().optional(),
 };
 
 export class GraphQLListRequest<
   T extends PrismaModels,
+  A extends ZodRawShape,
   C extends ZodInfer<ZodObject<typeof listArgs>> & FindQuery<T>,
-  A extends ZodRawShape = typeof listArgs,
-> extends GraphQLRequest<ListReturnType<T>, typeof listArgs & A, C> {
+> extends GraphQLRequest<ListReturnType<T>, typeof listArgs & A, never, C> {
   model: T;
 
   constructor(
-    config: { model: T; type: GraphQLOutputType; args?: A } & Options<
-      typeof listArgs & A,
-      C
-    >,
+    config: {
+      model: T;
+      type: GraphQLOutputType;
+      args?: A;
+      searchKeys?: SearchKeys<T>[];
+    } & Options<typeof listArgs & A, never, C>,
     post?: ApiPostFunction<ListReturnType<T>, C>,
   ) {
-    const { model, type: unitType, args = {}, ...options } = config;
+    const {
+      model,
+      type: unitType,
+      args = {},
+      searchKeys: searchKeysArgs,
+      ...options
+    } = config;
+
+    const searchKeys =
+      searchKeysArgs ||
+      Prisma.dmmf.datamodel.models
+        .find((m) => m.name === upperFirst(model))
+        ?.fields.some((k) => k.name === 'name' && k.type === 'String')
+        ? ['name']
+        : [];
 
     async function resolve(args: C) {
-      const { offset = 0, limit = -1, sort: sortArgs, order, ...rest } = args;
+      const {
+        offset = 0,
+        limit = -1,
+        sort: sortArgs,
+        order,
+        search,
+        ...rest
+      } = args;
 
       const sort = sortArgs
         ? { [sortArgs]: order || 'desc' }
         : { updatedAt: 'desc' };
 
+      let OR: any[] = rest.OR || [];
+
+      if (search && searchKeys.length) {
+        OR = [
+          ...OR,
+          ...searchKeys.map((key) => {
+            return { [key]: { contains: search, mode: 'insensitive' } };
+          }),
+        ];
+      }
+
+      const where = {
+        ...rest,
+        OR: OR.length ? OR : undefined,
+      };
+
       const query = {
-        where: rest,
+        where,
         skip: offset,
-        orderBy: sort,
+        orderBy: sort /* { id: 'asc' } */,
       } as NonNullable<Parameters<PrismaModel<PrismaModels>['findMany']>['0']>;
 
       if (limit > 0) {
@@ -60,7 +119,7 @@ export class GraphQLListRequest<
 
       const [data, count] = await prisma.$transaction([
         (prisma[model] as any).findMany(query),
-        (prisma[model] as any).count({ where: rest }),
+        (prisma[model] as any).count({ where }),
       ]);
 
       return {
@@ -85,10 +144,15 @@ export class GraphQLListRequest<
       GraphQLListRequest.TYPES[`${unitType}List`] = type;
     }
 
+    const searchArgs = { ...listArgs };
+    if (!searchKeys.length) {
+      delete (searchArgs as any).search;
+    }
+
     super(
       {
         model,
-        args: { ...listArgs, ...args } as any,
+        args: { ...searchArgs, ...args } as any,
         type,
         ...options,
         resolve,

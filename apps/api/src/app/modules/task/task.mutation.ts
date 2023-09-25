@@ -63,4 +63,29 @@ export default {
     },
     authorizationRoles: [ROLE.COMPANY, ROLE.COURIER, ROLE.ADMIN],
   }),
+  CompleteTask: new GraphQLUpdateRequest({
+    model: 'task',
+    type: TaskType,
+    args: {
+      id: objectIdArg,
+    },
+    pre: async ({ id }, req) => {
+      const task = await prisma.task.findUnique({
+        where: { id: Number(id) },
+        include: { employment: true },
+      });
+
+      if (!task) {
+        throw new Error('task not found');
+      }
+
+      const updateTask = await prisma.task.update({
+        where: { id: Number(id) },
+        data: { status: 'COMPLETED' },
+      });
+
+      return updateTask;
+    },
+    authorizationRoles: [ROLE.COMPANY, ROLE.COURIER, ROLE.ADMIN],
+  }),
 };

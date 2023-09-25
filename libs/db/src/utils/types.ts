@@ -1,8 +1,11 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 
-export type PrismaModels = {
-  [K in keyof PrismaClient]-?: K extends `$${string}` ? never : K;
-}[keyof PrismaClient];
+export type PrismaModels = Exclude<
+  {
+    [K in keyof PrismaClient]-?: K extends `$${string}` ? never : K;
+  }[keyof PrismaClient],
+  symbol
+>;
 
 export type PrismaModel<T extends PrismaModels> = PrismaClient[T];
 

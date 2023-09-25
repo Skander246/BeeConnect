@@ -38,22 +38,7 @@ export default {
           registrationNumber: '1',
         });
       }
-      if (args.image) {
-        const imageData = Buffer.from(args.image, 'base64');
 
-        const timestamp = Date.now();
-        const fileExtension = args.image.split('/')[1].split(';')[0];
-        const imageFilename = `${timestamp}.${fileExtension}`;
-        const imageDir = path.join(__dirname, '../../uploads');
-
-        await fs.mkdir(imageDir, { recursive: true });
-
-        const imagePath = path.join(imageDir, imageFilename);
-
-        await fs.writeFile(imagePath, imageData);
-
-        args.image = imageFilename;
-      }
       return {
         ...args,
         brandId: Number(brandId),
@@ -74,7 +59,7 @@ export default {
       modelId: objectIdArg,
       courierId: objectIdArg,
     },
-    pre: async ({ brandId, modelId, courierId, ...args }) => {
+    pre: async ({ id, brandId, modelId, courierId, ...args }) => {
       const vehicle = await prisma.vehicle.findUnique({
         where: { registrationNumber: args.registrationNumber },
       });

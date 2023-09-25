@@ -24,6 +24,26 @@ export const EMPLOYMENTS_QUERY = new Document({
   },
 });
 
+export const EMPLOYMENTS_FOR_COURIER_QUERY = new Document({
+  operationName: 'employmentsForCourier',
+  schema: {
+    count: z.number(),
+    offset: z.number(),
+    data: [EMPLOYMENT_FRAGMENT],
+    limit: z.number(),
+  },
+  operationType: 'query',
+  variables: {
+    offset: { type: z.number().optional() },
+    limit: { type: z.number().optional() },
+    sort: { type: z.string().optional() },
+    order: { type: z.string().optional() },
+    startDate: { type: z.string().optional() },
+    endDate: { type: z.string().optional() },
+    approved: { type: z.boolean().optional() },
+  },
+});
+
 export const PENDING_EMPLOYMENTS_QUERY = new Document({
   operationName: 'pendingEmployments',
   schema: {

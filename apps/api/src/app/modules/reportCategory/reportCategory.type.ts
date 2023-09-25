@@ -5,11 +5,17 @@ import {
   GraphQLObjectType,
   GraphQLString,
 } from 'graphql';
+import { resolveUrl } from '@utils/url';
+import { serverUrl } from '@config/vars';
 
 export const ReportCategoryType: any = new GraphQLObjectType({
   name: 'reportCategory',
   fields: () => ({
     id: { type: GraphQLID },
-    name: { type: GraphQLString },
+    title: { type: GraphQLString },
+    icon: {
+      type: GraphQLString,
+      resolve: (type) => resolveUrl(serverUrl, 'public/' + type.icon),
+    },
   }),
 });

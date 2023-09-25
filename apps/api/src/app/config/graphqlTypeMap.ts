@@ -18,6 +18,7 @@ import { RatingType } from '@modules/rating/rating.type';
 import { ReportType } from '@modules/report/report.type';
 import { ReportCategoryType } from '@modules/reportCategory/reportCategory.type';
 import { NotificationType } from '@modules/notification/notification.type';
+import { ReportTypeType } from '@modules/reportType/reportType.type';
 
 const typeMap = {
   user: [UserType],
@@ -29,6 +30,7 @@ const typeMap = {
   model: [ModelType],
   notification: [NotificationType],
   brand: [BrandType],
+  reportType: [ReportTypeType],
   city: [CityType],
   report: [ReportType],
   reportCategory: [ReportCategoryType],

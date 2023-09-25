@@ -1,0 +1,2 @@
+-- CreateEnum
+CREATE TYPE "PERMISSION" AS ENUM ('ALL', 'READ', 'WRITE', 'DELETE');

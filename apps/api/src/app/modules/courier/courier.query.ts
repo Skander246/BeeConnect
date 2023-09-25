@@ -50,7 +50,7 @@ export default {
       const courier = await prisma.courier.findUnique({
         where: { id: Number(courierId) },
         include: {
-          employments: true, // Include the associated employments
+          employments: true,
         },
       });
 

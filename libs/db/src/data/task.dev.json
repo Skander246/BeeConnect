@@ -4,7 +4,6 @@
     "description": "Description for task 1",
     "quantity": 20,
     "address": "GROMBALIA",
-    "type": "DELIVERY",
     "employmentId": 1
   }
 ]

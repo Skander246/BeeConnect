@@ -3,15 +3,15 @@ import { ZodRawShape, infer as ZodInfer, ZodObject } from 'zod';
 
 import prisma from '@libs/db/prisma';
 import { FindQuery, PrismaModels, UpdateQuery, Document } from '@libs/db/types';
-import { Prisma } from '@prisma/client';
-import { UserInputError } from '@utils/errors';
 import { objectIdArg } from '@utils/reg';
 
+import { DOCUMENT_NOT_FOUND_ERROR } from './GraphQLGetRequest';
 import {
   ApiPostFunction,
   GraphQLRequest,
   MaybePromise,
   Options,
+  UploadType,
 } from './GraphQLRequest';
 import { LocalRequest } from './helpers/auth';
 
@@ -21,30 +21,27 @@ type UpdateArgs<A extends ZodRawShape> = {
 
 export class GraphQLUpdateRequest<
   T extends PrismaModels,
-  A extends ZodRawShape,
-  C extends Omit<UpdateQuery<T>, 'id'> & { id?: any },
-> extends GraphQLRequest<Document<T>, UpdateArgs<A>, never> {
+  C extends UpdateQuery<T>,
+  A extends ZodRawShape = never,
+  U extends Record<string, UploadType> = never,
+> extends GraphQLRequest<Document<T>, UpdateArgs<A>, U, never> {
   model: T;
 
   constructor(
     config: {
       model: T;
       type: GraphQLOutputType;
-      args: A;
+      args?: A;
       query?: (
         args: ZodInfer<ZodObject<UpdateArgs<A>>>,
         request: LocalRequest,
-      ) => MaybePromise<
-        Omit<FindQuery<T>, 'id'> & {
-          id: string | number | Prisma.IntFilter;
-        }
-      >;
+      ) => MaybePromise<FindQuery<T>>;
       pre?: (
         args: ZodInfer<ZodObject<UpdateArgs<A>>>,
         request: LocalRequest,
         doc: Document<T>,
       ) => MaybePromise<C>;
-    } & Omit<Options<UpdateArgs<A>>, 'pre'>,
+    } & Omit<Options<UpdateArgs<A>, U>, 'pre'>,
     post?: ApiPostFunction<Document<T>, UpdateArgs<A>>,
   ) {
     const { model, type, args, query, pre, ...options } = config;
@@ -54,33 +51,27 @@ export class GraphQLUpdateRequest<
       request: LocalRequest,
     ) {
       // eslint-disable-next-line prefer-const
-      let { id, ...data } = args as any;
+      let { id, ...data } = args;
 
-      let queryObject = { id: Number(id) } as Omit<FindQuery<T>, 'id'> & {
-        id: string | number | Prisma.IntFilter;
-      };
+      let queryObject = { id } as FindQuery<T>;
 
       if (query) {
         queryObject = await query(args, request);
-        if (typeof queryObject.id === 'string') {
-          queryObject.id = Number(queryObject.id);
-        }
       }
 
       const dm = prisma[model] as any;
 
       const doc = await dm.findFirst({ where: queryObject });
 
-      if (!doc) throw new UserInputError('Document not found');
+      if (!doc) throw DOCUMENT_NOT_FOUND_ERROR;
 
       if (pre) {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { id, ...values } = await pre(args, request, doc);
+        const { id: _id, ...values } = await pre(args, request, doc);
         data = values as any;
       }
 
       return dm.update({
-        where: { id: Number(id) },
+        where: { id },
         data,
       });
     }
@@ -91,7 +82,7 @@ export class GraphQLUpdateRequest<
         type,
         args: {
           id: objectIdArg,
-          ...args,
+          ...((args || {}) as A),
         },
         resolve,
         ...options,

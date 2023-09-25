@@ -12,6 +12,9 @@ import localityQueries from '@modules/locality/locality.query';
 import modelQueries from '@modules/model/model.query';
 import notificationQueries from '@modules/notification/notification.query';
 import ratingQueries from '@modules/rating/rating.query';
+import reportQueries from '@modules/report/report.query';
+import reportCategoryQueries from '@modules/reportCategory/reportCategory.query';
+import reportTypeQueries from '@modules/reportType/reportType.query';
 import taskQueries from '@modules/task/task.query';
 import userQueries from '@modules/user/user.query';
 import vehicleQueries from '@modules/vehicle/vehicle.query';
@@ -27,6 +30,9 @@ import localityMutations from '@modules/locality/locality.mutation';
 import modelMutations from '@modules/model/model.mutation';
 import notificationMutations from '@modules/notification/notification.mutation';
 import ratingMutations from '@modules/rating/rating.mutation';
+import reportMutations from '@modules/report/report.mutation';
+import reportCategoryMutations from '@modules/reportCategory/reportCategory.mutation';
+import reportTypeMutations from '@modules/reportType/reportType.mutation';
 import taskMutations from '@modules/task/task.mutation';
 import tokenMutations from '@modules/token/token.mutation';
 import userMutations from '@modules/user/user.mutation';
@@ -57,6 +63,9 @@ export default () => {
         ...addModule(modelQueries, 'MODEL'),
         ...addModule(notificationQueries, 'NOTIFICATION'),
         ...addModule(ratingQueries, 'RATING'),
+        ...addModule(reportQueries, 'REPORT'),
+        ...addModule(reportCategoryQueries, 'REPORT_CATEGORY'),
+        ...addModule(reportTypeQueries, 'REPORT_TYPE'),
         ...addModule(taskQueries, 'TASK'),
         ...addModule(userQueries, 'USER'),
         ...addModule(vehicleQueries, 'VEHICLE'),
@@ -77,6 +86,9 @@ export default () => {
         ...addModule(modelMutations, 'MODEL'),
         ...addModule(notificationMutations, 'NOTIFICATION'),
         ...addModule(ratingMutations, 'RATING'),
+        ...addModule(reportMutations, 'REPORT'),
+        ...addModule(reportCategoryMutations, 'REPORT_CATEGORY'),
+        ...addModule(reportTypeMutations, 'REPORT_TYPE'),
         ...addModule(taskMutations, 'TASK'),
         ...addModule(tokenMutations, 'TOKEN'),
         ...addModule(userMutations, 'USER'),

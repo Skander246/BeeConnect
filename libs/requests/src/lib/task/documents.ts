@@ -21,6 +21,24 @@ export const TASKS_QUERY = new Document({
   },
 });
 
+export const TASKS_PER_EMPLOYMENT_QUERY = new Document({
+  operationName: 'tasksPerEmployment',
+  schema: {
+    count: z.number(),
+    offset: z.number(),
+    data: [TASK_FRAGMENT],
+    limit: z.number(),
+  },
+  operationType: 'query',
+  variables: {
+    offset: { type: z.number().optional() },
+    limit: { type: z.number().optional() },
+    sort: { type: z.string().optional() },
+    order: { type: z.string().optional() },
+    employmentId: { type: z.array(z.string()), name: 'ID' },
+  },
+});
+
 export const TASK_QUERY = new Document({
   operationName: 'task',
   schema: TASK_FRAGMENT,
@@ -60,6 +78,15 @@ export const UPDATE_TASK_MUTATION = new Document({
 
 export const CHANGE_TASK_STATUS_MUTATION = new Document({
   operationName: 'changeTaskStatus',
+  schema: TASK_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    id: { type: z.string(), name: 'ID' },
+  },
+});
+
+export const COMPLETE_TASK_MUTATION = new Document({
+  operationName: 'CompleteTask',
   schema: TASK_FRAGMENT,
   operationType: 'mutation',
   variables: {

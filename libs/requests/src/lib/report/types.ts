@@ -2,9 +2,8 @@ import { z } from 'zod';
 
 import { Fragment } from '@libs/graphql';
 
-export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
+export const REPORT_FRAGMENT = new Fragment('report', {
   id: z.string(),
-  title: z.string(),
   company: {
     id: z.string(),
     userId: z.string(),
@@ -55,6 +54,20 @@ export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
             },
           ],
           disponibility: z.boolean(),
+          tasks: [
+            {
+              id: z.string(),
+              employmentId: z.string(),
+              taskDate: z.number(),
+              description: z.string(),
+              latitude: z.number(),
+              longitude: z.number(),
+              quantity: z.number(),
+              status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
+              address: z.string(),
+              isCompleted: z.boolean(),
+            },
+          ],
           workingDays: [z.string()],
           governorates: [{ id: z.string(), name: z.string() }],
           totalRating: z.number(),
@@ -173,6 +186,45 @@ export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
       },
     ],
     disponibility: z.boolean(),
+    tasks: [
+      {
+        id: z.string(),
+        employmentId: z.string(),
+        employment: {
+          id: z.string(),
+          startDate: z.number(),
+          endDate: z.number(),
+          approved: z.boolean(),
+          status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
+          courierId: z.string(),
+          companyId: z.string(),
+          company: {
+            id: z.string(),
+            userId: z.string(),
+            user: {
+              username: z.string(),
+              id: z.string(),
+              email: z.string(),
+              role: z.enum(['ADMIN', 'USER', 'COMPANY', 'COURIER']),
+              password: z.string(),
+              isActive: z.boolean(),
+            },
+            phoneNumber: z.string(),
+            name: z.string(),
+            adresse: z.string(),
+            commercialName: z.string(),
+          },
+        },
+        taskDate: z.number(),
+        description: z.string(),
+        latitude: z.number(),
+        longitude: z.number(),
+        quantity: z.number(),
+        status: z.enum(['PENDING', 'ONGOING', 'COMPLETED', 'REFUSED']),
+        address: z.string(),
+        isCompleted: z.boolean(),
+      },
+    ],
     workingDays: [z.string()],
     governorates: [{ id: z.string(), name: z.string() }],
     employments: [
@@ -240,7 +292,14 @@ export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
       },
     ],
   },
+  status: z.enum(['PENDING', 'RESOLVED', 'ARCHIVED']),
   courierId: z.string(),
-  reportCategory: z.string(),
+  reportType: {
+    id: z.string(),
+    title: z.string(),
+    categoryId: z.string(),
+    category: { id: z.string(), title: z.string() },
+  },
+  reportTypeId: z.string(),
   content: z.string(),
 });

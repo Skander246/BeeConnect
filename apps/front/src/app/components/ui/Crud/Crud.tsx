@@ -163,7 +163,7 @@ export default function makeCrud<
   UpdateForm?: ComponentType<
     FormProps<Omit<U['_variables'], 'id'>, DocumentOutput<G, UP[number]>>
   >;
-  View?: ComponentType<ViewComponentProps<DocumentOutput<G, GP[number]>>>;
+  View?: ComponentType<ViewComponentProps<G, GP[number]>>;
   paths: LP;
   viewPaths?: GP;
   updatePaths?: UP;
@@ -204,7 +204,7 @@ export default function makeCrud<
             ...search,
             offset: Number(search['offset']) || 0,
             limit: Number(search['limit']) || LIMIT,
-          } as any),
+          }) as any,
         formVariant = 'modal',
         createRedirectPath = '.',
         updateRedirectPath = '.',

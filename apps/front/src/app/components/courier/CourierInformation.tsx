@@ -178,6 +178,7 @@ const CourierInformation = (props: CourierInformationProps) => {
       });
 
       handleAdditionalModalClose();
+      handleClose();
     },
     onError: (error) => {
       opensnack({
@@ -322,7 +323,10 @@ const CourierInformation = (props: CourierInformationProps) => {
           <p css={{ fontSize: '15px' }}>{props.email}</p>
           <p css={{ fontSize: '15px' }}>+216 {props.phoneNumber}</p>
           <p css={{ fontSize: '15px' }}>
-            {allDaysSelected ? 'Tous les jours' : props.workingDays + '/'}
+            {allDaysSelected ? 'Tous les jours' : props.workingDays?.join(' ')}
+            {props.workingDays?.length === 0
+              ? "Vous n 'avez pas encore de jours de travail choisi"
+              : ''}
           </p>{' '}
         </div>
       </div>

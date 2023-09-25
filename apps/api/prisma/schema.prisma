@@ -34,32 +34,47 @@ model Company {
   employments   Employment[]
   Agency        Agency[]
   ratings       Rating[]
-  Misson        Misson[]
+  missions      Mission[]
   Report        Report[]
   notifications Notification[]
 }
 
 model Report {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  title     String
+  id        Int           @id @default(autoincrement())
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
   content   String
-  company   Company  @relation(fields: [companyId], references: [id])
-  courier   Courier? @relation(fields: [courierId], references: [id])
+  courier   Courier?      @relation(fields: [courierId], references: [id])
+  company   Company?      @relation(fields: [companyId], references: [id])
+  companyId Int?
+  status    REPORT_STATUS @default(PENDING)
 
-  reportCategory   ReportCategory @relation(fields: [reportCategoryId], references: [id])
-  companyId        Int
-  courierId        Int?
-  reportCategoryId Int
+  reportType   ReportType @relation(fields: [reportTypeId], references: [id])
+  reportTypeId Int
+  courierId    Int?
 }
 
 model ReportCategory {
-  id        Int      @id @default(autoincrement())
-  name      String
-  Report    Report[]
+  id         Int          @id @default(autoincrement())
+  title      String
+  reportType ReportType[]
+  icon       String       @db.VarChar(255)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ReportType {
+  id         Int            @id @default(autoincrement())
+  title      String         @db.VarChar(255)
+  category   ReportCategory @relation(fields: [categoryId], references: [id])
+  categoryId Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt()
+  report    Report[]
+
+  icon String @db.VarChar(255)
 }
 
 model Courier {
@@ -81,7 +96,7 @@ model Courier {
   employments   Employment[]
   governorates  GovernorateCourier[]
   ratings       Rating[]
-  Misson        Misson[]
+  missions      Mission[]
   Report        Report[]
   notifications Notification[]
 }
@@ -201,7 +216,7 @@ model Notification {
   updatedAt DateTime @updatedAt()
 }
 
-model Misson {
+model Mission {
   id          Int         @id @default(autoincrement())
   description String      @db.VarChar
   company     Company     @relation(fields: [companyId], references: [id])
@@ -285,7 +300,7 @@ enum TOKEN_TYPE {
 }
 
 enum Employment_Status {
-  ENDED
+  COMPLETED
   ONGOING
   PENDING
   REFUSED
@@ -296,4 +311,17 @@ enum Task_Status {
   ONGOING
   PENDING
   REFUSED
+}
+
+enum REPORT_STATUS {
+  PENDING
+  RESOLVED
+  ARCHIVED
+}
+
+enum PERMISSION {
+  ALL
+  READ
+  WRITE
+  DELETE
 }

@@ -6,19 +6,24 @@ import { FindQuery, PrismaModels } from '@libs/db/types';
 import { UserInputError } from '@utils/errors';
 import { objectIdArg } from '@utils/reg';
 
+import { DOCUMENT_NOT_FOUND_ERROR } from './GraphQLGetRequest';
 import { ApiPostFunction, GraphQLRequest, Options } from './GraphQLRequest';
 
-const args = {
+export const deleteArgs = {
   id: objectIdArg.optional(),
   ids: zod.array(objectIdArg).optional(),
 };
 
 export class GraphQLDeleteRequest<
   T extends PrismaModels,
-  C extends { id?: string; ids?: string[] } & Omit<FindQuery<T>, 'id'>,
-> extends GraphQLRequest<string, typeof args, C> {
+  C extends { id?: number; ids?: number[] } & Omit<FindQuery<T>, 'id'>,
+> extends GraphQLRequest<string, typeof deleteArgs, never, C> {
   constructor(
-    config: { model: T; type?: GraphQLOutputType } & Options<typeof args, C>,
+    config: { model: T; type?: GraphQLOutputType } & Options<
+      typeof deleteArgs,
+      never,
+      C
+    >,
     post?: ApiPostFunction<string, C>,
   ) {
     const { model: name, type, ...options } = config;
@@ -43,20 +48,22 @@ export class GraphQLDeleteRequest<
       });
 
       if (docs.length !== data.length) {
-        const notFoundIndex = data.findIndex(
-          (i) => !docs.some((doc: { id: number }) => i === doc.id),
-        );
-        if (notFoundIndex !== -1)
-          throw new UserInputError(
-            `Le document ${data[notFoundIndex]} est introuvable`,
-          );
+        throw DOCUMENT_NOT_FOUND_ERROR;
       }
+
       await model.deleteMany({ where: { id: { in: data } } });
+
       return 'deleted';
     }
 
     super(
-      { model: name, type: type || GraphQLString, args, resolve, ...options },
+      {
+        model: name,
+        type: type || GraphQLString,
+        args: deleteArgs,
+        resolve,
+        ...options,
+      },
       post,
     );
   }

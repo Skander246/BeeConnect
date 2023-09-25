@@ -51,7 +51,7 @@ export default {
       companyId: objectIdArg,
       localityId: objectIdArg,
     },
-    pre: async ({ companyId, localityId, ...args }) => {
+    pre: async ({ id, companyId, localityId, ...args }) => {
       return {
         ...args,
         companyId: Number(companyId),

@@ -1,8 +1,9 @@
 import axios from 'axios';
 import type { FeatureCollection } from 'geojson';
+import mapboxgl from 'mapbox-gl';
 import { useContext, useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import ReactMapGL, { Layer, Source, MapRef } from 'react-map-gl';
+import ReactMapGL, { Layer, Source, MapRef, Popup } from 'react-map-gl';
 import type { SymbolLayer } from 'react-map-gl';
 import zod from 'zod';
 
@@ -18,12 +19,15 @@ import {
   CHANGE_TASK_STATUS_MUTATION,
   TASKS_QUERY,
   TASK_QUERY,
+  COMPLETE_TASK_MUTATION,
 } from '@libs/requests/task/documents';
+import AssignmentIcon from '@mui/icons-material/Assignment';
 import PlayCircleFilledWhiteIcon from '@mui/icons-material/PlayCircleFilledWhite';
-import Modal from '@mui/material/Modal';
+import { Button, Modal } from '@mui/material';
 
 const useTasks = query(TASKS_QUERY, ['address', 'id']);
 const useUpdateTask = mutation(CHANGE_TASK_STATUS_MUTATION);
+const useAcceptTask = mutation(COMPLETE_TASK_MUTATION);
 
 type MapboxMapProps = {
   lat: number;
@@ -76,15 +80,27 @@ const MapboxMap = ({ lat, lng }: MapboxMapProps) => {
       'icon-color': 'red',
     },
   };
+  const [popup, setPopup] = useState<{
+    latitude: number;
+    longitude: number;
+    placeName: string;
+  } | null>(null);
 
-  const handleMapClick = async () => {
+  const handleMapClick = async (event: any) => {
     try {
-      const response = await axios.get(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${MAPBOX_TOKEN}`,
-      );
+      if (event.lngLat) {
+        const { lng, lat } = event.lngLat;
+        console.log(lat);
 
-      const placeName = response.data.features[0].place_name;
-      console.log(response.data, 'datares');
+        const response = await axios.get(
+          `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${MAPBOX_TOKEN}`,
+        );
+
+        const placeName = response.data.features[0].place_name;
+        console.log('Place Name:', placeName);
+
+        setPopup({ latitude: lat, longitude: lng, placeName });
+      }
     } catch (error) {
       console.error('Error fetching place name:', error);
     }
@@ -141,6 +157,7 @@ const MapboxMap = ({ lat, lng }: MapboxMapProps) => {
           if (!imageLoaded) {
             const map = _mapRef?.getMap();
             console.log('image', map);
+
             if (map && !map.hasImage('map-pin')) {
               map.loadImage(
                 'https://img.icons8.com/color/48/000000/marker.png',
@@ -166,7 +183,22 @@ const MapboxMap = ({ lat, lng }: MapboxMapProps) => {
       >
         <Source id="my-data" type="geojson" data={geojson}>
           <Layer {...layerStyle} />
-        </Source>
+        </Source>{' '}
+        {popup && (
+          <Popup
+            latitude={popup.latitude}
+            longitude={popup.longitude}
+            closeButton={true}
+            anchor="bottom"
+            style={{ width: '100px', height: '100px', background: 'red' }}
+            closeOnClick={false}
+            onClose={() => setPopup(null)}
+          >
+            <div css={{ width: '100px', height: '100px', background: 'red' }}>
+              {popup.placeName}
+            </div>
+          </Popup>
+        )}
       </ReactMapGL>
     </div>
   );
@@ -212,25 +244,50 @@ const Crud = makeCrud({
 export default function TaskPage() {
   const opensnack = useContext(SnackBarContext);
   const [isMapOpen, setisMapOpen] = useState(false);
+  const [isStartOpen, setisStartOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null); // Initialize it with null or an initial value
+
   const [coordinates, setCoordinates] = useState({ lat: 0, lng: 0 });
   const [callUpdateTask] = useUpdateTask({
     onCompleted: () => {
       opensnack({
         severity: 'success',
-        message: `Vous avez commencer cetter livraison`,
+        message: `Vous avez commencer cette livraison`,
       });
     },
     onError: (error) => {
       opensnack({
         severity: 'error',
-        message: 'Erreur lors de la modification du courier',
+        message: 'Erreur lors de la modification du livraison',
       });
       console.error('Error updating courier', error);
     },
   });
-
+  const [callAcceptTask] = useAcceptTask({
+    onCompleted: () => {
+      opensnack({
+        severity: 'success',
+        message: `Vous avez terminée cette livraison`,
+      });
+    },
+    onError: (error) => {
+      opensnack({
+        severity: 'error',
+        message: 'Erreur lors de la modification du livraison',
+      });
+      console.error('Error updating courier', error);
+    },
+  });
   const handleUpdateTask = (data: any) => {
     callUpdateTask({
+      variables: {
+        id: data.id,
+      },
+    });
+    closeStartModel();
+  };
+  const handleCompleteTask = (data: any) => {
+    callAcceptTask({
       variables: {
         id: data.id,
       },
@@ -243,8 +300,57 @@ export default function TaskPage() {
   const closeMap = () => {
     setisMapOpen(false);
   };
+  const openStartModal = (data: any) => {
+    setSelectedItem(data);
+
+    setisStartOpen(true);
+  };
+  const closeStartModel = () => {
+    setisStartOpen(false);
+  };
   return (
     <>
+      <div
+        css={{
+          marginTop: '30px',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        {' '}
+        <AssignmentIcon css={{ color: '#FB6D10' }} fontSize="small" />
+        <span
+          css={{
+            marginLeft: '5px',
+            color: '#878A99',
+            fontSize: '13px',
+            cursor: 'pointer',
+          }}
+        >
+          {' '}
+          &gt; &nbsp; Mes Tâches
+        </span>
+      </div>
+      <div
+        css={{
+          display: 'flex',
+          marginTop: '10px',
+          flexDirection: 'column',
+          marginBottom: '20px',
+        }}
+      >
+        <span css={{ fontWeight: 'bold', fontSize: '16px' }}>Mes tâches </span>
+        <span
+          css={{
+            marginTop: '5px',
+
+            color: '#878A99',
+            fontSize: '12px',
+          }}
+        >
+          Découvrez vos tâches en ici.
+        </span>
+      </div>
       <Crud
         formVariant="page"
         renderTableActions={(item) => (
@@ -253,7 +359,7 @@ export default function TaskPage() {
               <TableAction
                 title="Commencer la livraison"
                 icon={<PlayCircleFilledWhiteIcon color="primary" />}
-                onClick={() => handleUpdateTask(item)}
+                onClick={() => openStartModal(item)}
               />
             )}
             {item.status === 'ONGOING' && (
@@ -262,10 +368,17 @@ export default function TaskPage() {
                 onClick={() => openMap(item.latitude, item.longitude)}
               />
             )}
-            {item.status === 'ONGOING' && <TableAction variant="closed" />}
+            {item.status === 'ONGOING' && (
+              <TableAction
+                variant="closed"
+                onClick={() => handleCompleteTask(item)}
+              />
+            )}
+            {item.status === 'COMPLETED' && <TableAction variant="validate" />}
           </div>
         )}
       />
+
       <Modal
         open={isMapOpen}
         onClose={closeMap}
@@ -286,6 +399,76 @@ export default function TaskPage() {
           }}
         >
           <MapboxMap lat={coordinates.lat} lng={coordinates.lng} />
+        </div>
+      </Modal>
+      <Modal
+        open={isStartOpen}
+        onClose={closeStartModel}
+        css={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          borderRadius: '20px',
+        }}
+      >
+        <div
+          css={{
+            display: 'flex',
+            justifyContent: 'center',
+            flexDirection: 'column',
+            alignItems: 'center',
+            background: 'white',
+            borderRadius: '20px',
+            width: '500px',
+            height: '200px',
+          }}
+        >
+          {' '}
+          <div>
+            {/* <ElectricRickshawIcon sx={{ color: '#FB6D10', fontSize: '35px' }} /> */}
+          </div>
+          <div
+            css={{
+              color: 'black',
+              fontSize: '18px',
+              fontWeight: 'bold',
+            }}
+          >
+            Voulez-Vous Réellement Affecter ce courrier ?
+          </div>
+          <div css={{ display: 'flex', gap: '10px' }}>
+            <Button
+              variant="contained"
+              css={{
+                width: '105px',
+                background: '#FB6D101A',
+                border: '1px solid #1519271A',
+                height: '38px',
+                borderRadius: '10px',
+                color: '#151927',
+                fontSize: '11px',
+                marginTop: '20px',
+              }}
+            >
+              Annuler
+            </Button>
+            <Button
+              variant="contained"
+              css={{
+                width: '105px',
+                background: '#FB6D10',
+                border: '1px solid #FE955042',
+                height: '38px',
+                borderRadius: '10px',
+                color: '#151927',
+                fontSize: '11px',
+                marginTop: '20px',
+              }}
+              onClick={() => handleUpdateTask(selectedItem)}
+            >
+              Affecter
+            </Button>
+          </div>
         </div>
       </Modal>
     </>

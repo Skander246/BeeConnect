@@ -4,5 +4,5 @@ import { Fragment } from '@libs/graphql';
 
 export const REPORT_CATEGORY_FRAGMENT = new Fragment('reportCategory', {
   id: z.string(),
-  name: z.string(),
+  title: z.string(),
 });

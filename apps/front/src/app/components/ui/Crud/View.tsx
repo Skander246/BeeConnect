@@ -11,8 +11,11 @@ import { GetVariables } from '@libs/requests/generic';
 
 import { SnackBarContext } from './SnackbarProvider';
 
-export interface ViewComponentProps<T> {
-  item: T;
+export interface ViewComponentProps<
+  T extends Document<any, typeof GetVariables, 'query'>,
+  P extends T['_paths'],
+> {
+  item: DocumentOutput<T, P>;
   onClose?: () => void;
   refetch?: () => void;
 }
@@ -23,7 +26,7 @@ interface ViewProps<
 > {
   api: LocalQuery<T, P>;
   onClose: () => void;
-  Component: ComponentType<ViewComponentProps<DocumentOutput<T, P>>>;
+  Component: ComponentType<ViewComponentProps<T, P>>;
 }
 
 const View = <

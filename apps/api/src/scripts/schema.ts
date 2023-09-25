@@ -52,32 +52,42 @@ import { GraphQLObjectType, GraphQLSchema } from 'graphql'
 ${query.map((q) => `import ${q.name}Queries from "${q.path}";`).join('\n')}
 ${mutation.map((q) => `import ${q.name}Mutations from "${q.path}";`).join('\n')}
 
-function addModule(
-    object: { [k: string]: any },
-    moduleName: string,
-) {
-    Object.entries(object).forEach(([_key, api]) => {
+async function addModule(object: Record<string, any>, moduleName: string) {
+  const gql = await Promise.all(
+    Object.entries(object).map(async ([key, api]) => {
       api.module = moduleName;
-    });
-  
-    return object;
-  }
+      return { [key]: await api.getGQL() };
+    }),
+  );
 
-export default () => {
-    return new GraphQLSchema({
+  return gql.reduce((result, row) => ({ ...result, ...row }), {}) as Record<
+    string,
+    any
+  >;
+}
+
+export default async () => {
+  const [queries, mutations] = await Promise.all([
+    Promise.all([
+      ${query
+        .map(({ name, module }) => `addModule(${name}Queries, "${module}")`)
+        .join(',')}
+    ]),
+    Promise.all([
+      ${mutation
+        .map(({ name, module }) => `addModule(${name}Mutations, "${module}")`)
+        .join(',')}
+    ]),
+  ]);
+
+  return new GraphQLSchema({
     query: new GraphQLObjectType({
       name: 'Query',
-      fields: { ${query
-        .map(({ name, module }) => `...addModule(${name}Queries, "${module}")`)
-        .join(',')} },
+      fields: queries.reduce((result, row) => ({ ...result, ...row }), {}),
     }),
     mutation: new GraphQLObjectType({
       name: 'Mutation',
-      fields: { ${mutation
-        .map(
-          ({ name, module }) => `...addModule(${name}Mutations, "${module}")`,
-        )
-        .join(',')} },
+      fields: mutations.reduce((result, row) => ({ ...result, ...row }), {}),
     }),
   }); 
 }

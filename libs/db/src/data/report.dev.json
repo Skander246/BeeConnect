@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "content": "test 1",
+    "reportTypeId": 1,
+    "companyId": 1,
+    "status": "PENDING"
+  },
+  {
+    "id": 2,
+    "content": "test 2",
+    "reportTypeId": 1,
+    "companyId": 1,
+    "status": "PENDING"
+  },
+  {
+    "id": 3,
+    "content": "test 3",
+    "reportTypeId": 2,
+    "companyId": 1,
+    "status": "PENDING"
+  }
+]

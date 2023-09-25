@@ -13,7 +13,7 @@ import {
   GraphQLID,
   GraphQLFloat,
 } from 'graphql';
-import { upperFirst } from 'lodash';
+import { upperFirst, isEmpty, uniq } from 'lodash';
 import {
   infer as ZodInfer,
   z,
@@ -29,7 +29,7 @@ import {
   ZodTypeAny,
 } from 'zod';
 
-import { Permission as PermissionType, ROLE } from '@libs/auth';
+import { ROLE } from '@libs/auth';
 import { PrismaModels } from '@libs/db/types';
 import { idReg } from '@utils/reg';
 
@@ -38,6 +38,7 @@ import { DbError } from './helpers/dbError';
 import { Populate } from './helpers/populate';
 import { Post } from './helpers/post';
 import { Pre } from './helpers/pre';
+import { Upload } from './helpers/upload';
 import { Validation } from './helpers/validation';
 
 export type MaybePromise<T> = T | Promise<T>;
@@ -66,31 +67,65 @@ export type ApiPostFunction<T, A> = (p: {
   info: GraphQLResolveInfo;
 }) => unknown;
 
-export interface Options<A extends ZodRawShape, C = ZodInfer<ZodObject<A>>> {
+export interface UploadType {
+  required: boolean;
+  multiple?: boolean;
+  path?: string;
+}
+
+type UploadMultiple<T extends UploadType> = T['multiple'] extends true
+  ? string[]
+  : string;
+
+type UploadToArgs<U extends Record<string, UploadType>> = [U] extends [never]
+  ? unknown
+  : {
+      [K in keyof U]: U[K]['required'] extends true
+        ? UploadMultiple<U[K]>
+        : UploadMultiple<U[K]> | undefined;
+    };
+
+type ZodToArgs<A extends ZodRawShape> = [A] extends [never]
+  ? unknown
+  : ZodInfer<ZodObject<A>>;
+
+export type DefaultArgs<
+  A extends ZodRawShape,
+  U extends Record<string, UploadType>,
+> = ZodToArgs<A> & UploadToArgs<U>;
+
+export interface Options<
+  A extends ZodRawShape,
+  U extends Record<string, UploadType>,
+  C = DefaultArgs<A, U>,
+> {
   authorizationRoles: ROLE[];
-  pre?: (args: ZodInfer<ZodObject<A>>, req: LocalRequest) => MaybePromise<C>;
+  uploads?: U;
+  pre?: (args: DefaultArgs<A, U>, req: LocalRequest) => MaybePromise<C>;
   autoPopulate?: boolean;
   populateConditions?: () => Record<string, any>;
-  access?: PermissionType[];
   module?: string;
 }
 
 export class GraphQLRequest<
   T,
-  A extends ZodRawShape,
-  C = ZodInfer<ZodObject<A>>,
+  A extends ZodRawShape = never,
+  U extends Record<string, UploadType> = never,
+  C = DefaultArgs<A, U>,
 > {
   private static INPUTS = {} as Record<string, GraphQLInputType>;
 
   type: GraphQLOutputType;
   args: Record<string, { type: GraphQLInputType }> | null = null;
-  options: Options<A, C> = { authorizationRoles: [] };
+  options: Options<A, U, C> = { authorizationRoles: [] };
   validation: ZodTypeAny | null = null;
   fn: (args: C, req: LocalRequest, info: GraphQLResolveInfo) => MaybePromise<T>;
   post?: ApiPostFunction<T, C>;
+  module?: string;
 
   /// Model is used to show db errors
   model?: PrismaModels;
+  GraphQLUpload?: GraphQLScalarType;
 
   constructor(
     config: {
@@ -102,7 +137,7 @@ export class GraphQLRequest<
         req: LocalRequest,
         info: GraphQLResolveInfo,
       ) => MaybePromise<T>;
-    } & Options<A, C>,
+    } & Options<A, U, C>,
     post?: ApiPostFunction<T, C>,
   ) {
     const { type, args, resolve, model, ...options } = config;
@@ -118,6 +153,16 @@ export class GraphQLRequest<
     this.fn = resolve;
     this.resolve = this.resolve.bind(this);
     this.post = post;
+  }
+
+  async getUploadType() {
+    if (!this.GraphQLUpload) {
+      this.GraphQLUpload = (
+        await import('graphql-upload/GraphQLUpload.js')
+      ).default;
+    }
+
+    return this.GraphQLUpload as GraphQLScalarType;
   }
 
   formatArg(row: ZodTypeAny, key: string, required = true): GraphQLInputType {
@@ -162,6 +207,10 @@ export class GraphQLRequest<
       }
 
       if (row instanceof ZodNumber) {
+        if (row.description === 'id') {
+          return GraphQLID;
+        }
+
         return row._def.checks.some((check) => check.kind === 'int')
           ? GraphQLInt
           : GraphQLFloat;
@@ -191,6 +240,45 @@ export class GraphQLRequest<
     );
   }
 
+  async getGQL() {
+    const gqlInfo = {
+      type: this.type,
+      resolve: this.resolve,
+      args: this.args || {},
+    };
+
+    if (!isEmpty(this.options.uploads)) {
+      const GraphQLUpload = await this.getUploadType();
+      gqlInfo.args = {
+        ...gqlInfo.args,
+        ...Object.fromEntries(
+          Object.entries(this.options.uploads).map(
+            ([key, { multiple, required }]) => {
+              let innerType = GraphQLUpload as GraphQLInputType;
+
+              if (multiple) {
+                innerType = new GraphQLList(innerType);
+              }
+
+              if (required) {
+                innerType = new GraphQLNonNull(innerType);
+              }
+
+              return [
+                key,
+                {
+                  type: innerType,
+                },
+              ];
+            },
+          ),
+        ),
+      };
+    }
+
+    return gqlInfo;
+  }
+
   resolve(
     _parent: any,
     args: ZodInfer<ZodObject<A>>,
@@ -202,8 +290,9 @@ export class GraphQLRequest<
 
   @Auth()
   @Validation()
-  @DbError()
+  @Upload()
   @Pre()
+  @DbError()
   @Populate()
   @Post()
   request(args: any, req: LocalRequest, info: GraphQLResolveInfo) {
