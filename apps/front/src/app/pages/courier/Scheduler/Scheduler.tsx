@@ -7,7 +7,7 @@ import useUser from '@hooks/useUser';
 import { query, lazyQuery } from '@libs/graphql';
 import { COURIER_BY_USER_ID_QUERY } from '@libs/requests/lib/courier/documents';
 import { EMPLOYMENTS_FOR_COURIER_QUERY } from '@libs/requests/lib/employement/documents';
-import { TASKS_PER_EMPLOYMENT_QUERY } from '@libs/requests/lib/task/documents';
+import { TASKS_QUERY } from '@libs/requests/lib/task/documents';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import DeclineIcon from '@mui/icons-material/Cancel';
 import DateRangeIcon from '@mui/icons-material/DateRange';
@@ -17,8 +17,16 @@ import { Button, Tooltip } from '@mui/material';
 import Modal from '@mui/material/Modal';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 
-const useGetCourier = lazyQuery(COURIER_BY_USER_ID_QUERY);
-
+const useGetCourier = query(COURIER_BY_USER_ID_QUERY, [
+  'governorates.name',
+  'adresse',
+  'workingDays',
+  'firstName',
+  'lastName',
+  'phoneNumber',
+  'totalRating',
+  'disponibility',
+]);
 interface Task {
   start: Date;
   title: string;
@@ -31,12 +39,15 @@ const useEmployments = query(EMPLOYMENTS_FOR_COURIER_QUERY, [
   'endDate',
   'company.commercialName',
 ]);
-const useTasks = query(TASKS_PER_EMPLOYMENT_QUERY, [
-  'id',
-  'taskDate',
-  'employment.company.commercialName',
+const useTasks = query(TASKS_QUERY, [
+  'address',
+  'description',
   'status',
+  'taskDate',
+
+  'employment.company.commercialName',
   'quantity',
+  'id',
 ]);
 export default function SchedulerPage() {
   const { data: employments } = useEmployments();
@@ -48,24 +59,12 @@ export default function SchedulerPage() {
     employments?.employmentsForCourier.data.map(
       (employment: any) => employment.id,
     ) || [];
-  const { data: tasks } = useTasks({
-    variables: { employmentId: employmentIds },
+  const { data: tasks } = useTasks();
+
+  const { data: courierData } = useGetCourier({
+    variables: { userId: user?.id as string },
   });
-
-  const [callGetCourier, { data: courierData }] = useGetCourier();
-  const events = tasks?.tasksPerEmployment.data || [];
-
-  useEffect(() => {
-    if (user?.id) {
-      callGetCourier({
-        variables: {
-          userId: user?.id,
-        },
-      });
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  const events = tasks?.tasks.data || [];
 
   const handleOpenModal = (event: Task) => {
     setSelected(event);

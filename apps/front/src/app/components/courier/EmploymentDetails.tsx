@@ -87,9 +87,9 @@ const EmploymentInformation = () => {
         const startDate = new Date(employment.startDate || 0);
         console.log(employment, 'hela');
 
-        if (today > startDate) {
-          handleRefuseStatus(employment);
-        }
+        // if (today > startDate) {
+        //   handleRefuseStatus(employment);
+        // }
       });
     }
   }, [selectedEmployment, employments, refetch]);

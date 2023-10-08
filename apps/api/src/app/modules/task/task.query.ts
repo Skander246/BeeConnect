@@ -9,6 +9,9 @@ export default {
   tasks: new GraphQLListRequest({
     model: 'task',
     type: TaskType,
+    pre: async (args, req) => {
+      return { ...args, employment: { courier: { userId: req.user.id } } };
+    },
     authorizationRoles: [ROLE.ALL],
   }),
   tasksPerEmployment: new GraphQLListRequest({
@@ -16,11 +19,6 @@ export default {
     type: TaskType,
     args: {
       employmentId: z.array(objectIdArg),
-    },
-    pre: async ({ employmentId }) => {
-      return {
-        employmentId: Number(employmentId),
-      };
     },
     authorizationRoles: [ROLE.ALL],
   }),

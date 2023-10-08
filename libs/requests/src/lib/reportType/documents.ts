@@ -39,4 +39,27 @@ export const CREATE_REPORT_TYPE_MUTATION = new Document({
     title: { type: z.string() },
     categoryId: { type: z.string(), name: 'ID' },
   },
+  uploads: { icon: { required: true, multiple: false } },
+});
+
+export const UPDATE_REPORT_TYPE_MUTATION = new Document({
+  operationName: 'updateReportType',
+  schema: REPORT_TYPE_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    id: { type: z.string(), name: 'ID' },
+    title: { type: z.string() },
+    categoryId: { type: z.string(), name: 'ID' },
+  },
+  uploads: { icon: { required: false, multiple: false } },
+});
+
+export const DELETE_REPORT_TYPE_MUTATION = new Document({
+  operationName: 'deleteReportType',
+  schema: z.string(),
+  operationType: 'mutation',
+  variables: {
+    id: { type: z.string().optional(), name: 'ID' },
+    ids: { type: z.array(z.string()).optional(), name: 'ID' },
+  },
 });

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import CourierInformation from '@components/courier/CourierInformation';
 import SecurityInformation from '@components/courier/SecurityInformation';
 import useUser from '@hooks/useUser';
-import { lazyQuery } from '@libs/graphql';
+import { query } from '@libs/graphql';
 import { COURIER_BY_USER_ID_QUERY } from '@libs/requests/lib/courier/documents';
 import LockIcon from '@mui/icons-material/Lock';
 import HomeIcon from '@mui/icons-material/PermIdentity';
@@ -45,32 +45,45 @@ function a11yProps(index: number) {
     'aria-controls': `simple-tabpanel-${index}`,
   };
 }
-const useGetCourier = lazyQuery(COURIER_BY_USER_ID_QUERY);
-
+const useGetCourier = query(COURIER_BY_USER_ID_QUERY, [
+  'governorates.name',
+  'governorates.id',
+  'id',
+  'adresse',
+  'workingDays',
+  'employments.id',
+  'employments.status',
+  'vehicles.brand.id',
+  'vehicles.brand.models.name',
+  'vehicles.id',
+  'vehicles.brand.name',
+  'vehicles.model.name',
+  'ratings.value',
+  'ratings.company.commercialName',
+  'ratings.createdAt',
+  'ratings.comment',
+  'ratings.id',
+  'firstName',
+  'lastName',
+  'phoneNumber',
+  'totalRating',
+  'disponibility',
+]);
 export default function CourierProfile() {
   const [value, setValue] = React.useState(0);
-  const [callGetCourier, { data: courierData }] = useGetCourier();
+  const user = useUser();
+
+  const { data: courierData } = useGetCourier({
+    variables: { userId: user?.id as string },
+  });
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
   };
-  const user = useUser();
-  useEffect(() => {
-    console.log(user?.id, 'wa');
 
-    if (user?.id) {
-      callGetCourier({
-        variables: {
-          userId: user?.id,
-        },
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
   const brands = courierData?.courierByUserId.vehicles?.map(
     (vehicle) => vehicle.brand.name,
   );
-  console.log('brand', brands);
 
   return (
     <div>

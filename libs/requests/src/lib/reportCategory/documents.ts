@@ -37,4 +37,27 @@ export const CREATE_CATEGORY_REPORT_MUTATION = new Document({
   variables: {
     title: { type: z.string() },
   },
+  uploads: { icon: { required: true, multiple: false } },
+});
+
+export const UPDATE_CATEGORY_REPORT_MUTATION = new Document({
+  operationName: 'updateCategoryReport',
+  schema: REPORT_CATEGORY_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    id: { type: z.string(), name: 'ID' },
+    code: { type: z.string().optional() },
+    title: { type: z.string().optional() },
+  },
+  uploads: { icon: { required: false, multiple: false } },
+});
+
+export const DELETE_CATEGORY_REPORT_MUTATION = new Document({
+  operationName: 'deleteCategoryReport',
+  schema: z.string(),
+  operationType: 'mutation',
+  variables: {
+    id: { type: z.string().optional(), name: 'ID' },
+    ids: { type: z.array(z.string()).optional(), name: 'ID' },
+  },
 });

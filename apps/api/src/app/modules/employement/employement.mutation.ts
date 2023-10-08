@@ -38,10 +38,12 @@ export default {
       console.log('companyId:', companyId);
       const existingEmployment = await prisma.employment.findFirst({
         where: {
-          courierId: Number(courierId),
+          courierId: courierId,
           companyId: company.id,
+          status: { equals: 'ONGOING' },
         },
       });
+      console.log(existingEmployment);
 
       if (existingEmployment) {
         throw new UserInputError(
@@ -50,7 +52,7 @@ export default {
       }
       const modifiedArgs = {
         ...args,
-        courier: { connect: { id: Number(courierId) } },
+        courier: { connect: { id: courierId } },
         company: { connect: { id: company.id } },
       };
 

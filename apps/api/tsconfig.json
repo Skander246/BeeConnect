@@ -3,7 +3,7 @@
   "files": [],
   "include": [],
   "compilerOptions": {
-    "lib": ["ESNext"],
+    "lib": ["ESNext","DOM"],
     "paths": {
       "@middlewares/*": ["apps/api/src/app/middlewares/*"],
       "@config/*": ["apps/api/src/app/config/*"],

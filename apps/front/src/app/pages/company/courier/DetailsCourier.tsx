@@ -29,32 +29,48 @@ interface MapProps {
   selectedStates: string[];
   setSelectedStates: React.Dispatch<React.SetStateAction<string[]>>;
 }
-const useGetCompany = lazyQuery(COMPANY_BY_USER_ID_QUERY);
+const useGetCompany = query(COMPANY_BY_USER_ID_QUERY, [
+  'id',
+  'commercialName',
+  'employments.endDate',
+  'employments.startDate',
+  'employments.courier.id',
+  'employments.courierId',
+]);
 
-const useGetCourier = lazyQuery(COURIER_QUERY);
+const useGetCourier = query(COURIER_QUERY, [
+  'governorates.name',
+  'governorates.id',
+  'id',
+  'adresse',
+  'workingDays',
+  'employments.id',
+  'employments.status',
+  'vehicles.brand.id',
+  'vehicles.brand.models.name',
+  'vehicles.id',
+  'vehicles.brand.name',
+  'vehicles.model.name',
+  'ratings.value',
+  'ratings.company.commercialName',
+  'ratings.createdAt',
+  'ratings.comment',
+  'ratings.id',
+  'firstName',
+  'lastName',
+  'phoneNumber',
+  'totalRating',
+  'disponibility',
+]);
 const useRate = mutation(CREATE_RATING_MUTATION);
 
 const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
   const { courierId } = useParams();
-  const [callGetCourier, { data: courierData }] = useGetCourier();
+  const { data: courierData } = useGetCourier({
+    variables: { id: courierId as string },
+  });
 
   const mapRef = useRef(null);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      if (courierId) {
-        await callGetCourier({
-          variables: {
-            id: courierId,
-          },
-        });
-      }
-    };
-
-    fetchData();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [courierId]);
 
   useEffect(() => {
     setSelectedStates(
@@ -122,9 +138,14 @@ const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
 const DetailsCourier = () => {
   const { courierId } = useParams();
   const user = useUser();
-  const [callGetCompany, { data: companyData }] = useGetCompany();
+  const { data: companyData } = useGetCompany({
+    variables: { userId: user?.id as string },
+  });
 
-  const [callGetCourier, { data: courierData }] = useGetCourier();
+  const { data: courierData } = useGetCourier({
+    variables: { id: courierId as string },
+  });
+
   const [avatarAnchorEl, setAvatarAnchorEl] = useState<null | HTMLElement>(
     null,
   );
@@ -142,17 +163,7 @@ const DetailsCourier = () => {
   const handleClose = () => {
     setOpen(false);
   };
-  useEffect(() => {
-    if (user?.id) {
-      callGetCompany({
-        variables: {
-          userId: user?.id,
-        },
-      });
-    }
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
   const [callRateCourier] = useRate({
     onCompleted: () => {
       opensnack({
@@ -192,30 +203,7 @@ const DetailsCourier = () => {
       comment: '',
     },
   });
-  useEffect(() => {
-    const fetchData = async () => {
-      if (courierId) {
-        await callGetCourier({
-          variables: {
-            id: courierId,
-          },
-        });
-      }
-    };
 
-    fetchData();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [courierId]);
-  useEffect(() => {
-    callGetCourier({
-      variables: {
-        id: courierId as string,
-      },
-    });
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [courierId]);
   return (
     <div css={{ overflow: 'auto' }}>
       <div

@@ -15,14 +15,13 @@ export default {
     pre: async ({ startDate, endDate, approved, ...args }, req) => {
       const query: Prisma.EmploymentWhereInput = {
         company: { userId: req.user.id },
-        approved: { equals: true },
       };
 
       if (startDate) {
         query.startDate = { gte: new Date(startDate) };
       }
       if (approved) {
-        query.approved = { equals: approved };
+        query.approved = { equals: true };
       }
       if (endDate) {
         query.endDate = { lte: new Date(endDate) };

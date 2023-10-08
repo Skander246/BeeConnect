@@ -7,6 +7,8 @@ import { ROLE } from '@libs/auth';
 
 import CompanyPage from './Company/Company';
 import AdminDashboard from './Dashboard/Dashboard';
+import ReportCategoryPage from './ReportCategory';
+import ReportTypePage from './ReportType/ReportType';
 
 const Admin = () => {
   return (
@@ -16,6 +18,8 @@ const Admin = () => {
           <Routes>
             <Route path="/dashboard/*" element={<AdminDashboard />} />
             <Route path="/users" element={<CompanyPage />} />
+            <Route path="/report/category/*" element={<ReportCategoryPage />} />
+            <Route path="/report/type/*" element={<ReportTypePage />} />
           </Routes>
         </Page>
       </SnackBarProvider>

@@ -1,5 +1,5 @@
 import { escapeRegExp } from 'lodash';
-import zod from 'zod';
+import { z } from 'zod';
 
 export const jwtReg = /^[A-Za-z0-9-_=]+\.[A-Za-z0-9-_=]+\.?[A-Za-z0-9-_.+/=]*$/;
 export const idReg = /^\d+$/;
@@ -9,5 +9,7 @@ export function reg(str: string, flag: string | undefined = 'i') {
   return new RegExp(escapeRegExp(str), flag);
 }
 
-export const objectIdArg = zod.string({ description: 'id' }).regex(idReg);
-export const phoneNumberZod = zod.string().min(8).max(8).regex(phoneNumberReg);
+export const objectIdArg = z.coerce.number({ description: 'id' }).int();
+export const phoneNumberZod = z.string().min(8).max(8).regex(phoneNumberReg);
+
+export const barCodeArg = z.string().min(16);

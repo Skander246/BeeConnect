@@ -9,14 +9,13 @@ import getSchema from './graphql';
 import { isDev } from './vars';
 
 export default async function getServer() {
-  const app = getApp();
-  const httpServer = http.createServer(app);
+  const [app, schema] = await Promise.all([getApp(), getSchema()]);
 
-  const schema = getSchema();
+  const httpServer = http.createServer(app);
 
   const server = new ApolloServer({
     schema,
-    csrfPrevention: true,
+    csrfPrevention: false,
     introspection: isDev,
     plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],
   });

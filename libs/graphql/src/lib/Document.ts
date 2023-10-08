@@ -1,4 +1,5 @@
-import { upperFirst } from 'lodash';
+import isEmpty from 'lodash/isEmpty';
+import upperFirst from 'lodash/upperFirst';
 import {
   ZodType,
   ZodString,
@@ -83,6 +84,15 @@ export type VariablesObject = {
 };
 
 export type VariablesConfig = { name?: string; type: ZodType };
+export type Upload = { required: boolean; multiple?: boolean };
+
+type UploadTypeMultiple<T extends Upload> = T['multiple'] extends true
+  ? File[]
+  : File;
+
+type UploadType<T extends Upload> = T['required'] extends true
+  ? UploadTypeMultiple<T>
+  : UploadTypeMultiple<T> | undefined;
 
 export type VariablesConfigToTs<T extends Record<string, VariablesConfig>> =
   ZodInfer<
@@ -121,20 +131,26 @@ export type DocumentResult<
 
 export class Document<
   S extends SchemaConfig,
-  V extends Record<string, VariablesConfig>,
+  V extends Record<string, VariablesConfig> = Record<never, VariablesConfig>,
   T extends 'query' | 'mutation' = any,
   N extends string = string,
+  U extends Record<string, Upload> = Record<never, Upload>,
   Fk = FragmentKeys<S>,
   Paths = FragmentTuplePaths<SchemaFragmentTuple<S, Fk>>,
   Output = SchemaConfigToTs<S>,
-  Variables = VariablesConfigToTs<V>,
+  Variables = VariablesConfigToTs<V> & {
+    [K in keyof U]: UploadType<U[K]>;
+  },
   Start = DocumentStart<S>,
-  StaticOutput = OmitNullable<OmitType<Output, Fk>>,
+  StaticOutput = [Fk] extends [never]
+    ? unknown
+    : OmitNullable<OmitType<Output, Fk>>,
 > {
   schema: S;
   operationType: T;
   variables?: V;
   operationName: N;
+  uploads?: U;
   readonly _output: Output;
   readonly _paths: Paths;
   readonly _variables: Variables;
@@ -149,11 +165,13 @@ export class Document<
     operationType: T;
     variables?: V;
     operationName: N;
+    uploads?: U;
   }) {
     this.schema = doc.schema;
     this.operationType = doc.operationType;
     this.variables = doc.variables;
     this.operationName = doc.operationName;
+    this.uploads = doc.uploads;
     this._output = null as any;
     this._paths = null as any;
     this._variables = null as any;
@@ -162,6 +180,16 @@ export class Document<
     this._fk = null as any;
 
     this.paths = this.schemaToPaths(this.schema);
+  }
+
+  getVariables() {
+    if (!this.variables)
+      throw new Error(
+        `Variables is not defined for document ${this.operationName}`,
+      );
+    return Object.fromEntries(
+      Object.entries(this.variables).map(([key, value]) => [key, value.type]),
+    ) as { [K in keyof V]: V[K]['type'] };
   }
 
   private schemaToPaths = (s: SchemaConfig): string[] => {
@@ -174,7 +202,7 @@ export class Document<
     });
   };
 
-  getVariableGraphqlType({ name, type }: VariablesConfig): string {
+  private getVariableGraphqlType({ name, type }: VariablesConfig): string {
     if (type instanceof ZodArray) {
       return `[${this.getVariableGraphqlType({ type: type.element, name })}]`;
     }
@@ -200,28 +228,35 @@ export class Document<
     );
   }
 
-  getOperation(content: string) {
-    if (this.variables && Object.keys(this.variables).length) {
-      const variablesTypes = Object.entries(this.variables)
-        .map(([key, value]) => {
-          let type = this.getVariableGraphqlType(value);
-          if (!value.type.isOptional()) {
-            type += '!';
-          }
+  private getOperation(content: string) {
+    if (!(isEmpty(this.variables) && isEmpty(this.uploads))) {
+      const variables = this.variables || ({} as V);
+      const uploads = this.uploads || ({} as U);
 
-          return `$${key}: ${type}`;
-        })
-        .join(', ');
+      const variablesTypes = Object.entries(variables).map(([key, value]) => {
+        let type = this.getVariableGraphqlType(value);
+        if (!value.type.isOptional()) {
+          type += '!';
+        }
 
-      const variablesValues = Object.entries(this.variables)
+        return `$${key}: ${type}`;
+      });
+
+      const uploadValues = Object.entries(uploads).map(
+        ([key, { required, multiple }]) => {
+          const varName = multiple ? '[Upload]' : 'Upload';
+          return `$${key}: ${varName}${required ? '!' : ''}`;
+        },
+      );
+
+      const variablesValues = Object.entries({ ...variables, ...uploads })
         .map(([key]) => `${key}: $${key}`)
         .join(', ');
 
-      const doc = `${this.operationType} ${upperFirst(
-        this.operationName,
-      )}(${variablesTypes}){${
-        this.operationName
-      }(${variablesValues}) ${content} }`;
+      const doc = `${this.operationType} ${upperFirst(this.operationName)}(${[
+        ...variablesTypes,
+        ...uploadValues,
+      ].join(', ')}){${this.operationName}(${variablesValues}) ${content} }`;
 
       return doc;
     }

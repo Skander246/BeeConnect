@@ -38,62 +38,73 @@ import tokenMutations from '@modules/token/token.mutation';
 import userMutations from '@modules/user/user.mutation';
 import vehicleMutations from '@modules/vehicle/vehicle.mutation';
 
-function addModule(object: { [k: string]: any }, moduleName: string) {
-  Object.entries(object).forEach(([_key, api]) => {
-    api.module = moduleName;
-  });
+async function addModule(object: Record<string, any>, moduleName: string) {
+  const gql = await Promise.all(
+    Object.entries(object).map(async ([key, api]) => {
+      api.module = moduleName;
+      return { [key]: await api.getGQL() };
+    }),
+  );
 
-  return object;
+  return gql.reduce((result, row) => ({ ...result, ...row }), {}) as Record<
+    string,
+    any
+  >;
 }
 
-export default () => {
+export default async () => {
+  const [queries, mutations] = await Promise.all([
+    Promise.all([
+      addModule(agencyQueries, 'AGENCY'),
+      addModule(authQueries, 'AUTH'),
+      addModule(brandQueries, 'BRAND'),
+      addModule(cityQueries, 'CITY'),
+      addModule(companyQueries, 'COMPANY'),
+      addModule(courierQueries, 'COURIER'),
+      addModule(employementQueries, 'EMPLOYEMENT'),
+      addModule(governorateQueries, 'GOVERNORATE'),
+      addModule(localityQueries, 'LOCALITY'),
+      addModule(modelQueries, 'MODEL'),
+      addModule(notificationQueries, 'NOTIFICATION'),
+      addModule(ratingQueries, 'RATING'),
+      addModule(reportQueries, 'REPORT'),
+      addModule(reportCategoryQueries, 'REPORT_CATEGORY'),
+      addModule(reportTypeQueries, 'REPORT_TYPE'),
+      addModule(taskQueries, 'TASK'),
+      addModule(userQueries, 'USER'),
+      addModule(vehicleQueries, 'VEHICLE'),
+    ]),
+    Promise.all([
+      addModule(agencyMutations, 'AGENCY'),
+      addModule(authMutations, 'AUTH'),
+      addModule(brandMutations, 'BRAND'),
+      addModule(cityMutations, 'CITY'),
+      addModule(companyMutations, 'COMPANY'),
+      addModule(courierMutations, 'COURIER'),
+      addModule(employementMutations, 'EMPLOYEMENT'),
+      addModule(governorateMutations, 'GOVERNORATE'),
+      addModule(localityMutations, 'LOCALITY'),
+      addModule(modelMutations, 'MODEL'),
+      addModule(notificationMutations, 'NOTIFICATION'),
+      addModule(ratingMutations, 'RATING'),
+      addModule(reportMutations, 'REPORT'),
+      addModule(reportCategoryMutations, 'REPORT_CATEGORY'),
+      addModule(reportTypeMutations, 'REPORT_TYPE'),
+      addModule(taskMutations, 'TASK'),
+      addModule(tokenMutations, 'TOKEN'),
+      addModule(userMutations, 'USER'),
+      addModule(vehicleMutations, 'VEHICLE'),
+    ]),
+  ]);
+
   return new GraphQLSchema({
     query: new GraphQLObjectType({
       name: 'Query',
-      fields: {
-        ...addModule(agencyQueries, 'AGENCY'),
-        ...addModule(authQueries, 'AUTH'),
-        ...addModule(brandQueries, 'BRAND'),
-        ...addModule(cityQueries, 'CITY'),
-        ...addModule(companyQueries, 'COMPANY'),
-        ...addModule(courierQueries, 'COURIER'),
-        ...addModule(employementQueries, 'EMPLOYEMENT'),
-        ...addModule(governorateQueries, 'GOVERNORATE'),
-        ...addModule(localityQueries, 'LOCALITY'),
-        ...addModule(modelQueries, 'MODEL'),
-        ...addModule(notificationQueries, 'NOTIFICATION'),
-        ...addModule(ratingQueries, 'RATING'),
-        ...addModule(reportQueries, 'REPORT'),
-        ...addModule(reportCategoryQueries, 'REPORT_CATEGORY'),
-        ...addModule(reportTypeQueries, 'REPORT_TYPE'),
-        ...addModule(taskQueries, 'TASK'),
-        ...addModule(userQueries, 'USER'),
-        ...addModule(vehicleQueries, 'VEHICLE'),
-      },
+      fields: queries.reduce((result, row) => ({ ...result, ...row }), {}),
     }),
     mutation: new GraphQLObjectType({
       name: 'Mutation',
-      fields: {
-        ...addModule(agencyMutations, 'AGENCY'),
-        ...addModule(authMutations, 'AUTH'),
-        ...addModule(brandMutations, 'BRAND'),
-        ...addModule(cityMutations, 'CITY'),
-        ...addModule(companyMutations, 'COMPANY'),
-        ...addModule(courierMutations, 'COURIER'),
-        ...addModule(employementMutations, 'EMPLOYEMENT'),
-        ...addModule(governorateMutations, 'GOVERNORATE'),
-        ...addModule(localityMutations, 'LOCALITY'),
-        ...addModule(modelMutations, 'MODEL'),
-        ...addModule(notificationMutations, 'NOTIFICATION'),
-        ...addModule(ratingMutations, 'RATING'),
-        ...addModule(reportMutations, 'REPORT'),
-        ...addModule(reportCategoryMutations, 'REPORT_CATEGORY'),
-        ...addModule(reportTypeMutations, 'REPORT_TYPE'),
-        ...addModule(taskMutations, 'TASK'),
-        ...addModule(tokenMutations, 'TOKEN'),
-        ...addModule(userMutations, 'USER'),
-        ...addModule(vehicleMutations, 'VEHICLE'),
-      },
+      fields: mutations.reduce((result, row) => ({ ...result, ...row }), {}),
     }),
   });
 };

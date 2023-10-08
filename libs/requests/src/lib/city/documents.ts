@@ -18,6 +18,7 @@ export const CITIES_QUERY = new Document({
     limit: { type: z.number().optional() },
     sort: { type: z.string().optional() },
     order: { type: z.string().optional() },
+    search: { type: z.string().optional() },
     governorateId: { type: z.string().optional(), name: 'ID' },
   },
 });

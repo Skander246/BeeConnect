@@ -45,25 +45,26 @@ const daysOfWeek = [
 
 const useCourier = mutation(UPDATE_COURIER_MUTATION);
 const useGovernorates = query(GOVERNORATES_QUERY, ['name', 'id']);
-const useGetCourier = lazyQuery(COURIER_BY_USER_ID_QUERY);
+const useGetCourier = query(COURIER_BY_USER_ID_QUERY, [
+  'governorates.name',
+  'governorates.id',
+  'id',
+  'adresse',
+  'workingDays',
+  'firstName',
+  'lastName',
+  'phoneNumber',
+  'totalRating',
+  'disponibility',
+]);
 
 const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
   const user = useUser();
 
   const mapRef = useRef(null);
-  const [callGetCourier, { data: courierData }] = useGetCourier();
-
-  useEffect(() => {
-    if (user?.id) {
-      callGetCourier({
-        variables: {
-          userId: user?.id,
-        },
-      });
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  const { data: courierData } = useGetCourier({
+    variables: { userId: user?.id as string },
+  });
 
   useEffect(() => {
     setSelectedStates(
@@ -71,6 +72,8 @@ const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
         (governorate: any) => governorate.name,
       ) || [],
     );
+    console.log(courierData?.courierByUserId, 'aa');
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courierData]);
 
@@ -150,8 +153,11 @@ const Map = ({ selectedStates, setSelectedStates }: MapProps) => {
 const CourierInformation = (props: CourierInformationProps) => {
   const [open, setOpen] = useState(false);
   const [additionalModalOpen, setAdditionalModalOpen] = useState(false);
-  const [callGetCourier, { data: courierData }] = useGetCourier();
   const user = useUser();
+
+  const { data: courierData } = useGetCourier({
+    variables: { userId: user?.id as string },
+  });
 
   const allDaysSelected =
     courierData?.courierByUserId.workingDays.length === daysOfWeek.length;
@@ -222,17 +228,7 @@ const CourierInformation = (props: CourierInformationProps) => {
   }, [courierData, setValue, user]);
 
   console.log('Selected id', courierData?.courierByUserId.id as string);
-  useEffect(() => {
-    if (user?.id) {
-      callGetCourier({
-        variables: {
-          userId: user?.id,
-        },
-      });
-    }
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
   console.log(courierData);
 
   const handleAdditionalModalOpen = () => {

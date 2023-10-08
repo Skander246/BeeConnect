@@ -333,7 +333,7 @@ const Employment = () => {
         },
       },
       {
-        title: 'Approval',
+        title: 'Agrément',
         render: (item) => {
           if (item.approved) {
             return <VerifiedIcon key={item.id} css={{ color: 'green' }} />;
@@ -342,7 +342,7 @@ const Employment = () => {
         },
       },
       {
-        title: 'Approval',
+        title: 'Agrément',
         render: (item) => {
           if (item.approved) {
             return (

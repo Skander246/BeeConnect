@@ -35,8 +35,8 @@ export default {
 
       return {
         ...args,
-        companyId: Number(companyId),
-        localityId: Number(localityId),
+        companyId: companyId,
+        localityId: localityId,
       };
     },
     authorizationRoles: [ROLE.ALL],

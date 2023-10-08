@@ -3,34 +3,30 @@ import cors from 'cors';
 import express from 'express';
 import RateLimit from 'express-rate-limit';
 import passport from 'passport';
+import path from 'path';
 
 import authorization from '@middlewares/auth';
 
+import { appsDir } from '../request/helpers/upload';
 import strategies from './passport';
 import { clientUrl, isDev } from './vars';
-
-export default () => {
+export default async () => {
   const apiLimiter = RateLimit({
     windowMs: 60 * 1000, // 1 minute
     max: 20000,
     skipSuccessfulRequests: true,
   });
-
   const app = express();
-
   app.use(apiLimiter);
-
   app.use(compress());
-
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
-
+  const gqlUpload = (await import('graphql-upload/graphqlUploadExpress.js'))
+    .default;
+  app.use(gqlUpload());
   app.use(passport.initialize());
-
   passport.use('jwt', strategies.jwt);
-
   app.use(authorization);
-
   const whitelist = [clientUrl];
   const corsOptions = isDev
     ? {}
@@ -48,8 +44,7 @@ export default () => {
           }
         },
       };
-
   app.use(cors(corsOptions));
-
+  app.use('/public', express.static(path.join(appsDir, 'api/public')));
   return app;
 };

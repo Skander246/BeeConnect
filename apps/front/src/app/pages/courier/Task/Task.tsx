@@ -434,7 +434,7 @@ export default function TaskPage() {
               fontWeight: 'bold',
             }}
           >
-            Voulez-Vous Réellement Affecter ce courrier ?
+            Voulez-Vous commencer la livraison maintenant ?
           </div>
           <div css={{ display: 'flex', gap: '10px' }}>
             <Button
@@ -450,7 +450,7 @@ export default function TaskPage() {
                 marginTop: '20px',
               }}
             >
-              Annuler
+              Non
             </Button>
             <Button
               variant="contained"
@@ -466,7 +466,7 @@ export default function TaskPage() {
               }}
               onClick={() => handleUpdateTask(selectedItem)}
             >
-              Affecter
+              Oui,je confirme
             </Button>
           </div>
         </div>

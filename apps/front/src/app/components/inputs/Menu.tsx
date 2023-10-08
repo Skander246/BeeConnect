@@ -101,9 +101,6 @@ const MenuFilter = ({ filters, anchorEL }: MenuFilter) => {
               type="date"
               css={{
                 width: '180px',
-                '& input': {
-                  padding: '12px  2px ',
-                },
               }}
               variant="outlined"
               InputLabelProps={{

@@ -11,12 +11,7 @@ export default {
     args: {
       categoryId: objectIdArg.optional(),
     },
-    pre: async ({ categoryId, ...args }, req) => {
-      return {
-        ...args,
-        categoryId: Number(categoryId),
-      };
-    },
+
     authorizationRoles: [ROLE.ALL],
   }),
   reportType: new GraphQLGetRequest({

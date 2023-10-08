@@ -25,13 +25,26 @@ interface CourierSecurityInformationProps {
 
 const useCourier = mutation(UPDATE_COURIER_MUTATION);
 const useGovernorates = query(GOVERNORATES_QUERY, ['name', 'id']);
-const useGetCourier = lazyQuery(COURIER_BY_USER_ID_QUERY);
-
+const useGetCourier = query(COURIER_BY_USER_ID_QUERY, [
+  'governorates.name',
+  'adresse',
+  'id',
+  'governorates.id',
+  'workingDays',
+  'firstName',
+  'lastName',
+  'phoneNumber',
+  'totalRating',
+  'disponibility',
+]);
 const SecurityInformation = (props: CourierSecurityInformationProps) => {
   const [open, setOpen] = useState(false);
   const [additionalModalOpen, setAdditionalModalOpen] = useState(false);
-  const [callGetCourier, { data: courierData }] = useGetCourier();
   const user = useUser();
+
+  const { data: courierData } = useGetCourier({
+    variables: { userId: user?.id as string },
+  });
 
   const opensnack = useContext(SnackBarContext);
   const { data: governorates } = useGovernorates();
@@ -86,17 +99,7 @@ const SecurityInformation = (props: CourierSecurityInformationProps) => {
     }
   }, [props.firstName, props.lastName, props.phoneNumber, register]);
   console.log('Selected Governorate Names:', selectedGovernorateNames);
-  useEffect(() => {
-    if (user?.id) {
-      callGetCourier({
-        variables: {
-          userId: user?.id,
-        },
-      });
-    }
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
   console.log(courierData);
 
   const handleOpen = () => {

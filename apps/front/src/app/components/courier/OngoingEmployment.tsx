@@ -260,152 +260,138 @@ const OngoingEmployment = () => {
               gap: '20px',
             }}
           >
-            <div
-              css={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: '10px',
-              }}
-            >
-              <Select
-                size="small"
-                name="status"
-                options={
-                  optionsStatus.map((s) => ({
-                    title: s.title,
-                    value: s.value,
-                  })) || []
-                }
-                value={['PENDING']}
-                variant="filled"
-                css={{ width: '60%', backgroundColor: 'white' }}
-              />
-              <Button
-                variant="outlined"
-                startIcon={<LocationOnIcon fontSize="small" />}
-                onClick={handleOpen}
-                css={{
-                  boder: '1px solid #D9DCE7',
-                  color: 'white',
-                  background: '#383B47',
-                  borderRadius: '10px',
-                }}
-              >
-                Utiliser map
-              </Button>
-            </div>
             {employments?.onGoingEmployments.data.map((employ) => (
               <div>
-                {employ.tasks.map((task) => {
-                  console.log('Task Status:', task); // Add this line to log taskStatus
+                {employ.tasks.length === 0 ? (
+                  <div
+                    css={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      flexDirection: 'column',
+                    }}
+                  >
+                    {' '}
+                    <img
+                      src="../../../../assets/emptyData.png"
+                      height={200}
+                      width={300}
+                      css={{ borderRadius: '20px', marginTop: '40px' }}
+                      alt="no data"
+                    />
+                    <span>pas encore de tâches.</span>
+                  </div>
+                ) : (
+                  employ.tasks.map((task) => {
+                    console.log('Task Status:', task); // Add this line to log taskStatus
 
-                  return (
-                    <div
-                      css={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        marginTop: '10px',
-                        height: '100px',
-                        alignItems: 'center',
-                        borderBottom: '0.7px solid #D9D9D966',
-                        overflow: 'auto',
-                      }}
-                    >
-                      <div>
-                        <img
-                          src="../../../../assets/iconOperation.png"
-                          alt="iconOp"
-                        />{' '}
-                        Tâche-ID
-                        <p css={{ fontSize: '13px', color: '#878A99' }}>
-                          {task.id}
-                        </p>
-                      </div>
-                      <div>
-                        <span>
-                          <ApartmentIcon fontSize="small" /> Entreprise
-                        </span>
-                        <p css={{ fontSize: '13px', color: '#878A99' }}>
-                          {employ.company.commercialName}
-                        </p>
-                      </div>
-                      <div>
-                        <span>
-                          <LocationOnIcon fontSize="small" /> Adresse
-                        </span>
-                        <p css={{ fontSize: '13px', color: '#878A99' }}>
-                          {task.address}
-                        </p>
-                      </div>
-                      <div>
-                        {' '}
-                        <span>
-                          <CountertopsIcon fontSize="small" /> Quantité
-                        </span>
-                        <p css={{ fontSize: '13px', color: '#878A99' }}>
-                          {task.quantity}
-                        </p>
-                      </div>
-                      <div>
-                        <span>
+                    return (
+                      <div
+                        css={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          marginTop: '10px',
+                          height: '100px',
+                          alignItems: 'center',
+                          borderBottom: '0.7px solid #D9D9D966',
+                          overflow: 'auto',
+                        }}
+                      >
+                        <div>
                           <img
-                            src="../../../../assets/doubleBox.png"
-                            alt="iconBox"
-                            width={20}
-                            height={20}
+                            src="../../../../assets/iconOperation.png"
+                            alt="iconOp"
                           />{' '}
-                          Date de livraison
-                        </span>
-                        <p
-                          css={{
-                            fontSize: '14px',
-                          }}
-                        >
-                          {formatDate(task.taskDate)}
-                        </p>
-                      </div>{' '}
-                      <div>
-                        <span>
-                          <img
-                            src="../../../../assets/doubleBox.png"
-                            alt="iconBox"
-                            width={20}
-                            height={20}
-                          />{' '}
-                          État de tâche
-                        </span>
-                        <p
-                          css={{
-                            paddingRight: '30px',
-                            paddingLeft: '30px',
-                            background: '#FB6D10',
-                            borderRadius: '10px',
-                            fontSize: '14px',
-                          }}
-                        >
-                          {taskStatusLabels[task.status]}
-                        </p>
+                          Tâche-ID
+                          <p css={{ fontSize: '13px', color: '#878A99' }}>
+                            {task.id}
+                          </p>
+                        </div>
+                        <div>
+                          <span>
+                            <ApartmentIcon fontSize="small" /> Entreprise
+                          </span>
+                          <p css={{ fontSize: '13px', color: '#878A99' }}>
+                            {employ.company.commercialName}
+                          </p>
+                        </div>
+                        <div>
+                          <span>
+                            <LocationOnIcon fontSize="small" /> Adresse
+                          </span>
+                          <p css={{ fontSize: '13px', color: '#878A99' }}>
+                            {task.address}
+                          </p>
+                        </div>
+                        <div>
+                          {' '}
+                          <span>
+                            <CountertopsIcon fontSize="small" /> Quantité
+                          </span>
+                          <p css={{ fontSize: '13px', color: '#878A99' }}>
+                            {task.quantity}
+                          </p>
+                        </div>
+                        <div>
+                          <span>
+                            <img
+                              src="../../../../assets/doubleBox.png"
+                              alt="iconBox"
+                              width={20}
+                              height={20}
+                            />{' '}
+                            Date de livraison
+                          </span>
+                          <p
+                            css={{
+                              fontSize: '14px',
+                            }}
+                          >
+                            {formatDate(task.taskDate)}
+                          </p>
+                        </div>{' '}
+                        <div>
+                          <span>
+                            <img
+                              src="../../../../assets/doubleBox.png"
+                              alt="iconBox"
+                              width={20}
+                              height={20}
+                            />{' '}
+                            État de tâche
+                          </span>
+                          <p
+                            css={{
+                              paddingRight: '30px',
+                              paddingLeft: '30px',
+                              background: '#FB6D10',
+                              borderRadius: '10px',
+                              fontSize: '14px',
+                            }}
+                          >
+                            {taskStatusLabels[task.status]}
+                          </p>
+                        </div>
+                        <div>
+                          {' '}
+                          <Button
+                            variant="outlined"
+                            startIcon={<LocationOnIcon fontSize="small" />}
+                            onClick={handleOpen}
+                            css={{
+                              boder: '1px solid #D9DCE7',
+                              color: 'white',
+                              background: '#383B47',
+                              borderRadius: '10px',
+                            }}
+                          >
+                            Utiliser map
+                          </Button>
+                        </div>
                       </div>
-                      <div>
-                        {' '}
-                        <Button
-                          variant="outlined"
-                          startIcon={<LocationOnIcon fontSize="small" />}
-                          onClick={handleOpen}
-                          css={{
-                            boder: '1px solid #D9DCE7',
-                            color: 'white',
-                            background: '#383B47',
-                            borderRadius: '10px',
-                          }}
-                        >
-                          Utiliser map
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
             ))}
           </div>

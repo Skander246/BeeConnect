@@ -15,7 +15,7 @@ export const ReportCategoryType: any = new GraphQLObjectType({
     title: { type: GraphQLString },
     icon: {
       type: GraphQLString,
-      resolve: (type) => resolveUrl(serverUrl, 'public/' + type.icon),
+      resolve: (category) => resolveUrl(serverUrl, 'public/' + category.icon),
     },
   }),
 });

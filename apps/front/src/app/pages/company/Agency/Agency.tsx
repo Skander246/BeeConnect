@@ -16,6 +16,7 @@ import {
 } from '@libs/requests/agency/documents';
 import { LOCALITIES_QUERY } from '@libs/requests/locality/documents';
 
+const useAgencies = query(AGENCIES_QUERY, ['name', 'id']);
 const useLocalities = query(LOCALITIES_QUERY, ['name', 'id']);
 const updatePaths = [
   'id',
@@ -50,6 +51,9 @@ function AgenceForm({ onSubmit, isCreate, item }: AgenceFormProps) {
     fetchPolicy: 'network-only',
   });
 
+  const { data: agencies } = useAgencies({
+    fetchPolicy: 'network-only',
+  });
   const { handleSubmit, reset, control } = useForm({
     defaultValues: {
       code: '',

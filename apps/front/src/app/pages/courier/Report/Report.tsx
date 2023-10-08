@@ -42,8 +42,9 @@ const useListReportTypes = lazyQuery(REPORT_TYPES_QUERY, [
   'id',
   'categoryId',
   'title',
+  'icon',
 ]);
-const useListCategory = query(REPORT_CATEGORIES_QUERY, ['id', 'title']);
+const useListCategory = query(REPORT_CATEGORIES_QUERY, ['id', 'title', 'icon']);
 
 const updatePaths = [
   'content',
@@ -55,6 +56,7 @@ interface Sub {
   id: string;
   title: string;
   categoryId: string;
+  icon: string;
 }
 interface ReportFormProps
   extends CrudFormProps<typeof REPORT_QUERY, typeof updatePaths> {
@@ -201,6 +203,7 @@ function ReportForm({ onSubmit, isCreate, item }: ReportFormProps) {
                               ? '#fb6d11'
                               : '#151927',
                           display: 'flex',
+                          flexDirection: 'column',
                           justifyContent: 'center',
                           alignItems: 'center',
                           padding: '20px',
@@ -211,6 +214,12 @@ function ReportForm({ onSubmit, isCreate, item }: ReportFormProps) {
                           setSelectedCat(category.title as CatType)
                         }
                       >
+                        <img
+                          alt="i"
+                          src={category.icon}
+                          width={28}
+                          height={28}
+                        />
                         <span
                           css={{
                             marginTop: 0,
@@ -242,8 +251,10 @@ function ReportForm({ onSubmit, isCreate, item }: ReportFormProps) {
                         justifyContent: 'center',
                         alignItems: 'center',
                         width: '135px',
-                        border: '1px solid #151927',
+                        height: '100px',
+                        border: '1px solid rgba(255, 255, 255, 0.3)',
                         background: '#151927',
+
                         cursor: 'pointer',
                         borderRadius: '10px',
                         margin: '12px',
@@ -254,6 +265,8 @@ function ReportForm({ onSubmit, isCreate, item }: ReportFormProps) {
                         setValue('reportTypeId', sub.id);
                       }}
                     >
+                      <img alt="i" src={sub.icon} width={28} height={28} />
+
                       <span
                         css={{
                           color: 'white',

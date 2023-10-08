@@ -2,10 +2,12 @@ import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
+import useUser from '@hooks/useUser';
 import { mutation, query } from '@libs/graphql';
 import { COURIERS_QUERY } from '@libs/requests/courier/documents';
 import { CREATE_EMPLOYMENT_MUTATION } from '@libs/requests/employement/documents';
 import { GOVERNORATES_QUERY } from '@libs/requests/governorate/documents';
+import { COMPANY_BY_USER_ID_QUERY } from '@libs/requests/lib/company/documents';
 import CloseIcon from '@mui/icons-material/Close';
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 import LabelImportantIcon from '@mui/icons-material/LabelImportant';
@@ -19,11 +21,20 @@ import AccordionSummary from '@mui/material/AccordionSummary';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+
 interface GovernorateType {
   id: number;
   name: string;
   couriers: any[];
 }
+const useGetCompany = query(COMPANY_BY_USER_ID_QUERY, [
+  'id',
+  'commercialName',
+  'employments.endDate',
+  'employments.startDate',
+  'employments.courier.id',
+  'employments.courierId',
+]);
 const useGovernorates = query(GOVERNORATES_QUERY, [
   'name',
   'id',
@@ -54,13 +65,17 @@ const SearchCouriers = () => {
   const { data: govs } = useGovernorates({
     fetchPolicy: 'network-only',
   });
+  const user = useUser();
+  const { data: companyData } = useGetCompany({
+    variables: { userId: user?.id as string },
+  });
   const navigate = useNavigate();
 
   const { data: couriers } = useCouriers({
     fetchPolicy: 'network-only',
   });
   const open = useContext(SnackBarContext);
-
+  const [idCourier, setIdCourier] = useState(0);
   const [callCreateEmployemnt] = createEmployement({
     onCompleted: () => {
       open({
@@ -109,12 +124,14 @@ const SearchCouriers = () => {
     setAnchorEl(null);
   };
 
-  const handleOpenModal = () => {
+  const handleOpenModal = (id: any) => {
+    setIdCourier(id);
     setOpenModal(true);
   };
 
   const handleCloseModal = () => {
     setOpenModal(false);
+    setIdCourier(0);
   };
   return (
     <div>
@@ -471,19 +488,13 @@ const SearchCouriers = () => {
                                       color: '#151927',
                                       fontSize: '11px',
                                     }}
-                                    onClick={() => {
-                                      // callCreateEmployemnt({
-                                      //   variables: {
-                                      //     courierId: courier.id,
-                                      //     companyId: '1',
-                                      //     endDate: '123',
-                                      //     startDate: '456',
-                                      //   },
-                                      // });
-                                      handleOpenModal();
+                                    onClick={(event) => {
+                                      handleOpenModal(courier.id);
+
+                                      event.stopPropagation();
                                     }}
                                   >
-                                    Affecter
+                                    Assigne
                                   </Button>
                                 ) : (
                                   <Button
@@ -583,6 +594,117 @@ const SearchCouriers = () => {
                                   Voir plus
                                 </Button>
                               </div>
+                              <Modal
+                                open={openModal}
+                                onClose={handleCloseModal}
+                                css={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <div
+                                  css={{
+                                    backgroundColor: '#fff',
+                                    borderRadius: '10px',
+                                    width: '600px',
+                                    height: '220px',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                  }}
+                                >
+                                  {' '}
+                                  <div
+                                    css={{
+                                      display: 'flex',
+                                      justifyContent: 'flex-end',
+                                      marginRight: '0px',
+                                    }}
+                                  >
+                                    <IconButton
+                                      aria-label="close"
+                                      onClick={handleCloseModal}
+                                      size="small"
+                                    >
+                                      <CloseIcon css={{ color: '#FB6D10' }} />
+                                    </IconButton>
+                                  </div>
+                                  <div
+                                    css={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      padding: '20px',
+                                      justifyContent: 'center',
+                                      alignItems: 'center',
+                                    }}
+                                  >
+                                    <div>
+                                      <ElectricRickshawIcon
+                                        sx={{
+                                          color: '#FB6D10',
+                                          fontSize: '35px',
+                                        }}
+                                      />
+                                    </div>
+                                    <div
+                                      css={{
+                                        color: 'black',
+                                        fontSize: '18px',
+                                        fontWeight: 'bold',
+                                      }}
+                                    >
+                                      Voulez-Vous Réellement Affecter ce
+                                      courrier ?
+                                    </div>
+                                    <div css={{ display: 'flex', gap: '10px' }}>
+                                      <Button
+                                        variant="contained"
+                                        css={{
+                                          width: '105px',
+                                          background: '#FB6D101A',
+                                          border: '1px solid #1519271A',
+                                          height: '38px',
+                                          borderRadius: '10px',
+                                          color: '#151927',
+                                          fontSize: '11px',
+                                          marginTop: '20px',
+                                        }}
+                                        onClick={() => {
+                                          handleCloseModal();
+                                        }}
+                                      >
+                                        Annuler
+                                      </Button>
+                                      <Button
+                                        variant="contained"
+                                        css={{
+                                          width: '105px',
+                                          background: '#FB6D10',
+                                          border: '1px solid #FE955042',
+                                          height: '38px',
+                                          borderRadius: '10px',
+                                          color: '#151927',
+                                          fontSize: '11px',
+                                          marginTop: '20px',
+                                        }}
+                                        onClick={() => {
+                                          callCreateEmployemnt({
+                                            variables: {
+                                              courierId: courier.id,
+                                              companyId: companyData
+                                                ?.companyByUserId.id as any,
+                                              endDate: '2023-10-30T08:00:00Z',
+                                              startDate: '2023-10-15T08:00:00Z',
+                                            },
+                                          });
+                                        }}
+                                      >
+                                        Affecter
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </Modal>
                             </div>
                           </AccordionDetails>
                         </Accordion>
@@ -644,7 +766,12 @@ const SearchCouriers = () => {
                         boxShadow: 'none',
                       }}
                     >
-                      <AccordionSummary>
+                      <AccordionSummary
+                        onClick={(event) => {
+                          // Prevent the Accordion from toggling when clicking on the header
+                          event.stopPropagation();
+                        }}
+                      >
                         <div
                           key={courier.id}
                           css={{
@@ -772,15 +899,8 @@ const SearchCouriers = () => {
                                 }}
                                 onClick={(event) => {
                                   event.stopPropagation();
-                                  // callCreateEmployemnt({
-                                  //   variables: {
-                                  //     courierId: courier.id,
-                                  //     companyId: '1',
-                                  //     endDate: '123',
-                                  //     startDate: '456',
-                                  //   },
-                                  // });
-                                  handleOpenModal();
+
+                                  handleOpenModal(courier.id);
                                 }}
                               >
                                 Affecter
@@ -976,10 +1096,11 @@ const SearchCouriers = () => {
                               onClick={() => {
                                 callCreateEmployemnt({
                                   variables: {
-                                    courierId: courier.id,
-                                    companyId: '1',
-                                    endDate: '123',
-                                    startDate: '456',
+                                    courierId: idCourier as any,
+                                    companyId: companyData?.companyByUserId
+                                      .id as any,
+                                    endDate: '2023-10-30T08:00:00Z',
+                                    startDate: '2023-10-15T08:00:00Z',
                                   },
                                 });
                               }}

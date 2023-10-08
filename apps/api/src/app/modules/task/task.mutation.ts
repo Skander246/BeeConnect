@@ -23,7 +23,7 @@ export default {
       employmentId: objectIdArg,
     },
     pre: async ({ employmentId, ...args }) => {
-      return { ...args, employmentId: Number(employmentId) };
+      return { ...args, employmentId: employmentId };
     },
     authorizationRoles: [ROLE.COMPANY, ROLE.COURIER],
   }),

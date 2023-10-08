@@ -8,6 +8,7 @@ import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import Assessment from '@mui/icons-material/Assessment';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import BusinessIcon from '@mui/icons-material/Business';
+import Class from '@mui/icons-material/Class';
 import Dashboard from '@mui/icons-material/Dashboard';
 import DriveEtaIcon from '@mui/icons-material/DriveEta';
 import EventNoteIcon from '@mui/icons-material/EventNote';
@@ -17,6 +18,7 @@ import MapsHomeWorkIcon from '@mui/icons-material/MapsHomeWork';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import PeopleIcon from '@mui/icons-material/People';
 import PersonSearchIcon from '@mui/icons-material/PersonSearch';
+import SettingsSuggest from '@mui/icons-material/SettingsSuggest';
 import Telegram from '@mui/icons-material/Telegram';
 import WorkIcon from '@mui/icons-material/Work';
 import List from '@mui/material/List';
@@ -114,6 +116,16 @@ const menuPaths: Record<ROLE, Paths[]> = {
           title: 'Gestion des rapports',
           path: '/reports',
           Icon: FlagIcon,
+        },
+        {
+          title: 'Catégorie des réclamations',
+          path: '/report/category',
+          Icon: Class,
+        },
+        {
+          title: 'Type des réclamations',
+          path: '/report/type',
+          Icon: SettingsSuggest,
         },
       ],
       path: '/',
