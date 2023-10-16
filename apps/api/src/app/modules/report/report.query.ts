@@ -16,6 +16,11 @@ export default {
     },
     authorizationRoles: [ROLE.ALL],
   }),
+  allreports: new GraphQLListRequest({
+    model: 'report',
+    type: ReportType,
+    authorizationRoles: [ROLE.ADMIN],
+  }),
   report: new GraphQLGetRequest({
     model: 'report',
     type: ReportType,

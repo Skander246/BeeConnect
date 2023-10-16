@@ -91,6 +91,8 @@ export const COMPANY_FRAGMENT = new Fragment('company', {
             courierId: z.string(),
           },
         ],
+        lng: z.number(),
+        lat: z.number(),
       },
       companyId: z.string(),
       tasks: [

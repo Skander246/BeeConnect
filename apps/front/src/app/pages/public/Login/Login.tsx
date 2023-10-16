@@ -55,10 +55,15 @@ export default function Login() {
     login({ variables: variables });
   };
 
-  if (user) {
+  if (user?.role === 'COMPANY') {
+    return <Navigate to={params.get('from') || '/company/couriers'} replace />;
+  }
+  if (user?.role === 'COURIER') {
     return <Navigate to={params.get('from') || '/courier/dashboard'} replace />;
   }
-
+  if (user?.role === 'ADMIN') {
+    return <Navigate to={params.get('from') || '/admin/dashboard'} replace />;
+  }
   return (
     <div
       css={{
@@ -103,7 +108,7 @@ export default function Login() {
               color: '#fff',
             }}
           >
-            {t('LOGIN.TITLE')}
+            Linking Delivery System
           </h1>
         </div>
       </div>

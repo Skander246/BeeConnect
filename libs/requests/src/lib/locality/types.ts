@@ -203,6 +203,8 @@ export const LOCALITY_FRAGMENT = new Fragment('Locality', {
               courierId: z.string(),
             },
           ],
+          lng: z.number(),
+          lat: z.number(),
         },
       ],
     },

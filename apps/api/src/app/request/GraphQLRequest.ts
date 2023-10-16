@@ -299,3 +299,41 @@ export class GraphQLRequest<
     return this.fn(args, req, info);
   }
 }
+
+export class GraphQLSubscription {
+  type: GraphQLOutputType;
+  args?: Record<string, { type: GraphQLInputType }>;
+  options: { authorizationRoles: ROLE[] };
+  operation = 'Subscription';
+
+  fn: (...args: any[]) => any;
+  resolve?: (...args: any[]) => any;
+
+  constructor(config: {
+    type: GraphQLOutputType;
+    args?: Record<string, { type: GraphQLInputType }>;
+    authorizationRoles: ROLE[];
+    subscribe: (args: any, req: LocalRequest, info: GraphQLResolveInfo) => any;
+    resolve?: (...args: any[]) => any;
+  }) {
+    const { type, args, subscribe, resolve, ...options } = config;
+
+    this.type = type;
+
+    this.args = args;
+    this.options = options;
+
+    this.fn = subscribe;
+    this.resolve = resolve;
+  }
+
+  subscribe = (...args: any[]) => {
+    return this.request(...args);
+  };
+
+  @Auth()
+  @Populate()
+  request(...args: any[]) {
+    return this.fn(...args);
+  }
+}

@@ -183,6 +183,8 @@ export const GOVERNORATE_FRAGMENT = new Fragment('Governorate', {
           courierId: z.string(),
         },
       ],
+      lng: z.number(),
+      lat: z.number(),
     },
   ],
 });

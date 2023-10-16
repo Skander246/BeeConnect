@@ -86,7 +86,7 @@ const RegisterCompany = () => {
           sx={{
             width: '50%',
             height: '100%',
-            backgroundImage: "url('../../../assets/logcourier.jpeg')",
+            backgroundImage: "url('../../../assets/registerCompany.png')",
             backgroundPosition: 'center',
             backgroundSize: 'cover',
             filter: 'brightness(40%)',
@@ -104,7 +104,7 @@ const RegisterCompany = () => {
           }}
         >
           <Typography variant="h4" sx={{ mb: '1.5rem' }}>
-            Sign in as Company
+            S'inscrire en tant qu'entreprise{' '}
           </Typography>
           <Card
             sx={{
@@ -153,6 +153,7 @@ const RegisterCompany = () => {
               <TextField
                 {...register('password')}
                 label="password"
+                type="password"
                 fullWidth
                 margin="normal"
               />

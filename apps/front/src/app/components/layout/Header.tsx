@@ -1,4 +1,3 @@
-import { use } from 'i18next';
 import localforage from 'localforage';
 import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -6,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import Avatar from '@components/data-display/Avatar';
 import InputSelectLanguage from '@components/inputs/InputSelectLanguage';
 import { getToken, setToken } from '@config/apollo';
+import i18n from '@config/i18n';
 import useUser from '@hooks/useUser';
 import { ROLE } from '@libs/auth';
 import { mutation } from '@libs/graphql';
@@ -13,6 +13,7 @@ import { LOGOUT_MUTATION } from '@libs/requests/lib/auth/documents';
 import MenuIcon from '@mui/icons-material/Menu';
 import Notifications from '@mui/icons-material/Notifications';
 import SearchIcon from '@mui/icons-material/Search';
+import { Select } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
 import Fade from '@mui/material/Fade';
 import IconButton from '@mui/material/IconButton';
@@ -81,17 +82,30 @@ const UserMenu = ({
     </Menu>
   );
 };
-
+const languages = [
+  { code: 'en', label: 'English', icon: '🇺🇸' },
+  { code: 'fr', label: 'Français', icon: '🇫🇷' },
+  { code: 'es', label: 'Español', icon: '🇪🇸' },
+  { code: 'ar', label: 'العربية', icon: '🇸🇦' },
+];
 export default function Header({ className }: HeaderProps) {
   const { palette } = useTheme();
   const user = useUser();
   const [avatarAnchorEl, setAvatarAnchorEl] = useState<null | HTMLElement>(
     null,
   );
+  const [language, setLanguage] = useState('fr');
+
   const [isSearchOpen, setSearchOpen] = useState(false);
   const handleSearchClick = () => {
     setSearchOpen(!isSearchOpen);
   };
+
+  const handleChange = (event: any) => {
+    setLanguage(event.target.value);
+    i18n.changeLanguage(event.target.value);
+  };
+
   return (
     <div
       className={className}
@@ -188,27 +202,17 @@ export default function Header({ className }: HeaderProps) {
             flexDirection: 'column',
           }}
         >
-          <span css={{ fontWeight: 'Bold' }}>
-            1250{' '}
-            <span
-              css={{
-                color: '#FB6D10',
-                opacity: '0.67',
-                fontSize: 'small',
-              }}
-            >
-              (DT)
-            </span>
-          </span>{' '}
-          <span
-            css={{
-              color: '#F7F7FE',
-              opacity: '0.67',
-              fontSize: 'small',
-            }}
+          <Select
+            value={language}
+            onChange={handleChange}
+            sx={{ color: 'white' }}
           >
-            Solde du Compte{' '}
-          </span>
+            {languages.map((option) => (
+              <MenuItem key={option.code} value={option.code}>
+                {option.icon} {option.label}
+              </MenuItem>
+            ))}
+          </Select>
         </div>{' '}
         <IconButton
           css={{

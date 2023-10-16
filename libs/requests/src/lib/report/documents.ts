@@ -21,6 +21,23 @@ export const REPORTS_QUERY = new Document({
   },
 });
 
+export const ALLREPORTS_QUERY = new Document({
+  operationName: 'allreports',
+  schema: {
+    count: z.number(),
+    offset: z.number(),
+    data: [REPORT_FRAGMENT],
+    limit: z.number(),
+  },
+  operationType: 'query',
+  variables: {
+    offset: { type: z.number().optional() },
+    limit: { type: z.number().optional() },
+    sort: { type: z.string().optional() },
+    order: { type: z.string().optional() },
+  },
+});
+
 export const REPORT_QUERY = new Document({
   operationName: 'report',
   schema: REPORT_FRAGMENT,

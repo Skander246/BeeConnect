@@ -37,6 +37,7 @@ import taskMutations from '@modules/task/task.mutation';
 import tokenMutations from '@modules/token/token.mutation';
 import userMutations from '@modules/user/user.mutation';
 import vehicleMutations from '@modules/vehicle/vehicle.mutation';
+import userSubscription from '@modules/user/user.subscription';
 
 async function addModule(object: Record<string, any>, moduleName: string) {
   const gql = await Promise.all(
@@ -94,6 +95,10 @@ export default async () => {
       addModule(tokenMutations, 'TOKEN'),
       addModule(userMutations, 'USER'),
       addModule(vehicleMutations, 'VEHICLE'),
+      addModule(
+        { updateCourierLocation: userSubscription.updateCourierLocation },
+        'CORRIER',
+      ),
     ]),
   ]);
 
@@ -105,6 +110,12 @@ export default async () => {
     mutation: new GraphQLObjectType({
       name: 'Mutation',
       fields: mutations.reduce((result, row) => ({ ...result, ...row }), {}),
+    }),
+    subscription: new GraphQLObjectType({
+      name: 'Subscription',
+      fields: {
+        trackUser: userSubscription.trackUser,
+      },
     }),
   });
 };

@@ -90,10 +90,10 @@ const RegisterCourier = () => {
           sx={{
             width: '50%',
             height: '100%',
-            backgroundImage: "url('../../../assets/logcourier.jpeg')",
+            backgroundImage: "url('../../../assets/hours.png')",
             backgroundPosition: 'center',
             backgroundSize: 'cover',
-            filter: 'brightness(40%)',
+            filter: 'brightness(60%)',
           }}
         ></Box>
         <Box
@@ -108,7 +108,7 @@ const RegisterCourier = () => {
           }}
         >
           <Typography variant="h4" sx={{ mb: '1.5rem' }}>
-            Sign in as Courier
+            S'inscrire en tant que courrier{' '}
           </Typography>
           <Card
             sx={{
@@ -160,6 +160,7 @@ const RegisterCourier = () => {
                 {...register('password')}
                 label="password"
                 fullWidth
+                type="password"
                 margin="normal"
                 multiline
               />

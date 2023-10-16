@@ -10,7 +10,7 @@ export enum Language {
 export const defaultLanguage =
   window.navigator.languages.find((language) =>
     Object.values(Language).some((locale) => locale === language.slice(2)),
-  ) || 'en';
+  ) || 'fr';
 
 export const supportedLanguages = [
   { code: Language.EN, name: 'English' },

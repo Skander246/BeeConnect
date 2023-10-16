@@ -82,7 +82,7 @@ const LandingPage = () => {
             width: '60%',
             height: '100%',
             display: 'flex',
-            backgroundImage: "url('../../../assets/logobee.jpeg')",
+            backgroundImage: "url('../../../assets/rename.jpg')",
             backgroundPosition: 'center',
             backgroundSize: 'cover',
             bgcolor: '#ffffff',
@@ -99,139 +99,137 @@ const LandingPage = () => {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            bgcolor: '#FFA500',
+            bgcolor: '#FB6D10',
           }}
         >
-          {' '}
-          <Select
-            value={language}
-            onChange={handleChange}
-            sx={{ position: 'absolute', top: '2rem', right: '4rem' }}
-          >
-            {languages.map((option) => (
-              <MenuItem key={option.code} value={option.code}>
-                {option.icon} {option.label}
-              </MenuItem>
-            ))}
-          </Select>
-          <Typography variant="h3" sx={{ color: '#ffffff' }}>
-            {t('LandingGreetings')}
-          </Typography>
-          <Typography variant="h6" sx={{ color: '#ffffff', mt: '1.5rem' }}>
-            {t('PlatformDescription')}
-          </Typography>
-          <ul
-            css={{
-              color: '#ffffff',
-              mt: '1.5rem',
-              paddingLeft: '1.5rem',
-              listStyleType: 'disc',
-            }}
-          >
-            <li>{t('PlatformSpecifications.FIRST')}</li>
-            <li>{t('PlatformSpecifications.SECOND')}</li>
-            <li>{t('PlatformSpecifications.THIRD')}</li>
-            <li>{t('PlatformSpecifications.FOURTH')}</li>
-          </ul>
-          <Button
-            variant="contained"
-            css={{
-              fontSize: '1.5rem',
-              padding: '1rem 2rem',
-              backgroundColor: 'white',
-              color: 'black',
-              borderRadius: '5px',
-              border: 'none',
-              cursor: 'pointer',
-              marginTop: '1rem',
-            }}
-            onClick={handleOpen}
-          >
-            {t('LEARNMORE')}
-          </Button>
-          <Modal
-            open={open}
-            onClose={handleClose}
+          <div
             css={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              height: '100vh',
+              flexDirection: 'column',
+              width: '90%',
             }}
           >
-            <div
+            <Select
+              value={language}
+              onChange={handleChange}
+              sx={{ position: 'absolute', top: '2rem', right: '4rem' }}
+            >
+              {languages.map((option) => (
+                <MenuItem key={option.code} value={option.code}>
+                  {option.icon} {option.label}
+                </MenuItem>
+              ))}
+            </Select>
+            <Typography variant="h3" sx={{ color: '#ffffff' }}>
+              {t('LandingGreetings')}
+            </Typography>
+            <Typography variant="h6" sx={{ color: '#ffffff', mt: '1.5rem' }}>
+              {t('PlatformDescription')}
+            </Typography>
+            <ul
               css={{
-                backgroundColor: '#fff',
-                borderRadius: '10px',
-                padding: '10px',
-                maxWidth: '600px',
-                width: '90%',
-                maxHeight: '600px',
-                overflow: 'auto',
+                color: '#ffffff',
+                mt: '1.5rem',
+                paddingLeft: '1.5rem',
+                listStyleType: 'disc',
               }}
             >
-              {' '}
+              <li>{t('PlatformSpecifications.FIRST')}</li>
+              <li>{t('PlatformSpecifications.SECOND')}</li>
+              <li>{t('PlatformSpecifications.THIRD')}</li>
+              <li>{t('PlatformSpecifications.FOURTH')}</li>
+            </ul>
+            <Button
+              variant="contained"
+              css={{
+                fontSize: '1.5rem',
+                padding: '1rem 2rem',
+                backgroundColor: 'white',
+                color: 'black',
+                borderRadius: '5px',
+                border: 'none',
+                cursor: 'pointer',
+                marginTop: '1rem',
+              }}
+              onClick={handleOpen}
+            >
+              {t('LEARNMORE')}
+            </Button>
+            <Modal
+              open={open}
+              onClose={handleClose}
+              css={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: '100vh',
+              }}
+            >
               <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'flex-end',
+                css={{
+                  backgroundColor: '#fff',
+                  borderRadius: '10px',
+                  padding: '10px',
+                  maxWidth: '600px',
+                  width: '90%',
+                  maxHeight: '600px',
+                  overflow: 'auto',
                 }}
               >
-                <Button
-                  css={{
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: '20px',
-                    color: 'red',
+                {' '}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
                   }}
-                  onClick={handleClose}
                 >
-                  X
-                </Button>
-              </div>
-              <Typography variant="h4" align="center">
-                Choose your role to get started:
-              </Typography>
-              <Typography
-                variant="body1"
-                align="center"
-                css={{ marginTop: '16px' }}
-              >
-                Join our platform for efficient package delivery and reliable
-                service. Discover job opportunities or find couriers for your
-                company.
-              </Typography>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <Card
-                  css={{
-                    margin: '16px',
-                    borderRadius: '10px',
-                    width: 'calc(50% - 32px)',
-                    height: '240px',
-                    position: 'relative',
-                    border:
-                      selectedCard === 'company'
-                        ? '2px solid green'
-                        : '2px solid transparent',
-                    cursor: 'pointer',
-                  }}
-                  onClick={handleCompanyClick}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      height: '100%',
+                  <Button
+                    css={{
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: '20px',
+                      color: 'red',
                     }}
+                    onClick={handleClose}
+                  >
+                    X
+                  </Button>
+                </div>
+                <Typography variant="h4" align="center">
+                  Choose your role to get started:
+                </Typography>
+                <Typography
+                  variant="body1"
+                  align="center"
+                  css={{ marginTop: '16px' }}
+                >
+                  Join our platform for efficient package delivery and reliable
+                  service. Discover job opportunities or find couriers for your
+                  company.
+                </Typography>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <Card
+                    css={{
+                      margin: '16px',
+                      borderRadius: '10px',
+                      width: 'calc(50% - 32px)',
+                      height: '240px',
+                      position: 'relative',
+                      border:
+                        selectedCard === 'company'
+                          ? '2px solid green'
+                          : '2px solid transparent',
+                      cursor: 'pointer',
+                    }}
+                    onClick={handleCompanyClick}
                   >
                     <div
                       style={{
@@ -239,59 +237,59 @@ const LandingPage = () => {
                         flexDirection: 'column',
                         justifyContent: 'center',
                         alignItems: 'center',
+                        height: '100%',
                       }}
                     >
                       <div
                         style={{
-                          flex: '1',
                           display: 'flex',
-                          alignItems: 'center',
+                          flexDirection: 'column',
                           justifyContent: 'center',
+                          alignItems: 'center',
                         }}
                       >
-                        <Avatar
-                          alt="Courier Avatar"
-                          src="../../../assets/company.png"
-                          css={{ width: '90%', height: '90%' }}
-                        />
-                      </div>
-                      <div
-                        style={{
-                          textAlign: 'center',
-                          padding: '12px',
-                          color: 'black',
-                        }}
-                      >
-                        <Typography variant="h6">
-                          Sign up as a company
-                        </Typography>
+                        <div
+                          style={{
+                            flex: '1',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Avatar
+                            alt="Courier Avatar"
+                            src="../../../assets/company.png"
+                            css={{ width: '90%', height: '90%' }}
+                          />
+                        </div>
+                        <div
+                          style={{
+                            textAlign: 'center',
+                            padding: '12px',
+                            color: 'black',
+                          }}
+                        >
+                          <Typography variant="h6">
+                            Sign up as a company
+                          </Typography>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </Card>
-                <Card
-                  css={{
-                    margin: '16px',
-                    borderRadius: '10px',
-                    width: 'calc(50% - 32px)',
-                    height: '240px',
-                    position: 'relative',
-                    border:
-                      selectedCard === 'courier'
-                        ? '2px solid green'
-                        : '2px solid transparent',
-                    cursor: 'pointer',
-                  }}
-                  onClick={handleCourierClick}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      height: '100%',
+                  </Card>
+                  <Card
+                    css={{
+                      margin: '16px',
+                      borderRadius: '10px',
+                      width: 'calc(50% - 32px)',
+                      height: '240px',
+                      position: 'relative',
+                      border:
+                        selectedCard === 'courier'
+                          ? '2px solid green'
+                          : '2px solid transparent',
+                      cursor: 'pointer',
                     }}
+                    onClick={handleCourierClick}
                   >
                     <div
                       style={{
@@ -299,64 +297,75 @@ const LandingPage = () => {
                         flexDirection: 'column',
                         justifyContent: 'center',
                         alignItems: 'center',
+                        height: '100%',
                       }}
                     >
                       <div
                         style={{
-                          flex: '1',
                           display: 'flex',
-                          alignItems: 'center',
+                          flexDirection: 'column',
                           justifyContent: 'center',
+                          alignItems: 'center',
                         }}
                       >
-                        <Avatar
-                          alt="Courier Avatar"
-                          src="../../../assets/courier.png"
-                          css={{ width: '90%', height: '90%' }}
-                        />
-                      </div>
-                      <div
-                        style={{
-                          textAlign: 'center',
-                          padding: '12px',
-                          color: 'black',
-                        }}
-                      >
-                        <Typography variant="h6">
-                          Sign up as a Courier
-                        </Typography>
+                        <div
+                          style={{
+                            flex: '1',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Avatar
+                            alt="Courier Avatar"
+                            src="../../../assets/courier.png"
+                            css={{ width: '90%', height: '90%' }}
+                          />
+                        </div>
+                        <div
+                          style={{
+                            textAlign: 'center',
+                            padding: '12px',
+                            color: 'black',
+                          }}
+                        >
+                          <Typography variant="h6">
+                            Sign up as a Courier
+                          </Typography>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </Card>{' '}
-                <Button
-                  variant="contained"
-                  css={{
-                    padding: '1rem',
-                    background: 'linear-gradient(to right, #FF8C00, #FF4500)',
-                    color: '#fff',
-                    borderRadius: '8px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    marginTop: '1rem',
-                    width: '100%',
-                    alignSelf: 'center',
-                    '&:hover': {
-                      background: 'linear-gradient(to right, #FFA500, #FF8C00)',
-                    },
-                    '&:disabled': {
-                      background: '#9e9e9e',
-                      cursor: 'not-allowed',
-                    },
-                  }}
-                  onClick={handleSignUpClick}
-                  disabled={!selectedCard}
-                >
-                  Sign up
-                </Button>
+                  </Card>{' '}
+                  <Button
+                    variant="contained"
+                    css={{
+                      padding: '1rem',
+                      background: 'linear-gradient(to right, #FF8C00, #FF4500)',
+                      color: '#fff',
+                      borderRadius: '8px',
+                      border: 'none',
+                      cursor: 'pointer',
+                      marginTop: '1rem',
+                      width: '100%',
+                      alignSelf: 'center',
+                      '&:hover': {
+                        background:
+                          'linear-gradient(to right, #FFA500, #FF8C00)',
+                      },
+                      '&:disabled': {
+                        background: '#9e9e9e',
+                        cursor: 'not-allowed',
+                      },
+                    }}
+                    onClick={handleSignUpClick}
+                    disabled={!selectedCard}
+                  >
+                    Sign up
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Modal>
+            </Modal>
+          </div>
         </Box>
       </Box>
     </I18nextProvider>

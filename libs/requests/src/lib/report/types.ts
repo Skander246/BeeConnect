@@ -93,6 +93,8 @@ export const REPORT_FRAGMENT = new Fragment('report', {
               courierId: z.string(),
             },
           ],
+          lng: z.number(),
+          lat: z.number(),
         },
         companyId: z.string(),
         tasks: [
@@ -291,6 +293,8 @@ export const REPORT_FRAGMENT = new Fragment('report', {
         courierId: z.string(),
       },
     ],
+    lng: z.number(),
+    lat: z.number(),
   },
   status: z.enum(['PENDING', 'RESOLVED', 'ARCHIVED']),
   courierId: z.string(),

@@ -5,6 +5,8 @@ import {
   GraphQLObjectType,
   GraphQLString,
 } from 'graphql';
+import { resolveUrl } from '@utils/url';
+import { serverUrl } from '@config/vars';
 
 import { BrandType } from '@modules/brand/brand.type';
 import { ModelType } from '@modules/model/model.type';
@@ -16,7 +18,10 @@ export const VehicleType: GraphQLObjectType<Vehicle> = new GraphQLObjectType({
   fields: () => ({
     id: { type: GraphQLID },
     name: { type: GraphQLString },
-    image: { type: GraphQLString },
+    image: {
+      type: GraphQLString,
+      resolve: (type) => resolveUrl(serverUrl, 'public/' + type.image),
+    },
     brandId: { type: GraphQLID },
     brand: { type: BrandType },
     modelId: { type: GraphQLID },

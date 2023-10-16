@@ -1,246 +1,306 @@
-import React, { useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import z from 'zod';
+import { useContext, useEffect, useState, useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import zod from 'zod';
 
-import VehicleInformations from '@components/courier/VehicleInformation';
+import Autocomplete, {
+  AutocompleteOption,
+} from '@components/inputs/AutoComplete';
+import Submit from '@components/inputs/Submit';
+import TextField from '@components/inputs/TextField';
+import makeCrud, { CrudFormProps } from '@components/ui/Crud/Crud';
+import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useSnackBar } from '@hooks/useSnackBar';
-import { mutation } from '@libs/graphql';
-import { CREATE_VEHICLE_MUTATION } from '@libs/requests/lib/vehicle/documents';
-import DirectionsCarFilledOutlinedIcon from '@mui/icons-material/DirectionsCarFilledOutlined';
-import { Button, Modal, TextField } from '@mui/material';
+import { query } from '@libs/graphql';
+import { BRANDS_QUERY, BRAND_QUERY } from '@libs/requests/brand/documents';
+import { REPORT_CATEGORIES_QUERY } from '@libs/requests/lib/reportCategory/documents';
+import { MODELS_QUERY, MODEL_QUERY } from '@libs/requests/model/documents';
+import {
+  CREATE_VEHICLE_MUTATION,
+  UPDATE_VEHICLE_MUTATION,
+  DELETE_VEHICLE_MUTATION,
+  VEHICLES_QUERY,
+  VEHICLE_QUERY,
+} from '@libs/requests/vehicle/documents';
+import Cloud from '@mui/icons-material/CloudUpload';
+import FormControl from '@mui/material/FormControl';
+import InputLabel from '@mui/material/InputLabel';
+import MenuItem from '@mui/material/MenuItem';
+import Select, { SelectChangeEvent } from '@mui/material/Select';
 
-const schema = z
-  .object({
-    brandId: z.string(),
-    modelId: z.string(),
-    courierId: z.string(),
-    capacity: z.number(),
-    image: z.string(),
+const useListVehicles = query(VEHICLES_QUERY, [
+  'id',
+  'image',
+  'brand.name',
+  'model.name',
+  'capacity',
+  'modelId',
+  'brandId',
+  'registrationNumber',
+]);
+const useListmodels = query(MODELS_QUERY, ['id', 'name']);
+const useListBrands = query(BRANDS_QUERY, ['id', 'name']);
 
-    registrationNumber: z.string().min(5),
-  })
-  .required();
+const updatePaths = [
+  'id',
+  'image',
+  'brand.name',
+  'model.name',
+  'capacity',
+  'modelId',
+  'brandId',
+  'registrationNumber',
+] satisfies (typeof VEHICLE_QUERY._paths)[];
 
-const useAddVehicle = mutation(CREATE_VEHICLE_MUTATION);
+interface VehicleFormProps
+  extends CrudFormProps<typeof VEHICLE_QUERY, typeof updatePaths> {
+  onSubmit: (values: typeof CREATE_VEHICLE_MUTATION._variables) => void;
+}
 
-const VehicleDetails = () => {
-  const [open, setOpen] = useState(false);
-  const { openSnackbar } = useSnackBar();
-  const [imageUploaded, setImageUploaded] = useState<File | null>(null);
+const schema = zod.object({
+  registrationNumber: zod.string(),
+  brandId: zod.string(),
+  capacity: zod.coerce.number().int(),
+  modelId: zod.string(),
+  image: zod.custom<File>(),
+});
 
-  const [callVehicle] = useAddVehicle({
-    onCompleted: () => {
-      openSnackbar({
-        message: 'Votre voitrue a été ajouter',
-        severity: 'success',
-      });
-    },
-    onError: (error) => {
-      openSnackbar({ message: error.message, severity: 'error' });
-    },
+function VehicleForm({ onSubmit, isCreate, item }: VehicleFormProps) {
+  const open = useContext(SnackBarContext);
+  const { data: listVehicles } = useListVehicles({
+    fetchPolicy: 'network-only',
+  });
+  const { data: listModels } = useListmodels({
+    fetchPolicy: 'network-only',
+  });
+  const { data: listBrands } = useListBrands({
+    fetchPolicy: 'network-only',
   });
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const [previewFile, setPreview] = useState<string>('');
 
-    if (!file) {
-      return;
-    }
-    console.log(file);
-
-    // Set the File object directly as the imageUploaded state
-    setImageUploaded(file);
-  };
-
-  const { handleSubmit, register, setValue, formState } = useForm({
+  const { handleSubmit, control, reset, setValue } = useForm({
     defaultValues: {
-      image: '', // Empty string as default for image
-      brandId: '1',
-      modelId: '2',
-      courierId: '1',
+      registrationNumber: '',
+      brandId: '',
+      modelId: '',
       capacity: 0,
-      registrationNumber: '12ABC34',
+      courierId: '',
+      image: {} as File,
     },
     resolver: zodResolver(schema),
   });
 
-  const onSubmit = (variables: {
-    brandId: string;
-    modelId: string;
-    courierId: string;
-    image: string;
-    capacity: number;
-    registrationNumber: string;
-  }) => {
-    console.log('Form submitted:', variables);
-    const imageBase64 = imageUploaded ? URL.createObjectURL(imageUploaded) : '';
-    console.log(imageBase64, 'wa');
-
-    callVehicle({
-      variables: {
-        ...variables,
-        image: imageBase64,
-      },
-    });
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const handleClick = () => {
+    inputRef.current?.click();
+  };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.currentTarget.files ?? []);
+    validateFile(files);
+  };
+  const validateFile = (files: File[] | null) => {
+    if (files?.length) {
+      const f = files[0];
+      if (!f.type.startsWith('image/')) {
+        open({ message: 'Please select an image file', severity: 'error' });
+      } else {
+        setSelectedFiles(files);
+        setValue('image', files[0]);
+      }
+    }
   };
 
-  const handleOpen = () => {
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-  };
+  useEffect(() => {
+    if (item) {
+      reset({
+        registrationNumber: item.registrationNumber,
+        modelId: item.modelId,
+        brandId: item.brandId,
+        capacity: item.capacity,
+      });
+      setPreview(item.image);
+    }
+  }, [item, reset, setPreview]);
 
   return (
-    <div>
-      <div
-        css={{
-          marginTop: '30px',
-          display: 'flex',
-          alignItems: 'center',
+    <form
+      onSubmit={handleSubmit(onSubmit, (e) => {
+        console.log(e);
+
+        open({ message: 'Donnés invalides', severity: 'error' });
+      })}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        gap: '1rem',
+      }}
+    >
+      <h2
+        style={{
+          marginBottom: '1.5rem',
+          textAlign: 'center',
+          fontWeight: 'bold',
+          fontSize: '1.5rem',
         }}
       >
-        <DirectionsCarFilledOutlinedIcon
-          sx={{ width: '18px', height: '18px', color: '#FB6D10' }}
-        />
-        <span
-          css={{
-            marginLeft: '5px',
-            color: '#878A99',
-            fontSize: '13px',
-            cursor: 'pointer',
-          }}
-        >
-          {' '}
-          &gt; &nbsp; Détails des véhicules
-        </span>
-      </div>
+        {isCreate ? 'Ajouter une véhicule' : 'Modifier une véhicule'}
+      </h2>
       <div
-        css={{
+        style={{
           display: 'flex',
-          marginTop: '10px',
           flexDirection: 'column',
+          flex: 1,
+          gap: '1rem',
+          overflowX: 'hidden',
+          padding: '0.5rem',
         }}
       >
-        <span css={{ fontWeight: 'bold', fontSize: '16px' }}>
-          Détails des véhicules
-        </span>
-        <div css={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span
-            css={{
-              marginTop: '5px',
-
-              color: '#878A99',
-              fontSize: '12px',
-            }}
-          >
-            Sed ut perspiciatis unde omnis iste nluptatem accustium doloemue
-            laudntium
-          </span>
-          <Button
+        <TextField
+          control={control}
+          type="text"
+          name="registrationNumber"
+          label="registrationNumber"
+          style={{ width: '100%' }}
+        />
+        <TextField
+          control={control}
+          type="number"
+          name="capacity"
+          label="Capcité"
+          style={{ width: '100%' }}
+        />
+        <FormControl fullWidth style={{ width: '100%' }}>
+          <Autocomplete
+            name="brandId"
+            label="brand"
             variant="outlined"
-            sx={{
-              width: '120px',
-              color: 'white',
-
-              textTransform: 'none',
-              border: '1px solid #151927',
-              background: '#151927',
-              '&:hover': { backgroundColor: '#151927' },
-            }}
-            type="submit"
-            onClick={handleOpen}
-          >
-            Modifier
-          </Button>
-        </div>
+            control={control}
+            fullWidth={true}
+            api={useListBrands}
+          />
+        </FormControl>
+        <FormControl fullWidth style={{ width: '100%' }}>
+          <Autocomplete
+            name="modelId"
+            label="model"
+            variant="outlined"
+            control={control}
+            fullWidth={true}
+            api={useListmodels}
+          />
+        </FormControl>
       </div>
-      <VehicleInformations />
-      <Modal
-        open={open}
-        onClose={handleClose}
-        css={{
+      <div
+        onClick={handleClick}
+        style={{
+          marginBottom: '1rem',
+          marginTop: '1rem',
+          padding: '1rem',
           display: 'flex',
+          justifyContent: 'space-evenly',
           alignItems: 'center',
-          justifyContent: 'center',
+          gap: '0.5rem',
+          backgroundColor: '#1519271C',
+          color: '#FF5A00',
+          borderRadius: '0.5rem',
+          cursor: 'pointer',
         }}
       >
         <div
-          css={{
-            backgroundColor: '#fff',
-            borderRadius: '10px',
-            width: '800px',
-            height: '600px',
-            paddingTop: '20px',
-            paddingLeft: '40px',
-            paddingRight: '50px',
-            paddingBottom: '20px',
+          style={{
+            padding: '1rem',
+            marginTop: '1rem',
             display: 'flex',
             flexDirection: 'column',
+            alignItems: 'center',
           }}
         >
-          <div>
-            <h2>Ajouter votre véhicule</h2>
-          </div>
-          <div>
-            <span css={{ color: '#707070', fontSize: '13px' }}>
-              Modifiez des informations de base, comme votre nom ou votre
-              adresse e-mail.
-            </span>{' '}
-          </div>
-          <div>
-            <form
-              onSubmit={handleSubmit(onSubmit, (e) => {
-                console.log(e);
-              })}
-            >
-              <input
-                {...register('image')}
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-              />
-              <TextField
-                {...register('brandId')}
-                label="brand"
-                fullWidth
-                margin="normal"
-              />
-              <TextField
-                {...register('modelId')}
-                label="name"
-                fullWidth
-                margin="normal"
-              />
-              <TextField
-                {...register('capacity')}
-                label="email"
-                fullWidth
-                margin="normal"
-              />
-              <TextField
-                {...register('registrationNumber')}
-                label="password"
-                fullWidth
-                margin="normal"
-              />
-              <Button
-                variant="contained"
-                color="primary"
-                fullWidth
-                sx={{ mt: '2rem' }}
-                type="submit"
-              >
-                Register
-              </Button>{' '}
-            </form>
-          </div>
+          <Cloud />
+          <span>
+            {selectedFiles.length
+              ? 'Click to change file'
+              : 'Choose some files to upload'}
+          </span>
+          <input
+            type="file"
+            ref={inputRef}
+            style={{ display: 'none' }}
+            onChange={handleChange}
+          />
         </div>
-      </Modal>
-    </div>
+        {!!selectedFiles.length && (
+          <div
+            style={{
+              padding: '1rem',
+              marginTop: '1rem',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: 'flex',
+              justifyContent: 'center',
+            }}
+          >
+            {selectedFiles.map((file, i) => (
+              <div key={file.name}>
+                <img
+                  src={URL.createObjectURL(file)}
+                  alt="prev"
+                  width={24}
+                  height={24}
+                />
+                <span
+                  key={i}
+                  style={{
+                    color: '#FF5A00',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {file.name}
+                </span>
+              </div>
+            ))}
+            {previewFile && !selectedFiles.length && (
+              <img src={previewFile} alt="prev" width={24} height={24} />
+            )}
+          </div>
+        )}
+      </div>
+      <Submit
+        color="primary"
+        type="submit"
+        fullWidth
+        variant="contained"
+        style={{
+          color: 'white',
+          width: '100%',
+        }}
+      >
+        Soumettre
+      </Submit>
+    </form>
   );
-};
+}
 
-export default VehicleDetails;
+const Crud = makeCrud({
+  List: VEHICLES_QUERY,
+  headers: [
+    { title: 'ID', key: 'id', dataIndex: 'id' },
+    {
+      title: 'RegistrationNumber',
+      key: 'registrationNumber',
+      dataIndex: 'registrationNumber',
+    },
+  ],
+  Delete: DELETE_VEHICLE_MUTATION,
+  Update: UPDATE_VEHICLE_MUTATION,
+  Create: CREATE_VEHICLE_MUTATION,
+  Get: VEHICLE_QUERY,
+  Form: VehicleForm as any,
+  paths: ['id', 'registrationNumber', 'image', 'capacity'],
+  updatePaths,
+});
+
+export default function VehicleDetails() {
+  return <Crud />;
+}

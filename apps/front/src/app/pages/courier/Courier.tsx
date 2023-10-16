@@ -24,7 +24,7 @@ const Courier = () => {
 
             <Route path="/dashboard" element={<CourierDashboard />} />
             <Route path="/profile" element={<CourierProfile />} />
-            <Route path="/vehicleDetails" element={<VehicleDetails />} />
+            <Route path="/vehicleDetails/*" element={<VehicleDetails />} />
             <Route path="/emplois" element={<Employement />} />
             <Route path="/tasks" element={<TaskPage />} />
           </Routes>

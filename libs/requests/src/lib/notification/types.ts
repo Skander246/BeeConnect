@@ -185,6 +185,8 @@ export const NOTIFICATION_FRAGMENT = new Fragment('notification', {
         courierId: z.string(),
       },
     ],
+    lng: z.number(),
+    lat: z.number(),
   },
   companyId: z.string(),
   company: {
@@ -276,6 +278,8 @@ export const NOTIFICATION_FRAGMENT = new Fragment('notification', {
               courierId: z.string(),
             },
           ],
+          lng: z.number(),
+          lat: z.number(),
         },
         companyId: z.string(),
         tasks: [

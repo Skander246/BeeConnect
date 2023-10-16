@@ -80,6 +80,8 @@ export const TASK_FRAGMENT = new Fragment('task', {
           courierId: z.string(),
         },
       ],
+      lng: z.number(),
+      lat: z.number(),
     },
     companyId: z.string(),
     company: {

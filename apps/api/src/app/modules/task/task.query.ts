@@ -5,20 +5,54 @@ import { GraphQLListRequest } from '../../request/GraphQLListRequest';
 import { TaskType } from './task.type';
 import { objectIdArg } from '@utils/reg';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 export default {
   tasks: new GraphQLListRequest({
     model: 'task',
     type: TaskType,
     pre: async (args, req) => {
-      return { ...args, employment: { courier: { userId: req.user.id } } };
+      if (req.user.role === 'COURIER') {
+        return { ...args, employment: { courier: { userId: req.user.id } } };
+      }
+
+      return { ...args, employment: { company: { userId: req.user.id } } };
     },
-    authorizationRoles: [ROLE.ALL],
+    authorizationRoles: [ROLE.COURIER, ROLE.COMPANY],
+  }),
+  onGoingtasks: new GraphQLListRequest({
+    model: 'task',
+    type: TaskType,
+    pre: async (args, req) => {
+      const query: Prisma.TaskWhereInput = {
+        status: 'ONGOING',
+      };
+      if (req.user.role === 'COURIER') {
+        return {
+          ...args,
+          ...query,
+          employment: { courier: { userId: req.user.id } },
+        };
+      }
+
+      return {
+        ...args,
+        ...query,
+        employment: { company: { userId: req.user.id } },
+      };
+    },
+    authorizationRoles: [ROLE.COURIER, ROLE.COMPANY],
   }),
   tasksPerEmployment: new GraphQLListRequest({
     model: 'task',
     type: TaskType,
     args: {
-      employmentId: z.array(objectIdArg),
+      employmentId: objectIdArg,
+    },
+    pre: async ({ employmentId, ...args }, req) => {
+      return {
+        ...args,
+        employmentId: employmentId,
+      };
     },
     authorizationRoles: [ROLE.ALL],
   }),

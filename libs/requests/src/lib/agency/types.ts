@@ -213,6 +213,8 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
                 courierId: z.string(),
               },
             ],
+            lng: z.number(),
+            lat: z.number(),
           },
         ],
       },
@@ -308,6 +310,8 @@ export const AGENCY_FRAGMENT = new Fragment('Agency', {
               courierId: z.string(),
             },
           ],
+          lng: z.number(),
+          lat: z.number(),
         },
         companyId: z.string(),
         tasks: [

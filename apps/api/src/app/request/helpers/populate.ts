@@ -242,12 +242,9 @@ export async function matchResult(
 export function Populate() {
   return function (_target: any, _propertyKey: string, descriptor: any) {
     const fn = descriptor.value;
-    descriptor.value = async function (
-      args: any,
-      req: LocalRequest,
-      info: GraphQLResolveInfo,
-    ) {
-      const result = await fn.call(this, args, req, info);
+    descriptor.value = async function (...args: any[]) {
+      const info = this.operation === 'Subscription' ? args[3] : args[2];
+      const result = await fn.call(this, ...args);
 
       if (this.options.autoPopulate !== false) {
         const selectionSet = info.fieldNodes.find(

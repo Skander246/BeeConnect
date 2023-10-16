@@ -10,6 +10,7 @@ import authorization from '@middlewares/auth';
 import { appsDir } from '../request/helpers/upload';
 import strategies from './passport';
 import { clientUrl, isDev } from './vars';
+
 export default async () => {
   const apiLimiter = RateLimit({
     windowMs: 60 * 1000, // 1 minute

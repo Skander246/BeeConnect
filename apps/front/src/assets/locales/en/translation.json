@@ -7,7 +7,7 @@
     "THIRD": "We provide a seamless user experience",
     "FOURTH": "We ensure timely and secure delivery"
   },
-  "LEARNMORE": "Learn More",
+  "LEARNMORE": "Sign Up",
   "SIDEBAR": {
     "CLIENT": {
       "RECIPIENT": "My clients",
@@ -18,7 +18,7 @@
     }
   },
   "LOGIN": {
-    "TITLE": "Delivery Management System",
+    "TITLE": "Linking Delivery System",
     "CONNECTION": "Log in",
     "REMEMBER_ME": "Remember me",
     "BTN_LOGIN": "Login",

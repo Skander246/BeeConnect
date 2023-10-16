@@ -126,6 +126,8 @@ export const RATING_FRAGMENT = new Fragment('rating', {
         courierId: z.string(),
       },
     ],
+    lng: z.number(),
+    lat: z.number(),
   },
   companyId: z.string(),
   company: {
@@ -206,6 +208,8 @@ export const RATING_FRAGMENT = new Fragment('rating', {
               courierId: z.string(),
             },
           ],
+          lng: z.number(),
+          lat: z.number(),
         },
         companyId: z.string(),
         tasks: [

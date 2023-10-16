@@ -146,10 +146,9 @@ export default function SchedulerPage() {
                 alignItems: 'center',
               }}
             >
-              <h3>Voulez-Vous accepter cette emplois ?</h3>
+              <h3>Les informations qui conçerne cette mission</h3>
               <span css={{ fontSize: '12px', color: '#878A99' }}>
-                En cliquant sur "Accepter", vous confirmez votre acceptation de
-                cet emploi.
+                informations sur l'evenement.
               </span>
             </div>
             <div

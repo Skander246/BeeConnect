@@ -193,6 +193,8 @@ export const CITY_FRAGMENT = new Fragment('City', {
             courierId: z.string(),
           },
         ],
+        lng: z.number(),
+        lat: z.number(),
       },
     ],
   },

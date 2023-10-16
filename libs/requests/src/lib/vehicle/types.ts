@@ -177,5 +177,7 @@ export const VEHICLE_FRAGMENT = new Fragment('vehicle', {
       },
     ],
     totalRating: z.number(),
+    lng: z.number(),
+    lat: z.number(),
   },
 });

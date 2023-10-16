@@ -60,6 +60,7 @@
     "express-rate-limit": "^6.4.0",
     "graphql": "^16.8.1",
     "graphql-scalars": "^1.22.2",
+    "graphql-subscriptions": "^2.0.0",
     "graphql-upload": "^15.0.2",
     "graphql-ws": "^5.14.1",
     "i18next": "^22.4.15",

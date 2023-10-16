@@ -15,7 +15,19 @@ import { UserInputError } from '@utils/errors';
 import { objectIdArg } from '@utils/reg';
 
 import { VehicleType } from './vehicle.type';
+import { Courier, User } from '@prisma/client';
 
+async function getUserCourier(user: User): Promise<Courier> {
+  // Implement the logic to fetch and return the company data based on user
+  // For example, you might use Prisma to fetch the company data associated with the user.
+  const courier = await prisma.courier.findUnique({
+    where: { userId: user.id },
+  });
+  if (!courier) {
+    throw new Error('Company data not found for the user');
+  }
+  return courier;
+}
 export default {
   createVehicle: new GraphQLCreateRequest({
     model: 'vehicle',
@@ -23,12 +35,16 @@ export default {
     args: {
       registrationNumber: z.string().min(2),
       capacity: z.number(),
-      image: z.string().optional(),
       brandId: objectIdArg,
       modelId: objectIdArg,
       courierId: objectIdArg,
     },
-    pre: async ({ brandId, modelId, courierId, ...args }) => {
+    uploads: {
+      image: { required: false, multiple: false },
+    },
+    pre: async ({ brandId, modelId, courierId, ...args }, req) => {
+      const courier = (await getUserCourier(req.user)) as Courier;
+
       const vehicle = await prisma.vehicle.findUnique({
         where: { registrationNumber: args.registrationNumber },
       });
@@ -43,7 +59,7 @@ export default {
         ...args,
         brandId: Number(brandId),
         modelId: Number(modelId),
-        courierId: Number(courierId),
+        courierId: courier.id,
       };
     },
     authorizationRoles: [ROLE.ALL],
@@ -57,26 +73,16 @@ export default {
       capacity: z.number(),
       brandId: objectIdArg,
       modelId: objectIdArg,
-      courierId: objectIdArg,
     },
-    pre: async ({ id, brandId, modelId, courierId, ...args }) => {
-      const vehicle = await prisma.vehicle.findUnique({
-        where: { registrationNumber: args.registrationNumber },
-      });
-
-      if (vehicle) {
-        throw new UserInputError('Vehicle Already exist!', {
-          registrationNumber: '1',
-        });
-      }
-
-      return {
-        ...args,
-        brandId: Number(brandId),
-        modelId: Number(modelId),
-        courierId: Number(courierId),
-      };
+    uploads: {
+      image: { required: false, multiple: false },
     },
+    query: async (args, req) => {
+      const courier = (await getUserCourier(req.user)) as Courier;
+
+      return { id: Number(args.id), courierId: courier.id };
+    },
+
     authorizationRoles: [ROLE.ALL],
   }),
   deleteVehicle: new GraphQLDeleteRequest({

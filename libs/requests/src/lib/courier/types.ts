@@ -175,4 +175,6 @@ export const COURIER_FRAGMENT = new Fragment('courier', {
       courierId: z.string(),
     },
   ],
+  lng: z.number(),
+  lat: z.number(),
 });

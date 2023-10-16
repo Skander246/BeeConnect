@@ -21,6 +21,23 @@ export const TASKS_QUERY = new Document({
   },
 });
 
+export const ON_GOINGTASKS_QUERY = new Document({
+  operationName: 'onGoingtasks',
+  schema: {
+    count: z.number(),
+    offset: z.number(),
+    data: [TASK_FRAGMENT],
+    limit: z.number(),
+  },
+  operationType: 'query',
+  variables: {
+    offset: { type: z.number().optional() },
+    limit: { type: z.number().optional() },
+    sort: { type: z.string().optional() },
+    order: { type: z.string().optional() },
+  },
+});
+
 export const TASKS_PER_EMPLOYMENT_QUERY = new Document({
   operationName: 'tasksPerEmployment',
   schema: {

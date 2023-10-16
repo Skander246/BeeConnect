@@ -33,5 +33,7 @@ export const CourierType: GraphQLObjectType<Courier> = new GraphQLObjectType({
     employments: { type: new GraphQLList(EmployementType) },
     totalRating: { type: GraphQLFloat },
     vehicles: { type: new GraphQLList(VehicleType) },
+    lng: { type: GraphQLFloat },
+    lat: { type: GraphQLFloat },
   }),
 });

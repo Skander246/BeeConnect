@@ -85,6 +85,8 @@ model Courier {
   disponibility Boolean @default(true)
   totalRating   Float   @default(0)
   adresse       String? @db.VarChar(255)
+  lng           Float?
+  lat           Float?
 
   workingDays String[]
   user        User     @relation(fields: [userId], references: [id])
@@ -165,7 +167,7 @@ model Vehicle {
   modelId   Int
   courierId Int
   courier   Courier @relation(fields: [courierId], references: [id])
-  image     String?
+  image     String  @db.VarChar(255)
 
   capacity           Int      @default(0)
   registrationNumber String   @unique @db.VarChar(255)

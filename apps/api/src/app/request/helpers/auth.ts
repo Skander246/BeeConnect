@@ -12,19 +12,16 @@ export interface LocalRequest extends Omit<Request, 'user'> {
 export function Auth() {
   return function (_target: any, _propertyKey: string, descriptor: any) {
     const fn = descriptor.value;
-    descriptor.value = function (
-      args: any,
-      req: LocalRequest,
-      info: GraphQLResolveInfo,
-    ) {
+    descriptor.value = function (...args: any[]) {
+      const req = this.operation === 'Subscription' ? args[2] : args[1];
+
       const authorizationRoles = this.options.authorizationRoles;
-      console.log(req.user?.role);
 
       if (!isUserAuthenticated(req.user, authorizationRoles)) {
         throw new ForbiddenError('Accès non autorisé', { user: false });
       }
 
-      return fn.apply(this, [args, req, info]);
+      return fn.apply(this, args);
     };
   };
 }

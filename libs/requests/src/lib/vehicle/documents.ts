@@ -37,11 +37,11 @@ export const CREATE_VEHICLE_MUTATION = new Document({
   variables: {
     registrationNumber: { type: z.string() },
     capacity: { type: z.number(), name: 'Float' },
-    image: { type: z.string().optional() },
     brandId: { type: z.string(), name: 'ID' },
     modelId: { type: z.string(), name: 'ID' },
     courierId: { type: z.string(), name: 'ID' },
   },
+  uploads: { image: { required: false, multiple: false } },
 });
 
 export const UPDATE_VEHICLE_MUTATION = new Document({
@@ -54,8 +54,8 @@ export const UPDATE_VEHICLE_MUTATION = new Document({
     capacity: { type: z.number(), name: 'Float' },
     brandId: { type: z.string(), name: 'ID' },
     modelId: { type: z.string(), name: 'ID' },
-    courierId: { type: z.string(), name: 'ID' },
   },
+  uploads: { image: { required: false, multiple: false } },
 });
 
 export const DELETE_VEHICLE_MUTATION = new Document({
