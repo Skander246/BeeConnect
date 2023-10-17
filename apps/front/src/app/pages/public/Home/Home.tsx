@@ -198,16 +198,16 @@ const LandingPage = () => {
                   </Button>
                 </div>
                 <Typography variant="h4" align="center">
-                  Choose your role to get started:
+                  Choisissez votre rôle pour commencer :{' '}
                 </Typography>
                 <Typography
                   variant="body1"
                   align="center"
                   css={{ marginTop: '16px' }}
                 >
-                  Join our platform for efficient package delivery and reliable
-                  service. Discover job opportunities or find couriers for your
-                  company.
+                  Rejoignez notre plateforme pour une livraison de colis
+                  efficace et fiable service. Découvrez des opportunités
+                  d'emploi ou trouvez des coursiers pour votre entreprise.
                 </Typography>
                 <div
                   style={{

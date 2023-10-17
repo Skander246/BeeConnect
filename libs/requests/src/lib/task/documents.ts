@@ -52,7 +52,7 @@ export const TASKS_PER_EMPLOYMENT_QUERY = new Document({
     limit: { type: z.number().optional() },
     sort: { type: z.string().optional() },
     order: { type: z.string().optional() },
-    employmentId: { type: z.array(z.string()), name: 'ID' },
+    employmentId: { type: z.string(), name: 'ID' },
   },
 });
 

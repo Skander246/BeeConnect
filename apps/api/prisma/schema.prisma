@@ -229,6 +229,7 @@ model Mission {
   date        DateTime?
   quantity    Int
   address     String?     @db.VarChar
+  accepted    Boolean     @default(true)
 
   longitude Float    @default(0)
   latitude  Float    @default(0)
