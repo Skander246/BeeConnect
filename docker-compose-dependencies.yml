@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: prisma
       POSTGRES_DB: tests
     volumes:
-      - ../beeclik-db:/var/lib/postgresql/data
+      - ../beeconnect-db:/var/lib/postgresql/data
 networks:
-  beeclik-net:
+  beeconnect-net:
     external: true
