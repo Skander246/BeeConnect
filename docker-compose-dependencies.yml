@@ -1,7 +1,7 @@
 version: '2'
 services:
   database:
-    image: postgres:13
+    image: postgres:14
     restart: always
     container_name: prisma-db-beeconnect
     ports:
