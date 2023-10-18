@@ -219,17 +219,17 @@ model Notification {
 }
 
 model Mission {
-  id          Int         @id @default(autoincrement())
-  description String      @db.VarChar
-  company     Company     @relation(fields: [companyId], references: [id])
+  id          Int            @id @default(autoincrement())
+  description String         @db.VarChar
+  company     Company        @relation(fields: [companyId], references: [id])
   companyId   Int
-  courier     Courier     @relation(fields: [courierId], references: [id])
+  courier     Courier        @relation(fields: [courierId], references: [id])
   courierId   Int
-  status      Task_Status @default(PENDING)
+  status      MISSION_STATUS @default(PENDING)
   date        DateTime?
   quantity    Int
-  address     String?     @db.VarChar
-  accepted    Boolean     @default(true)
+  address     String?        @db.VarChar
+  accepted    Boolean        @default(true)
 
   longitude Float    @default(0)
   latitude  Float    @default(0)
@@ -310,6 +310,13 @@ enum Employment_Status {
 }
 
 enum Task_Status {
+  COMPLETED
+  ONGOING
+  PENDING
+  REFUSED
+}
+
+enum MISSION_STATUS {
   COMPLETED
   ONGOING
   PENDING

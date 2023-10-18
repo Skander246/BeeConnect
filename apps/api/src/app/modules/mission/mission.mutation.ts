@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 import { ROLE } from '@libs/auth';
-import { GraphQLCreateRequest, GraphQLUpdateRequest } from '@request';
+import {
+  GraphQLCreateRequest,
+  GraphQLDeleteRequest,
+  GraphQLUpdateRequest,
+} from '@request';
 import { objectIdArg } from '@utils/reg';
 
 import { Company, User } from '@prisma/client';
@@ -91,5 +95,9 @@ export default {
       return refusedMission;
     },
     authorizationRoles: [ROLE.COMPANY, ROLE.COURIER, ROLE.ADMIN],
+  }),
+  deleteMission: new GraphQLDeleteRequest({
+    model: 'mission',
+    authorizationRoles: [ROLE.ALL],
   }),
 };

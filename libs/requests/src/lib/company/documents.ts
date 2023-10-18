@@ -52,3 +52,13 @@ export const UPDATE_COMPANY_MUTATION = new Document({
     adresse: { type: z.string().optional() },
   },
 });
+
+export const DELETE_COMPANY_MUTATION = new Document({
+  operationName: 'deleteCompany',
+  schema: z.string(),
+  operationType: 'mutation',
+  variables: {
+    id: { type: z.string().optional(), name: 'ID' },
+    ids: { type: z.array(z.string()).optional(), name: 'ID' },
+  },
+});

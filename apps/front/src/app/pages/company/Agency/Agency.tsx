@@ -2,6 +2,9 @@ import { useContext, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import zod from 'zod';
 
+import Autocomplete, {
+  AutocompleteOption,
+} from '@components/inputs/AutoComplete';
 import Submit from '@components/inputs/Submit';
 import TextField from '@components/inputs/TextField';
 import makeCrud, { CrudFormProps } from '@components/ui/Crud/Crud';
@@ -15,6 +18,7 @@ import {
   AGENCY_QUERY,
 } from '@libs/requests/agency/documents';
 import { LOCALITIES_QUERY } from '@libs/requests/locality/documents';
+import FormControl from '@mui/material/FormControl';
 
 const useAgencies = query(AGENCIES_QUERY, ['name', 'id']);
 const useLocalities = query(LOCALITIES_QUERY, ['name', 'id']);
@@ -42,7 +46,6 @@ const schema = zod.object({
   code: zod.string(),
   name: zod.string(),
   localityId: zod.string(),
-  companyId: zod.string(),
 });
 
 function AgenceForm({ onSubmit, isCreate, item }: AgenceFormProps) {
@@ -116,6 +119,16 @@ function AgenceForm({ onSubmit, isCreate, item }: AgenceFormProps) {
         />
 
         <TextField control={control} name="name" type="text" label="Name" />
+        <FormControl fullWidth style={{ width: '100%' }}>
+          <Autocomplete
+            name="localityId"
+            label="Localité"
+            variant="outlined"
+            control={control}
+            fullWidth={true}
+            api={useLocalities}
+          />
+        </FormControl>
       </div>
 
       <Submit

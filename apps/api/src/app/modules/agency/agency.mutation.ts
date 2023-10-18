@@ -11,7 +11,16 @@ import { UserInputError } from '@utils/errors';
 import { objectIdArg } from '@utils/reg';
 
 import { AgencyType } from './agency.type';
-
+import { Company, User } from '@prisma/client';
+async function getUserClient(user: User): Promise<Company> {
+  const company = await prisma.company.findUnique({
+    where: { userId: user.id },
+  });
+  if (!company) {
+    throw new Error('Company data not found for the user');
+  }
+  return company;
+}
 export default {
   createAgency: new GraphQLCreateRequest({
     model: 'agency',
@@ -22,10 +31,11 @@ export default {
       companyId: objectIdArg,
       localityId: objectIdArg,
     },
-    pre: async ({ companyId, localityId, ...args }) => {
+    pre: async ({ companyId, localityId, ...args }, req) => {
       const agency = await prisma.agency.findUnique({
         where: { code: args.code },
       });
+      const company = await getUserClient(req.user);
 
       if (agency) {
         throw new UserInputError('Agency Already exist!', {
@@ -35,7 +45,7 @@ export default {
 
       return {
         ...args,
-        companyId: companyId,
+        companyId: company.id,
         localityId: localityId,
       };
     },

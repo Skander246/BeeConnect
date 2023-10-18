@@ -5,6 +5,7 @@ import prisma from '@libs/db/prisma';
 import { GraphQLCreateRequest, GraphQLRequest } from '@request';
 
 import { UserType } from './user.type';
+import { objectIdArg } from '@utils/reg';
 
 export default {
   createUser: new GraphQLCreateRequest({
@@ -28,6 +29,19 @@ export default {
     authorizationRoles: [ROLE.ALL],
     resolve: (data, { user }) => {
       return prisma.user.update({ where: { id: user.id }, data });
+    },
+  }),
+  deactivateUser: new GraphQLRequest({
+    type: UserType,
+    args: {
+      userId: objectIdArg,
+    },
+    authorizationRoles: [ROLE.ADMIN],
+    resolve: (args, userId) => {
+      return prisma.user.update({
+        where: { id: args.userId },
+        data: { isActive: false },
+      });
     },
   }),
 };
