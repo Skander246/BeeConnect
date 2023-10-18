@@ -41,7 +41,7 @@ export const CREATE_VEHICLE_MUTATION = new Document({
     modelId: { type: z.string(), name: 'ID' },
     courierId: { type: z.string(), name: 'ID' },
   },
-  uploads: { image: { required: false, multiple: false } },
+  uploads: { image: { required: true, multiple: false } },
 });
 
 export const UPDATE_VEHICLE_MUTATION = new Document({

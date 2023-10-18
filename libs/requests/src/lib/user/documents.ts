@@ -49,3 +49,21 @@ export const UPDATE_USER_MUTATION = new Document({
     username: { type: z.string().optional() },
   },
 });
+
+export const DEACTIVATE_USER_MUTATION = new Document({
+  operationName: 'deactivateUser',
+  schema: USER_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    userId: { type: z.string(), name: 'ID' },
+  },
+});
+
+export const ACTIVATE_USER_MUTATION = new Document({
+  operationName: 'activateUser',
+  schema: USER_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    userId: { type: z.string(), name: 'ID' },
+  },
+});

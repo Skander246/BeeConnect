@@ -19,10 +19,12 @@ import { ReportType } from '@modules/report/report.type';
 import { ReportCategoryType } from '@modules/reportCategory/reportCategory.type';
 import { NotificationType } from '@modules/notification/notification.type';
 import { ReportTypeType } from '@modules/reportType/reportType.type';
+import { MissionType } from '@modules/mission/mission.type';
 
 const typeMap = {
   user: [UserType],
   token: [TokenType],
+  mission: [MissionType],
   company: [CompanyType],
   courier: [CourierType],
   task: [TaskType],

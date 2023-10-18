@@ -59,10 +59,10 @@ export default function Login() {
     return <Navigate to={params.get('from') || '/company/couriers'} replace />;
   }
   if (user?.role === 'COURIER') {
-    return <Navigate to={params.get('from') || '/courier/dashboard'} replace />;
+    return <Navigate to={params.get('from') || '/courier/profile'} replace />;
   }
   if (user?.role === 'ADMIN') {
-    return <Navigate to={params.get('from') || '/admin/dashboard'} replace />;
+    return <Navigate to={params.get('from') || '/admin/companies'} replace />;
   }
   return (
     <div

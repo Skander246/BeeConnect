@@ -213,6 +213,58 @@ const Crud = makeCrud({
     { title: 'Quantité', key: 'quantity', dataIndex: 'quantity' },
 
     {
+      title: 'Status',
+      render: (item) => (
+        <div>
+          {item.status === 'PENDING' && (
+            <span
+              css={{
+                display: 'flex',
+                justifyContent: 'center',
+                borderRadius: '20px',
+                paddingLeft: '20',
+                paddingRight: '20',
+                background: '#ECCC7166',
+                borderColor: '#15192724',
+              }}
+            >
+              {item.status}
+            </span>
+          )}
+          {item.status === 'ONGOING' && (
+            <span
+              css={{
+                display: 'flex',
+                justifyContent: 'center',
+                borderRadius: '20px',
+                paddingLeft: '20',
+                paddingRight: '20',
+                background: '#FB6D10',
+                borderColor: '#15192724',
+              }}
+            >
+              {item.status}
+            </span>
+          )}
+          {item.status === 'COMPLETED' && (
+            <span
+              css={{
+                display: 'flex',
+                justifyContent: 'center',
+                borderRadius: '20px',
+                paddingLeft: '20',
+                paddingRight: '20',
+                background: '#76DD7D66',
+                borderColor: '#15192724',
+              }}
+            >
+              {item.status}
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
       title: 'Date de livraison',
       render: (item) => {
         const date = new Date(item.taskDate);

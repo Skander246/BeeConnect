@@ -291,13 +291,43 @@ const Crud = makeCrud({
       key: 'registrationNumber',
       dataIndex: 'registrationNumber',
     },
+    {
+      title: 'Capacité en Kg',
+      key: 'capacity',
+      dataIndex: 'capacity',
+    },
+    {
+      title: 'Brand',
+      render: (item) => {
+        return item.brand.name;
+      },
+    },
+    {
+      title: 'Model',
+      render: (item) => {
+        return item.model.name;
+      },
+    },
+    {
+      title: 'Model',
+      render: (item) => {
+        return <img src={item.image} alt="img" width={150} height={100} />;
+      },
+    },
   ],
   Delete: DELETE_VEHICLE_MUTATION,
   Update: UPDATE_VEHICLE_MUTATION,
   Create: CREATE_VEHICLE_MUTATION,
   Get: VEHICLE_QUERY,
   Form: VehicleForm as any,
-  paths: ['id', 'registrationNumber', 'image', 'capacity'],
+  paths: [
+    'id',
+    'registrationNumber',
+    'image',
+    'capacity',
+    'brand.name',
+    'model.name',
+  ],
   updatePaths,
 });
 

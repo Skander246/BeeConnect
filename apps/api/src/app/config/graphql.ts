@@ -9,6 +9,7 @@ import courierQueries from '@modules/courier/courier.query';
 import employementQueries from '@modules/employement/employement.query';
 import governorateQueries from '@modules/governorate/governorate.query';
 import localityQueries from '@modules/locality/locality.query';
+import missionQueries from '@modules/mission/mission.query';
 import modelQueries from '@modules/model/model.query';
 import notificationQueries from '@modules/notification/notification.query';
 import ratingQueries from '@modules/rating/rating.query';
@@ -27,6 +28,7 @@ import courierMutations from '@modules/courier/courier.mutation';
 import employementMutations from '@modules/employement/employement.mutation';
 import governorateMutations from '@modules/governorate/governorate.mutation';
 import localityMutations from '@modules/locality/locality.mutation';
+import missionMutations from '@modules/mission/mission.mutation';
 import modelMutations from '@modules/model/model.mutation';
 import notificationMutations from '@modules/notification/notification.mutation';
 import ratingMutations from '@modules/rating/rating.mutation';
@@ -65,6 +67,7 @@ export default async () => {
       addModule(employementQueries, 'EMPLOYEMENT'),
       addModule(governorateQueries, 'GOVERNORATE'),
       addModule(localityQueries, 'LOCALITY'),
+      addModule(missionQueries, 'MISSION'),
       addModule(modelQueries, 'MODEL'),
       addModule(notificationQueries, 'NOTIFICATION'),
       addModule(ratingQueries, 'RATING'),
@@ -85,6 +88,7 @@ export default async () => {
       addModule(employementMutations, 'EMPLOYEMENT'),
       addModule(governorateMutations, 'GOVERNORATE'),
       addModule(localityMutations, 'LOCALITY'),
+      addModule(missionMutations, 'MISSION'),
       addModule(modelMutations, 'MODEL'),
       addModule(notificationMutations, 'NOTIFICATION'),
       addModule(ratingMutations, 'RATING'),
