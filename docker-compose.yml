@@ -1,22 +1,22 @@
 version: '2'
 services:
   server-prod:
-    container_name: beeclik-api
-    image: beeclik-server
+    container_name: beeconnect-api
+    image: beeconnect-server
     build:
       context: .
       dockerfile: ./apps/api/Dockerfile
     ports:
-      - '3060:80'
+      - '3062:80'
     restart: always
   client-prod:
-    container_name: beeclik-front
-    image: beeclik-front
+    container_name: beeconnect-front
+    image: beeconnect-front
     build:
       context: .
       dockerfile: ./apps/front/Dockerfile
     ports:
-      - '3061:80'
+      - '3063:80'
 networks:
-  beeclik-net:
+  beeconnect-net:
     external: true
