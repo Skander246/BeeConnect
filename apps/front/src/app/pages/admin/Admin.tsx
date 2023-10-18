@@ -18,7 +18,7 @@ const Admin = () => {
         <Page>
           <Routes>
             <Route path="/dashboard/*" element={<AdminDashboard />} />
-            <Route path="/users" element={<CompanyPage />} />
+            <Route path="/companies/*" element={<CompanyPage />} />
             <Route path="/report/category/*" element={<ReportCategoryPage />} />
             <Route path="/report/category/*" element={<ReportCategoryPage />} />
             <Route path="/reports/*" element={<ReportPage />} />

@@ -19,6 +19,7 @@ const schema = z
     phoneNumber: z.string().min(5),
     password: z.string().min(1),
     email: z.string().min(10),
+    adresse: z.string().min(2),
   })
   .required();
 
@@ -48,6 +49,7 @@ const RegisterCompany = () => {
       commercialName: '',
       phoneNumber: '',
       email: '',
+      adresse: '',
     },
     resolver: zodResolver(schema),
   });
@@ -127,14 +129,14 @@ const RegisterCompany = () => {
                 margin="normal"
               />
               <TextField
-                {...register('name')}
-                label="name"
+                {...register('commercialName')}
+                label="CommercialName"
                 fullWidth
                 margin="normal"
               />
               <TextField
-                {...register('commercialName')}
-                label="CommercialName"
+                {...register('adresse')}
+                label="Adresse"
                 fullWidth
                 margin="normal"
               />

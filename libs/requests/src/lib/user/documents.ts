@@ -55,7 +55,15 @@ export const DEACTIVATE_USER_MUTATION = new Document({
   schema: USER_FRAGMENT,
   operationType: 'mutation',
   variables: {
-    email: { type: z.string().optional() },
-    username: { type: z.string().optional() },
+    userId: { type: z.string(), name: 'ID' },
+  },
+});
+
+export const ACTIVATE_USER_MUTATION = new Document({
+  operationName: 'activateUser',
+  schema: USER_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    userId: { type: z.string(), name: 'ID' },
   },
 });

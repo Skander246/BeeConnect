@@ -44,4 +44,17 @@ export default {
       });
     },
   }),
+  activateUser: new GraphQLRequest({
+    type: UserType,
+    args: {
+      userId: objectIdArg,
+    },
+    authorizationRoles: [ROLE.ADMIN],
+    resolve: (args, userId) => {
+      return prisma.user.update({
+        where: { id: args.userId },
+        data: { isActive: true },
+      });
+    },
+  }),
 };
