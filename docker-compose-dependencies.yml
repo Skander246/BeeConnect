@@ -3,9 +3,9 @@ services:
   database:
     image: postgres:13
     restart: always
-    container_name: prisma-db-beeclik
+    container_name: prisma-db-beeconnect
     ports:
-      - '5432:5432'
+      - '5434:5432'
     environment:
       POSTGRES_USER: prisma
       POSTGRES_PASSWORD: prisma
