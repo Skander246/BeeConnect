@@ -295,8 +295,8 @@ const Employment = () => {
           latitude: finalLat,
           quantity: parsedQuantity,
           address: place,
-          taskDate: formatISO(taskDate), // Format the DateTime object as ISO 8601 string
-          employmentId: '1',
+          taskDate: formatISO(taskDate),
+          employmentId: selectedEmployment.id,
         },
       });
       reset();
@@ -376,6 +376,43 @@ const Employment = () => {
               disabled
             >
               Ajouter une mission
+            </Button>
+          );
+        },
+      },
+      {
+        title: 'Contrat',
+        render: (item) => {
+          if (item.approved) {
+            return (
+              <Button
+                variant="contained"
+                css={{
+                  width: '100px',
+                  height: '34px',
+                  fontSize: '10px',
+                }}
+              >
+                Clôture l'emploi{' '}
+              </Button>
+            );
+          }
+          return (
+            <Button
+              variant="contained"
+              css={{
+                width: '100px',
+                height: '34px',
+                cursor: 'not-allowed !important',
+                fontSize: '10px',
+                '&.Mui-disabled': {
+                  cursor: 'not-allowed',
+                  pointerEvents: 'auto',
+                },
+              }}
+              disabled
+            >
+              Clôturer l'emploi{' '}
             </Button>
           );
         },

@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 import { ROLE } from '@libs/auth';
-import { GraphQLCreateRequest, GraphQLUpdateRequest } from '@request';
+import {
+  GraphQLCreateRequest,
+  GraphQLDeleteRequest,
+  GraphQLUpdateRequest,
+} from '@request';
 import { objectIdArg } from '@utils/reg';
 
 import { CompanyType } from './company.type';
@@ -18,5 +22,9 @@ export default {
       adresse: z.string().optional(),
     },
     authorizationRoles: [ROLE.ADMIN, ROLE.COURIER],
+  }),
+  deleteCompany: new GraphQLDeleteRequest({
+    model: 'company',
+    authorizationRoles: [ROLE.ADMIN],
   }),
 };

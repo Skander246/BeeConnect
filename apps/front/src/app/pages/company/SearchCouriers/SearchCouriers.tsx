@@ -1,4 +1,7 @@
+import { formatISO, parseISO } from 'date-fns';
 import { useContext, useState } from 'react';
+import * as React from 'react';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import { SnackBarContext } from '@components/ui/Crud/SnackbarProvider';
@@ -8,13 +11,14 @@ import { COURIERS_QUERY } from '@libs/requests/courier/documents';
 import { CREATE_EMPLOYMENT_MUTATION } from '@libs/requests/employement/documents';
 import { GOVERNORATES_QUERY } from '@libs/requests/governorate/documents';
 import { COMPANY_BY_USER_ID_QUERY } from '@libs/requests/lib/company/documents';
+import { CREATE_MISSION_MUTATION } from '@libs/requests/mission/documents';
 import CloseIcon from '@mui/icons-material/Close';
 import ElectricRickshawIcon from '@mui/icons-material/ElectricRickshaw';
 import LabelImportantIcon from '@mui/icons-material/LabelImportant';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PersonIcon from '@mui/icons-material/Person';
 import PhoneIcon from '@mui/icons-material/Phone';
-import { Button, Rating, Modal } from '@mui/material';
+import { Button, Rating, Modal, TextField } from '@mui/material';
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -60,8 +64,27 @@ const useCouriers = query(COURIERS_QUERY, [
   'totalRating',
 ]);
 const createEmployement = mutation(CREATE_EMPLOYMENT_MUTATION);
+const createMission = mutation(CREATE_MISSION_MUTATION);
 
 const SearchCouriers = () => {
+  const opensnack = useContext(SnackBarContext);
+
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      date: '',
+      longitude: 0,
+      latitude: 0,
+      description: '',
+      quantity: 0,
+      address: '',
+      courierId: '',
+      companyId: '',
+    },
+  });
   const { data: govs } = useGovernorates({
     fetchPolicy: 'network-only',
   });
@@ -90,12 +113,45 @@ const SearchCouriers = () => {
       });
     },
   });
+  const [callCreateMission] = createMission({
+    onCompleted: () => {
+      open({
+        severity: 'success',
+        message: `courrier a été affecter pour une mission`,
+      });
+    },
+    onError: (error) => {
+      open({
+        severity: 'error',
+        message: error.message,
+      });
+    },
+  });
+
+  const handleCreateMission = (data: any) => {
+    const dateMission = parseISO(data.date);
+
+    callCreateMission({
+      variables: {
+        description: data.description,
+        longitude: 0,
+        latitude: 0,
+        quantity: parseInt(data.quantity),
+        address: data.address,
+        date: formatISO(dateMission),
+        courierId: idCourier as any,
+        companyId: companyData?.companyByUserId.id as any,
+      },
+    });
+    handleCloseStepper();
+  };
   const [selectedGovernorate, setSelectedGovernorate] =
     useState<GovernorateType | null>(null);
   const [clickedGovernorate, setClickedGovernorate] = useState(false);
   const [clickedGovernorateId, setClickedGovernorateId] = useState('');
   const [clickedAllCouriers, SetclickedAllCouriers] = useState(true);
   const [openModal, setOpenModal] = useState(false);
+  const [openStepper, setOpenStepper] = useState(false);
 
   const sortedGovernorates = govs?.governorates.data.slice().sort((a, b) => {
     return b.couriers.length - a.couriers.length;
@@ -123,15 +179,20 @@ const SearchCouriers = () => {
   const handleClose = () => {
     setAnchorEl(null);
   };
-
+  const handleCloseStepper = () => {
+    setOpenStepper(false);
+    setIdCourier(0);
+  };
+  const handleOpenStepper = (id: any) => {
+    setIdCourier(id);
+    setOpenStepper(true);
+  };
   const handleOpenModal = (id: any) => {
     setIdCourier(id);
     setOpenModal(true);
   };
-
   const handleCloseModal = () => {
     setOpenModal(false);
-    setIdCourier(0);
   };
   return (
     <div>
@@ -705,6 +766,26 @@ const SearchCouriers = () => {
                                   </div>
                                 </div>
                               </Modal>
+                              <Modal
+                                open={openStepper}
+                                onClose={handleCloseStepper}
+                                css={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <div
+                                  css={{
+                                    backgroundColor: '#fff',
+                                    borderRadius: '10px',
+                                    width: '600px',
+                                    height: '220px',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                  }}
+                                ></div>
+                              </Modal>
                             </div>
                           </AccordionDetails>
                         </Accordion>
@@ -1066,7 +1147,7 @@ const SearchCouriers = () => {
                             <Button
                               variant="contained"
                               css={{
-                                width: '105px',
+                                width: '150px',
                                 background: '#FB6D101A',
                                 border: '1px solid #1519271A',
                                 height: '38px',
@@ -1076,10 +1157,11 @@ const SearchCouriers = () => {
                                 marginTop: '20px',
                               }}
                               onClick={() => {
+                                handleOpenStepper(courier.id);
                                 handleCloseModal();
                               }}
                             >
-                              Annuler
+                              Affecter pour une mission
                             </Button>
                             <Button
                               variant="contained"
@@ -1109,6 +1191,200 @@ const SearchCouriers = () => {
                             </Button>
                           </div>
                         </div>
+                      </div>
+                    </Modal>
+                    <Modal
+                      open={openStepper}
+                      onClose={handleCloseStepper}
+                      css={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <div
+                        css={{
+                          backgroundColor: '#fff',
+                          borderRadius: '10px',
+                          width: '550px',
+                          height: '470px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                        }}
+                      >
+                        {' '}
+                        <div
+                          css={{
+                            display: 'flex',
+                            justifyContent: 'flex-end',
+                            marginRight: '0px',
+                          }}
+                        >
+                          <IconButton
+                            aria-label="close"
+                            onClick={handleCloseStepper}
+                            size="small"
+                          >
+                            <CloseIcon css={{ color: '#FB6D10' }} />
+                          </IconButton>
+                        </div>
+                        <form
+                          css={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            padding: '20px',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}
+                          onSubmit={handleSubmit(handleCreateMission, () =>
+                            opensnack({
+                              message: 'Donnés invalides',
+                              severity: 'error',
+                            }),
+                          )}
+                        >
+                          <div>
+                            <ElectricRickshawIcon
+                              sx={{
+                                color: '#FB6D10',
+                                fontSize: '35px',
+                              }}
+                            />
+                          </div>
+                          <div
+                            css={{
+                              color: 'black',
+                              fontSize: '18px',
+                              fontWeight: 'bold',
+                            }}
+                          >
+                            Affectation pour un emploi{' '}
+                          </div>
+                          <div
+                            css={{
+                              display: 'flex',
+                              gap: '10px',
+                              width: '80%',
+
+                              alignItems: 'center',
+                            }}
+                          >
+                            <span
+                              css={{ marginTop: '8px', fontWeight: 'bold' }}
+                            >
+                              Date de mission:
+                            </span>
+                            <TextField
+                              {...register('date')}
+                              name="date"
+                              size="small"
+                              margin="normal"
+                              css={{
+                                width: '180px',
+                              }}
+                              type="date"
+                            />
+                          </div>
+                          <div
+                            css={{
+                              display: 'flex',
+                              gap: '10px',
+                              width: '80%',
+
+                              alignItems: 'center',
+                            }}
+                          >
+                            <TextField
+                              {...register('description')}
+                              name="description"
+                              label="Description"
+                              size="small"
+                              margin="normal"
+                              css={{
+                                width: '350px',
+                              }}
+                              type="text"
+                            />
+                          </div>
+                          <div
+                            css={{
+                              display: 'flex',
+                              gap: '10px',
+                              width: '80%',
+
+                              alignItems: 'center',
+                            }}
+                          >
+                            <TextField
+                              {...register('address')}
+                              name="address"
+                              label="Adresse"
+                              size="small"
+                              margin="normal"
+                              css={{
+                                width: '350px',
+                              }}
+                              type="text"
+                            />
+                          </div>
+                          <div
+                            css={{
+                              display: 'flex',
+                              gap: '10px',
+                              width: '80%',
+
+                              alignItems: 'center',
+                            }}
+                          >
+                            <TextField
+                              {...register('quantity')}
+                              name="quantity"
+                              label="Quantité"
+                              size="small"
+                              margin="normal"
+                              css={{
+                                width: '350px',
+                              }}
+                              type="text"
+                            />
+                          </div>
+                          <div css={{ display: 'flex', gap: '10px' }}>
+                            <Button
+                              variant="contained"
+                              css={{
+                                width: '105px',
+                                background: '#FB6D101A',
+                                border: '1px solid #1519271A',
+                                height: '38px',
+                                borderRadius: '10px',
+                                color: '#151927',
+                                fontSize: '11px',
+                                marginTop: '20px',
+                              }}
+                              onClick={() => {
+                                handleCloseModal();
+                              }}
+                            >
+                              Annuler
+                            </Button>
+                            <Button
+                              variant="contained"
+                              css={{
+                                width: '105px',
+                                background: '#FB6D10',
+                                border: '1px solid #FE955042',
+                                height: '38px',
+                                borderRadius: '10px',
+                                color: '#151927',
+                                fontSize: '11px',
+                                marginTop: '20px',
+                              }}
+                              type="submit"
+                            >
+                              Affecter
+                            </Button>
+                          </div>
+                        </form>
                       </div>
                     </Modal>
                   </div>

@@ -24,14 +24,14 @@ export const TaskType: GraphQLObjectType<Task> = new GraphQLObjectType({
     longitude: { type: GraphQLFloat },
 
     quantity: { type: GraphQLInt },
-    status: { type: TaskStatusEnum },
+    status: { type: MissionStatusEnum },
     address: { type: GraphQLString },
     isCompleted: { type: GraphQLBoolean },
   }),
 });
 
-export const TaskStatusEnum = new GraphQLEnumType({
-  name: 'TaskStatusEnum',
+export const MissionStatusEnum = new GraphQLEnumType({
+  name: 'MissionStatusEnum',
   values: {
     PENDING: { value: 'PENDING' },
     ONGOING: { value: 'ONGOING' },

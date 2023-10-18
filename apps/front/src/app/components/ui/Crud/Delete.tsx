@@ -67,8 +67,8 @@ const Delete = ({ delete: useRemove, onClose, onDone }: DeleteProps) => {
           }}
         >
           <Typography fontSize="1rem">
-            Are you sure you want to delete?
-            <br /> This action cannot be undone.
+            Etes-vous sûr que vous voulez supprimer?
+            <br /> Cette action ne peut pas être annulée.
           </Typography>
         </div>
       </div>
@@ -87,10 +87,10 @@ const Delete = ({ delete: useRemove, onClose, onDone }: DeleteProps) => {
               remove({ variables: { ids: match.params.id.split(',') } } as any);
           }}
         >
-          Delete
+          Supprimer
         </Button>
         <Button color="secondary" variant="contained" onClick={onClose}>
-          Cancel
+          Annulée
         </Button>
       </div>
     </>

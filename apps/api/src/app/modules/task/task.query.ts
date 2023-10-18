@@ -46,12 +46,12 @@ export default {
     model: 'task',
     type: TaskType,
     args: {
-      employmentId: objectIdArg,
+      employmentId: z.array(objectIdArg),
     },
     pre: async ({ employmentId, ...args }, req) => {
       return {
         ...args,
-        employmentId: employmentId,
+        employmentId: Number(employmentId),
       };
     },
     authorizationRoles: [ROLE.ALL],

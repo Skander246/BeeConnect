@@ -40,7 +40,7 @@ export default {
       courierId: objectIdArg,
     },
     uploads: {
-      image: { required: false, multiple: false },
+      image: { required: true, multiple: false },
     },
     pre: async ({ brandId, modelId, courierId, ...args }, req) => {
       const courier = (await getUserCourier(req.user)) as Courier;
