@@ -28,14 +28,14 @@ export default {
     args: {
       name: z.string().min(2),
       code: z.string().min(2),
-      companyId: objectIdArg,
       localityId: objectIdArg,
+      companyId: objectIdArg,
     },
-    pre: async ({ companyId, localityId, ...args }, req) => {
+    pre: async ({ localityId, companyId, ...args }, req) => {
       const agency = await prisma.agency.findUnique({
         where: { code: args.code },
       });
-      const company = await getUserClient(req.user);
+      const company = (await getUserClient(req.user)) as Company;
 
       if (agency) {
         throw new UserInputError('Agency Already exist!', {

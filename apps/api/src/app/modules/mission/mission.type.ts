@@ -11,6 +11,7 @@ import {
 import { Mission, Task } from '@prisma/client';
 import { CourierType } from '@modules/courier/courier.type';
 import { EmployementType } from '@modules/employement/employement.type';
+import { CompanyType } from '@modules/company/company.type';
 
 export const MissionType: GraphQLObjectType<Mission> = new GraphQLObjectType({
   name: 'mission',
@@ -18,6 +19,8 @@ export const MissionType: GraphQLObjectType<Mission> = new GraphQLObjectType({
     id: { type: GraphQLID },
     courierId: { type: GraphQLID },
     courier: { type: CourierType },
+    companyId: { type: GraphQLID },
+    company: { type: CompanyType },
     date: { type: GraphQLFloat },
     description: { type: GraphQLString },
     latitude: { type: GraphQLFloat },
