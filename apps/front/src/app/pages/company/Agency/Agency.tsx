@@ -33,19 +33,14 @@ const updatePaths = [
 
 interface AgenceFormProps
   extends CrudFormProps<typeof AGENCY_QUERY, typeof updatePaths> {
-  isCreate?: boolean;
-  onSubmit: (values: {
-    code: string;
-    name: string;
-    localityId: string;
-    companyId: string;
-  }) => void;
+  onSubmit: (values: typeof CREATE_AGENCY_MUTATION._variables) => void;
 }
 
 const schema = zod.object({
   code: zod.string(),
   name: zod.string(),
   localityId: zod.string(),
+  companyId: zod.string(),
 });
 
 function AgenceForm({ onSubmit, isCreate, item }: AgenceFormProps) {

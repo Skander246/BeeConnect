@@ -128,8 +128,10 @@ const SearchCouriers = () => {
     },
   });
 
-  const handleCreateMission = (data: any) => {
+  const handleCreateMission = (data: any, id: any) => {
     const dateMission = parseISO(data.date);
+    setIdCourier(id);
+    console.log(idCourier, 'setcourier');
 
     callCreateMission({
       variables: {
@@ -184,7 +186,6 @@ const SearchCouriers = () => {
     setIdCourier(0);
   };
   const handleOpenStepper = (id: any) => {
-    setIdCourier(id);
     setOpenStepper(true);
   };
   const handleOpenModal = (id: any) => {
@@ -1236,11 +1237,13 @@ const SearchCouriers = () => {
                             justifyContent: 'center',
                             alignItems: 'center',
                           }}
-                          onSubmit={handleSubmit(handleCreateMission, () =>
-                            opensnack({
-                              message: 'Donnés invalides',
-                              severity: 'error',
-                            }),
+                          onSubmit={handleSubmit(
+                            (data) => handleCreateMission(data, courier.id),
+                            () =>
+                              opensnack({
+                                message: 'Donnés invalides',
+                                severity: 'error',
+                              }),
                           )}
                         >
                           <div>

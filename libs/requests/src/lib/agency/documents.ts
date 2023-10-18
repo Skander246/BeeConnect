@@ -40,8 +40,8 @@ export const CREATE_AGENCY_MUTATION = new Document({
   variables: {
     name: { type: z.string() },
     code: { type: z.string() },
-    companyId: { type: z.string(), name: 'ID' },
     localityId: { type: z.string(), name: 'ID' },
+    companyId: { type: z.string(), name: 'ID' },
   },
 });
 

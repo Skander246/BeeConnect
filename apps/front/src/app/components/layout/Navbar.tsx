@@ -14,6 +14,7 @@ import DriveEtaIcon from '@mui/icons-material/DriveEta';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import FlagIcon from '@mui/icons-material/Flag';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import LensBlurIcon from '@mui/icons-material/LensBlur';
 import MapsHomeWorkIcon from '@mui/icons-material/MapsHomeWork';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import PeopleIcon from '@mui/icons-material/People';
@@ -66,7 +67,7 @@ const menuPaths: Record<ROLE, Paths[]> = {
         {
           title: 'Section des missions ',
           path: '/missions',
-          Icon: WorkIcon,
+          Icon: LensBlurIcon,
         },
         {
           title: 'Gestion des employements ',
@@ -150,6 +151,11 @@ const menuPaths: Record<ROLE, Paths[]> = {
           title: 'Tâches',
           path: '/tasks',
           Icon: AssignmentIcon,
+        },
+        {
+          title: 'Mes missions',
+          path: '/missions',
+          Icon: LensBlurIcon,
         },
         {
           title: 'Planning',

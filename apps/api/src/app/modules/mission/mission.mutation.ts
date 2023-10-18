@@ -42,10 +42,16 @@ export default {
     },
     pre: async ({ courierId, companyId, ...args }, req) => {
       const company = await getUserClient(req.user);
-      console.log('Fetched Company:', company);
-      console.log('courierId:', courierId);
-      console.log('companyId:', companyId);
 
+      const ongoingEmployment = await prisma.courier.findFirst({
+        where: {
+          id: courierId,
+          employments: { some: { status: { equals: 'ONGOING' } } },
+        },
+      });
+      if (ongoingEmployment) {
+        throw new UserInputError('Vous avez déjà un emploi en cours');
+      }
       const modifiedArgs = {
         ...args,
         courierId: courierId,
@@ -98,6 +104,7 @@ export default {
   }),
   deleteMission: new GraphQLDeleteRequest({
     model: 'mission',
+
     authorizationRoles: [ROLE.ALL],
   }),
 };

@@ -141,6 +141,7 @@ const DetailsCourier = () => {
   const { data: companyData } = useGetCompany({
     variables: { userId: user?.id as string },
   });
+  const [totRating, setTotRating] = useState(0);
 
   const { data: courierData } = useGetCourier({
     variables: { id: courierId as string },
@@ -152,7 +153,7 @@ const DetailsCourier = () => {
   const opensnack = useContext(SnackBarContext);
 
   const [open, setOpen] = useState(false);
-
+  let allValues = 0;
   const [value, setValue] = useState<number | null>(0);
 
   const [selectedStates, setSelectedStates] = useState<string[]>([]);
@@ -191,6 +192,15 @@ const DetailsCourier = () => {
       },
     });
   };
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    courierData?.courier.ratings.forEach((e) => (allValues += e.value));
+    console.log(allValues, 'all');
+
+    if (courierData?.courier.ratings.length) {
+      setTotRating(allValues / courierData?.courier.ratings.length);
+    }
+  }, [courierData]);
   const {
     handleSubmit,
     register,
@@ -562,7 +572,12 @@ const DetailsCourier = () => {
                   fontSize: '13px',
                 }}
               >
-                <Rating name="total-rating" value={3} readOnly size="small" />
+                <Rating
+                  name="total-rating"
+                  value={totRating}
+                  readOnly
+                  size="small"
+                />
               </div>{' '}
             </div>
             <div

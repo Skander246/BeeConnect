@@ -400,7 +400,7 @@ export default function TaskPage() {
             fontSize: '12px',
           }}
         >
-          Découvrez vos tâches en ici.
+          Découvrez vos tâches ici.
         </span>
       </div>
       <Crud

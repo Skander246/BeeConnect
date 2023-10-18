@@ -7,6 +7,7 @@ import { ROLE } from '@libs/auth';
 
 import CourierDashboard from './Dashboard/Dashboard';
 import Employement from './Employement';
+import MissionsCourier from './Mission/Mission';
 import CourierProfile from './Profile/Profile';
 import Reports from './Report/Report';
 import SchedulerPage from './Scheduler/Scheduler';
@@ -25,6 +26,8 @@ const Courier = () => {
             <Route path="/dashboard" element={<CourierDashboard />} />
             <Route path="/profile" element={<CourierProfile />} />
             <Route path="/vehicleDetails/*" element={<VehicleDetails />} />
+            <Route path="/missions/*" element={<MissionsCourier />} />
+
             <Route path="/emplois" element={<Employement />} />
             <Route path="/tasks" element={<TaskPage />} />
           </Routes>

@@ -162,7 +162,6 @@ const RegisterCourier = () => {
                 fullWidth
                 type="password"
                 margin="normal"
-                multiline
               />
               <Button
                 variant="contained"
