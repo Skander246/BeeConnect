@@ -1,0 +1,74 @@
+stages:
+  - update
+  - preinstall
+  - deploy-with-build
+  - deploy-without-build
+  - fixtures
+.before_script_template:
+  before_script:
+    - 'which ssh-agent || ( apt-get update -y && apt-get install rsync openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - ssh-add <(echo "$SSH_PRIVATE_KEY")
+    - mkdir -p ~/.ssh
+    - '[[ -f /.dockerenv ]] && echo -e "Host *\n \tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+    - 'echo -e "Host * \n  " >> ~/.ssh/config'
+
+update:
+  extends: .before_script_template
+  stage: update
+  environment: production
+  script:
+    - ssh "$HOST_USER"@"$HOST_IP" 'cd /var/www/beeconnect/bee-connect && eval `ssh-agent -s` && ssh-agent $(ssh-add ~/.ssh/id_rsa.gitlab;) && git fetch --all && git reset --hard origin/main && git pull origin main && npm i'
+  only:
+    - main
+  when: always
+
+preinstall:
+  extends: .before_script_template
+  stage: preinstall
+  environment: production
+  script:
+    - ssh "$HOST_USER"@"$HOST_IP" 'cd /var/www/beeconnect/bee-connect && yes | npm run prisma-pre-deploy'
+  only:
+    - main
+  when: manual
+
+deploy-with-build:
+  extends: .before_script_template
+  stage: deploy-with-build
+  environment: production
+  script:
+    - ssh "$HOST_USER"@"$HOST_IP" 'cd /var/www/beeconnect/bee-connect && npm run docker-build'
+  only:
+    - main
+  when: manual
+
+deploy-without-build:
+  extends: .before_script_template
+  stage: deploy-without-build
+  environment: production
+  script:
+    - ssh "$HOST_USER"@"$HOST_IP" 'cd /var/www/beeconnect/bee-connect && npm run docker-up'
+  only:
+    - main
+  when: manual
+
+run-fixtures:
+  extends: .before_script_template
+  stage: fixtures
+  environment: production
+  script:
+    - ssh "$HOST_USER"@"$HOST_IP" 'cd /var/www/beeconnect/bee-connect && npm run fixtures'
+  only:
+    - main
+  when: manual
+
+show-logs:
+  extends: .before_script_template
+  stage: fixtures
+  environment: production
+  script:
+    - ssh "$HOST_USER"@"$HOST_IP" 'cd /var/www/beeconnect/bee-connect && docker compose logs'
+  only:
+    - main
+  when: manual
