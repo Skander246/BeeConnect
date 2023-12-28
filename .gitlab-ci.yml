@@ -28,7 +28,7 @@ preinstall:
   stage: preinstall
   environment: production
   script:
-    - ssh "$HOST_USER"@"$HOST_IP" 'cd /var/www/beeconnect/bee-connect && yes | npm run prisma-pre-deploy'
+    - ssh "$HOST_USER"@"$HOST_IP" 'docker exec beeconnect-api "npm run prisma-pre" '
   only:
     - main
   when: manual
@@ -58,7 +58,7 @@ run-fixtures:
   stage: fixtures
   environment: production
   script:
-    - ssh "$HOST_USER"@"$HOST_IP" 'cd /var/www/beeconnect/bee-connect && npm run fixtures'
+    - ssh "$HOST_USER"@"$HOST_IP" 'docker exec beeconnect-api "npm run fixtures" '
   only:
     - main
   when: manual
