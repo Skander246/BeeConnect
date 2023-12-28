@@ -105,6 +105,15 @@ export const CHANGE_MISSION_STATUS_MUTATION = new Document({
   },
 });
 
+export const END_MISSIONS_MUTATION = new Document({
+  operationName: 'endMissions',
+  schema: MISSION_FRAGMENT,
+  operationType: 'mutation',
+  variables: {
+    id: { type: z.string(), name: 'ID' },
+  },
+});
+
 export const REFUSED_MISSION_MUTATION = new Document({
   operationName: 'refusedMission',
   schema: MISSION_FRAGMENT,

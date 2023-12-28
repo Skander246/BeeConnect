@@ -86,6 +86,22 @@ export default {
     },
     authorizationRoles: [ROLE.COMPANY, ROLE.COURIER, ROLE.ADMIN],
   }),
+  endMissions: new GraphQLUpdateRequest({
+    model: 'mission',
+    type: MissionType,
+    args: {
+      id: objectIdArg,
+    },
+    pre: async ({ id }, req) => {
+      const updatedMission = await prisma.mission.update({
+        where: { id: id },
+        data: { status: 'COMPLETED' },
+      });
+
+      return updatedMission;
+    },
+    authorizationRoles: [ROLE.COMPANY, ROLE.COURIER, ROLE.ADMIN],
+  }),
   refusedMission: new GraphQLUpdateRequest({
     model: 'mission',
     type: MissionType,

@@ -23,7 +23,7 @@ const languages = [
 ];
 
 const LandingPage = () => {
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState('fr');
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [selectedCard, setSelectedCard] = useState('');
@@ -198,16 +198,16 @@ const LandingPage = () => {
                   </Button>
                 </div>
                 <Typography variant="h4" align="center">
-                  Choisissez votre rôle pour commencer :{' '}
+                  Choose your role to get started:{' '}
                 </Typography>
                 <Typography
                   variant="body1"
                   align="center"
                   css={{ marginTop: '16px' }}
                 >
-                  Rejoignez notre plateforme pour une livraison de colis
-                  efficace et fiable service. Découvrez des opportunités
-                  d'emploi ou trouvez des coursiers pour votre entreprise.
+                  Join our platform for parcel delivery efficient and reliable
+                  service. Discover opportunities job or find couriers for your
+                  business.
                 </Typography>
                 <div
                   style={{

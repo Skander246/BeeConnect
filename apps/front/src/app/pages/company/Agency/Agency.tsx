@@ -15,6 +15,7 @@ import {
   CREATE_AGENCY_MUTATION,
   UPDATE_AGENCY_MUTATION,
   AGENCIES_QUERY,
+  DELETE_AGENCY_MUTATION,
   AGENCY_QUERY,
 } from '@libs/requests/agency/documents';
 import { LOCALITIES_QUERY } from '@libs/requests/locality/documents';
@@ -169,6 +170,7 @@ const Crud = makeCrud({
     ],
   ],
   Update: UPDATE_AGENCY_MUTATION,
+  Delete: DELETE_AGENCY_MUTATION,
   Get: AGENCY_QUERY,
   paths: ['id', 'code', 'name', 'localityId', 'locality.name'],
   updatePaths,

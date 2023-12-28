@@ -11,6 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { mutation, query } from '@libs/graphql';
 import {
   MISSIONS_QUERY,
+  END_MISSIONS_MUTATION,
   MISSION_QUERY,
   DELETE_MISSION_MUTATION,
   CHANGE_MISSION_STATUS_MUTATION,
@@ -31,6 +32,7 @@ const updatePaths = [
   'courier.lastName',
 ] satisfies (typeof MISSION_QUERY)['_paths'][];
 const useUpdateMission = mutation(CHANGE_MISSION_STATUS_MUTATION);
+const useEndMission = mutation(END_MISSIONS_MUTATION);
 
 const Crud = makeCrud({
   List: MISSIONS_FOR_COURIER_QUERY,
@@ -140,6 +142,21 @@ export default function MissionsCourier() {
       console.error('Error updating courier', error);
     },
   });
+  const [callEndMission] = useEndMission({
+    onCompleted: () => {
+      opensnack({
+        severity: 'success',
+        message: `Vous avez terminer cette livraison`,
+      });
+    },
+    onError: (error) => {
+      opensnack({
+        severity: 'error',
+        message: 'Erreur lors de la modification du livraison',
+      });
+      console.error('Error updating courier', error);
+    },
+  });
   const openStartModal = (data: any) => {
     setSelectedItem(data);
 
@@ -155,6 +172,13 @@ export default function MissionsCourier() {
   };
   const closeStartModel = () => {
     setisStartOpen(false);
+  };
+  const handleEndMission = (data: any) => {
+    callEndMission({
+      variables: {
+        id: data.id,
+      },
+    });
   };
   return (
     <>
@@ -214,7 +238,12 @@ export default function MissionsCourier() {
               />
             )}
 
-            {item.status === 'ONGOING' && <TableAction variant="closed" />}
+            {item.status === 'ONGOING' && (
+              <TableAction
+                variant="closed"
+                onClick={() => handleEndMission(item)}
+              />
+            )}
             {item.status === 'COMPLETED' && <TableAction variant="validate" />}
           </div>
         )}
