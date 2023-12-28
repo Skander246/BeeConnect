@@ -37,7 +37,7 @@ export default {
       capacity: z.number(),
       brandId: objectIdArg,
       modelId: objectIdArg,
-      courierId: objectIdArg,
+      courierId: objectIdArg.optional(),
     },
     uploads: {
       image: { required: true, multiple: false },
@@ -59,7 +59,7 @@ export default {
         ...args,
         brandId: Number(brandId),
         modelId: Number(modelId),
-        courierId: courier.id,
+        courierId: Number(courier.id),
       };
     },
     authorizationRoles: [ROLE.ALL],

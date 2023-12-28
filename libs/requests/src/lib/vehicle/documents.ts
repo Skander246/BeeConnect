@@ -39,7 +39,7 @@ export const CREATE_VEHICLE_MUTATION = new Document({
     capacity: { type: z.number(), name: 'Float' },
     brandId: { type: z.string(), name: 'ID' },
     modelId: { type: z.string(), name: 'ID' },
-    courierId: { type: z.string(), name: 'ID' },
+    courierId: { type: z.string().optional(), name: 'ID' },
   },
   uploads: { image: { required: true, multiple: false } },
 });

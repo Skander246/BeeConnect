@@ -62,6 +62,7 @@ const schema = zod.object({
   capacity: zod.coerce.number().int(),
   modelId: zod.string(),
   image: zod.custom<File>(),
+  courierId: zod.string(),
 });
 
 function VehicleForm({ onSubmit, isCreate, item }: VehicleFormProps) {
